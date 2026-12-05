@@ -3,8 +3,8 @@
     "title": "M6 共用常數正本",
     "version": "1.0.0",
     "date": "2026-11-28",
-    "source": "M6 三邊對齊盤點（技能 v5.5／引擎／計算機），Gemini 2026-11-28 21:57 全數同意；D5 座標修正版、D8 去 ×0.9 已實作",
-    "sha256": "e5d6e402865f401bfd8df682115b2a3f46bc59b677c1ddff9a76a57a3d6a6e81",
+    "source": "M6 三邊對齊盤點（技能 v5.5／引擎／計算機），Gemini 2026-11-28 21:57 全數同意；D5 座標修正版、D8 去 ×0.9 已實作；v6.20 hold_p T2/T3 0.70/0.40→0.85/0.55（第二十六輪 Q4），sha256 依 scope 方法重算（舊值自 8534 B 版本後未隨檔案更新，已 stale）",
+    "sha256": "97da5f38253b14ebf7e60df12c4becaac094e7238fca58d3e75352ff45545998",
     "sha256_scope": "formula+display+provisional 三物件，JSON 序列化 sort_keys、separators (',', ':')、UTF-8；meta 不計入",
     "layers": "formula：計算共用；display：顯示層（計算機可讀，不參與公式）；provisional：未核實項，canonical 一律 null，計算機不得讀入公式"
   },
@@ -68,8 +68,8 @@
     "hold_p": {
       "T1_general": 0.55,
       "T1_textured": 0.35,
-      "T2": 0.7,
-      "T3": 0.4
+      "T2": 0.85,
+      "T3": 0.55
     },
     "hold_time_split": {
       "three_stage": [
