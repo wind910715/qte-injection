@@ -19,7 +19,8 @@
    "v5.8 部署（2026-11-29）：合入 TDS hunt 325 欄＋衝突裁決採納 22 欄＋M90-44 收縮率 min 2.0→2.1（Daicel 官方 TDS R20260828 定奪 2.1–2.3%）；94 欄暫定值皆標「暫定值，須覆核」；SG5009FA 模溫維持 90–120°C（50–80°C 無公開官方來源，不採納）。",
    "TDS 第二輪＋本地再挖礦 2026-11-29 合併寫入 158 欄（詳見 verify/tds_merge_deployment_2026-11-29.md）；scope 空欄 483→365；暫定值 94→85。",
    "OCR 圖片檔查驗 2026-11-29 寫入 23 欄（DN3720 7、TN3715BZ 8、GV1155OP 5＋條件、TN3715BX HDT 取使用者裁決 85、GXV3540UI 熔溫下限 260→270 修正；詳見 ocr_attempt_2026-11-29.md、tds_round3_verification_2026-11-29.md）。",
-   "2026-11-29 候選修正（未部署）：LG GN-2303F／GN-2403FT／GN-2503F Talc 雙計修正（Talc→0、family→PC+GF）、GV-1065OP family→PC+PET、TN-7000R 成型條件補填（provisional）、新增 D251／TN-3725B（provisional）；20 列系統性缺口經核對庫內皆已有值，無需補填；DN-5325SEF／DN-5325S UL94 皆已為 V0，無需修正。"
+   "2026-11-29 候選修正（未部署）：LG GN-2303F／GN-2403FT／GN-2503F Talc 雙計修正（Talc→0、family→PC+GF）、GV-1065OP family→PC+PET、TN-7000R 成型條件補填（provisional）、新增 D251／TN-3725B（provisional）；20 列系統性缺口經核對庫內皆已有值，無需補填；DN-5325SEF／DN-5325S UL94 皆已為 V0，無需修正。",
+   "2026-12-09 CAMPUS 固態導熱寫入：MAKROLON1248／C6600／CX7240 固態 k 0.20 W/(m·K)（23°C、ISO 8302、PDF 實讀），欄位 k_solid_23C_W_mK；固態值不進熔體欄、不算冷卻；6555／Rx2530／2856 不在庫內未寫入；詳見 verify/campus_k_solid_sync_2026-12-09.md。"
   ]
  },
  "materials": {
@@ -69,7 +70,9 @@
    "ul94": "V0",
    "source_file": "extract_master_lists.md；TDS hunt 2026-11-29 補值（詳見 tds_hunt_report_2026-11-29.md）",
    "hdt_180_C": 83.0,
-   "hdt_standard": "ASTM D648"
+   "hdt_standard": "ASTM D648",
+   "k_solid_23C_W_mK": 0.2,
+   "k_solid_23C_source": "SABIC TDS（CYCOLOY FR RESIN），PDF 實讀 2026-12-09；ISO 8302，抽出文字第 157 行"
   },
   "C7230P": {
    "vendor": "SABIC",
@@ -192,7 +195,9 @@
    "source_file": "extract_master_lists.md; extract_teijin_sabic_star_lotte.md；TDS hunt 2026-11-29 補值（詳見 tds_hunt_report_2026-11-29.md）；HDT 出處：SABIC Asia TDS Rev20240219（PDF 原文確認：HDT 1.82MPa 3.2mm 89°C，ASTM D648；6.4mm 為 99°C）",
    "hdt_180_C": 89.0,
    "mvr_value": 15.0,
-   "hdt_standard": "ASTM D648"
+   "hdt_standard": "ASTM D648",
+   "k_solid_23C_W_mK": 0.2,
+   "k_solid_23C_source": "SABIC TDS（CYCOLOY FR Resin CX7240），darveco 鏡像 PDF 實讀 2026-12-09；ISO 8302，第 77／107 行"
   },
   "CY6120": {
    "vendor": "SABIC",
@@ -2116,7 +2121,9 @@
    "source_file": "鏡像來源（非官方原檔），官方 TDS 待取得；CAMPUS ISO Datasheet Edition 30.11.2017＋materialdatacenter＋Covestro Solution Center 官方頁；模溫 80–100°C（與 1248 RE 的 80–120°C 不同）；Peripheral Screw Speed 未核實",
    "hdt_180_C": 125.0,
    "mvr_value": 7.0,
-   "hdt_standard": "ISO 75"
+   "hdt_standard": "ISO 75",
+   "k_solid_23C_W_mK": 0.2,
+   "k_solid_23C_source": "CAMPUS ISO Datasheet Edition 30.11.2017，PDF 實讀 2026-12-09；23°C、50% r.h.、cross-flow、ISO 8302"
   },
   "MB1700": {
    "vendor": "Mitsubishi",

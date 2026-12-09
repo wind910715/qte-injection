@@ -1,10 +1,10 @@
 {
   "meta": {
     "title": "M6 共用常數正本",
-    "version": "1.0.0",
-    "date": "2026-11-28",
-    "source": "M6 三邊對齊盤點（技能 v5.5／引擎／計算機），Gemini 2026-11-28 21:57 全數同意；D5 座標修正版、D8 去 ×0.9 已實作；v6.20 hold_p T2/T3 0.70/0.40→0.85/0.55（第二十六輪 Q4），sha256 依 scope 方法重算（舊值自 8534 B 版本後未隨檔案更新，已 stale）",
-    "sha256": "83d0bb7d4b528bce2c273cbd2e7a358f8062ff23c87cd5f5f51ada3cd7dd3db7",
+    "version": "1.1.0",
+    "date": "2026-12-09",
+    "source": "M6 共用常數正本 v1.1.0：熔膠常規分支改 TDS 上限+5（上限 285，>=300°C 回中點，v6.28 Q-C25'）；模溫新增 appearance／standard 雙工藝（v6.28 Q-C23'，0PE／0PF／NLR appearance、NLV standard）；其餘與 v1.0.0 一致；Space 過舊值（cooling alpha 0.10、hold_p T2/T3 0.70/0.40）同步為現行值（0.093、0.85/0.55）",
+    "sha256": "32743941c526221f00bd38819b64b0833e9ed652947f247bf18fef4969654c8e",
     "sha256_scope": "formula+display+provisional 三物件，JSON 序列化 sort_keys、separators (',', ':')、UTF-8；meta 不計入",
     "layers": "formula：計算共用；display：顯示層（計算機可讀，不參與公式）；provisional：未核實項，canonical 一律 null，計算機不得讀入公式"
   },
@@ -154,7 +154,12 @@
       "pcr_heat_sensitive": 0.35,
       "thin_wall_long_flow": 0.65,
       "thin_wall_condition": "t<=2.5 and L/t>=100",
-      "precedence": "thin_wall_over_pcr"
+      "precedence": "thin_wall_over_pcr",
+      "regular_plus_C": 5,
+      "regular_cap_C": 285,
+      "regular_fallback_melt_max_C": 300,
+      "regular_fallback_fraction": 0.5,
+      "regular_rule": "min(TDS上限+5, 285)；TDS 上限 >= 300°C 時維持中點 (min + 50%) 並標個案覆核（v6.28 Q-C25'，引擎 barrel_temp_profile_C）"
     },
     "barrel_zones": {
       "offsets": [
@@ -232,6 +237,18 @@
         "female_C": 85,
         "male_C": 55,
         "deltaT_C": 30
+      },
+      "appearance": {
+        "core": "mold_min_C",
+        "cavity": "mold_max_C+10",
+        "clamp": false,
+        "note": "外觀／高光／熱流道大件模式 (v6.28 Q-C23')：公模取 TDS 下限、母模取 TDS 上限 +10°C（不夾取進 TDS 區間）；適用 0PE／0PF／NLR"
+      },
+      "standard": {
+        "core": "midpoint",
+        "cavity": "mold_max_C",
+        "clamp": false,
+        "note": "標準結構冷流道件模式 (v6.28 Q-C23')：公模取 TDS 中點、母模取 TDS 上限；適用 NLV"
       },
       "in_plane_max_C": 5
     },
