@@ -1,10 +1,10 @@
-﻿factory,tonnage_T,vendor_norm,pressure_unit_raw,pressure_unit_corrected,pressure_value_MPa,speed_unit_raw,speed_unit_corrected,speed_value_mm_s,controller_hint,unit_note,src,pressure_type
+factory,tonnage_T,vendor_norm,pressure_unit_raw,pressure_unit_corrected,pressure_value_MPa,speed_unit_raw,speed_unit_corrected,speed_value_mm_s,controller_hint,unit_note,src,pressure_type
 P1,50,FANUC,MPa,MPa,255.0,mm/s,mm/s,330.0,FANUC R0B0SH0T S-2000i 50B,射壓 MPa、射速 mm/s（FANUC α-SiA 型錄已驗：S50 單元速度 330 mm/s 逐值吻合；射壓在 SiA 帶內，255.0 與 SiA 逐值差 5 MPa，屬 S-2000i 世代螺桿差異；HMI 圖片仍無）,,
 P1,90,Chen Hsong,MPa,bar,258.9,mm/s,%,170.0,震雄SM90TSVa,面板為 % 輸入＋bar 油壓顯示（Ai-12／CPC-6.0 手冊查證：PLAST1 35% 175 bar 6 bar，系統上限 175 bar、背壓 6 bar；無條件數據）；數值最大值（258.9 MPa／170.0 mm/s）未動，計算不變,b,hydraulic
 P1,100,FANUC,MPa,MPa,235.4,mm/s,mm/s,500.0,FANUC R0B0SH0T S-2000i 100B,射壓 MPa、射速 mm/s（FANUC α-SiA 型錄已驗：S100 單元速度 500 mm/s 逐值吻合；射壓在 SiA 帶內，235.4 與 SiA 逐值差 4.6 MPa，屬 S-2000i 世代螺桿差異；HMI 圖片仍無）,,
 P1,150,Chen Hsong,MPa,bar,280.5,mm/s,%,165.0,震雄SM150TSVa,面板為 % 輸入＋bar 油壓顯示（Ai-12／CPC-6.0 手冊查證：PLAST1 35% 175 bar 6 bar，系統上限 175 bar、背壓 6 bar；無條件數據）；數值最大值（280.5 MPa／165.0 mm/s）未動，計算不變,b,hydraulic
 P1,300,FANUC,MPa,MPa,220.6,mm/s,mm/s,240.0,FANUC R0B0SH0T S-2000i 300B,射壓 MPa、射速 mm/s（FANUC α-SiA 型錄已驗：S300 單元速度 240 mm/s 逐值吻合；射壓在 SiA 帶內，220.6 接近 SiA 225，差 4.4 MPa，屬 S-2000i 世代螺桿差異；HMI 圖片仍無）,,
-P1,350,Sumitomo,MPa,MPa,259.9,mm/s,mm/s,250.0,住友SE350HDZ-C1100,射壓 MPa（表頭與數值一致）；畫面射壓亦 MPa，與規格表一致；畫面射速亦 mm/s，一致；注意：本列最大值 259.9 MPa 高於已查原廠 350T 上限約 196–230 MPa（SE350HDZ Ø50 max 216.7、SE350EV-A-HD max 230），數字有出入、判定不受影響，最大值未改,,
+P1,350,Sumitomo,MPa,MPa,252.0,mm/s,mm/s,250.0,住友SE350HDZ-C1100,射壓 MPa（表頭與數值一致）；畫面射壓亦 MPa，與規格表一致；畫面射速亦 mm/s，一致；注意：本列最大值 259.9 MPa 高於已查原廠 350T 上限約 196–230 MPa（SE350HDZ Ø50 max 216.7、SE350EV-A-HD max 230），數字有出入、判定不受影響，最大值未改；P1住友350T螺桿由Ø40更正為Ø50（2026-12-17使用者裁定），最大射壓對齊Ø50列252.0MPa,,
 P1,350,Sumitomo,MPa,MPa,252.0,mm/s,mm/s,250.0,住友SE350HDZ-C1100,射壓 MPa（表頭與數值一致）；畫面射壓亦 MPa，與規格表一致；畫面射速亦 mm/s，一致；注意：本列最大值 252.0 MPa 高於已查原廠 350T 上限約 196–230 MPa（SE350HDZ Ø50 max 216.7、SE350EV-A-HD max 230），數字有出入、判定不受影響，最大值未改,,
 P1,350,Sumitomo,MPa,MPa,252.0,mm/s,mm/s,250.0,住友SE350HDZ-C1101,射壓 MPa（表頭與數值一致）；畫面射壓亦 MPa，與規格表一致；畫面射速亦 mm/s，一致；注意：本列最大值 252.0 MPa 高於已查原廠 350T 上限約 196–230 MPa（SE350HDZ Ø50 max 216.7、SE350EV-A-HD max 230），數字有出入、判定不受影響，最大值未改,,
 P1,450,Mitsubishi,MPa,%,230.5,mm/s,%,300.0,三菱450MEII-15U,畫面射壓 %、射速 %（三菱 MAC 實機：使用者 650T 條件畫面 VI／PH 皆 %；表列 MPa／mm/s 值為規格表最大值，未動，現場須以該台最大值換算為 %）,,
