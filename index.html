@@ -566,6 +566,7 @@
             </button>
             <div class="foldbody" id="detailBody" hidden>
               <div class="detail"><dl id="detailList"></dl><table class="params"><tbody id="paramsBody"></tbody></table></div>
+              <div id="coolThermalSourceRow" style="display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:13.5px"><span style="color:var(--muted)">冷卻熱物性來源</span><span id="coolThermalSourceVal" style="font-weight:500;text-align:right;min-width:0;overflow-wrap:anywhere">—（無／缺值，尚未計算）</span></div>
             </div>
           </section>
 
@@ -840,8 +841,9 @@ $("gradeSel").addEventListener("change",()=>{
   gradeIdx=$("gradeSel").value;
   const t=DATA.tds[gradeIdx];
   if(!t){ $("matSum").textContent="材料：—";
-    $("matInfo").innerHTML="<dt>牌號</dt><dd>尚未選擇</dd>"; $("gradeNote").innerHTML=""; return; }
+    $("matInfo").innerHTML="<dt>牌號</dt><dd>尚未選擇</dd>"; $("gradeNote").innerHTML=""; renderCoolThermalSource(null); return; }
   const ct=t.cool_thermal;
+  renderCoolThermalSource(t.cool_thermal);
   $("matSum").textContent=`材料：${t.grade}`;
   $("matInfo").innerHTML=
     `<dt>牌號</dt><dd>${esc(t.grade)} ${esc(t.supplier)} ${esc(t.family)}${t.core29?"（核心29）":""}</dd>`+
@@ -1025,6 +1027,18 @@ const WARN_ZH = [
 const warnZh = w => { const hit=WARN_ZH.find(([k])=>w.startsWith(k)); return hit?hit[1]:w; };
 let lastText="", lastResult=null;
 
+function renderCoolThermalSource(ct){
+  const row=$("coolThermalSourceRow"), val=$("coolThermalSourceVal"); if(!row||!val) return;
+  if(!ct){ val.textContent="無（缺值：未選牌號）｜ HDT 無／缺值"; return; }
+  const src=v=>(v==null||v==="")?"無／缺":String(v);
+  const prov=ct.provenance||{};
+  const hdt=ct.hdt_basis==="1.8MPa" ? `HDT ${fmt(ct.hdt_18_ref_C,0)}°C（1.8MPa）`
+    : ct.hdt_basis==="0.45MPa_only_different_basis" ? `HDT ${fmt(ct.hdt_045_C,0)}°C（0.45MPa，口徑不同，不可當 1.8MPa）`
+    : "HDT 無／缺值（1.8MPa 缺）";
+  val.textContent=`${ct.severity}；k_melt=${ct.k_melt_W_mK==null?"無／缺":fmt(ct.k_melt_W_mK,4)}（${src(ct.k_melt_source)}）`
+    +`；k_solid_23C=${ct.k_solid_23C_W_mK==null&&ct.k_solid_core29_W_mK==null?"無／缺":fmt(ct.k_solid_23C_W_mK!=null?ct.k_solid_23C_W_mK:ct.k_solid_core29_W_mK,4)}（${src(ct.k_solid_source)}）`
+    +`；TDS 來源 ${src(prov.tds_source_grade)}；Core29 ${src(prov.core29_curve_status)}；量測基礎 ${src(ct.measurement_basis)}｜ ${hdt}`;
+}
 function render(r,t){
   const g=r.L1_guardrail, ct=r.Cool_thermal;
   lastResult=r;
@@ -1085,6 +1099,7 @@ function render(r,t){
   $("detailSum").textContent=`${r.part} · L1 ${fmt(r.L1_mm,1)} mm · 警告 ${r.warnings.length} 項`;
   $("detailList").innerHTML=rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd class="num">${esc(v)}</dd>`).join("")+
     (t?`<dt>TDS 牌號</dt><dd>${esc(t.grade)}</dd>`:"");
+  renderCoolThermalSource(ct);
   lastText=["射出參數計算機 v"+r.version].concat(rows.map(([k,v,s])=>`${k}：${v}${s?"（"+s+"）":""}`))
     .concat(r.warnings.map(w=>"警告："+warnZh(w))).join("\n");
 }
