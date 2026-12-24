@@ -330,10 +330,7 @@
   </head>
   <body>
 
-    <!-- 入口密碼遮罩（2026-12-03，使用者定，密碼 3345678）：Pages／Space 載入先驗密碼，正確才進計算機；
-         同一分頁內以 sessionStorage 記住，不再重問。注意：密碼寫在 HTML 原始碼內，任何人看原始碼都看得到，
-         僅防誤入、不防有心人。 -->
-    <div id="pwGate" style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#0f172a;">
+        <div id="pwGate" style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#0f172a;">
       <div style="background:#fff;border-radius:12px;padding:28px 32px;width:min(92vw,360px);box-shadow:0 10px 40px rgba(0,0,0,.4);text-align:center;">
         <h2 style="margin:0 0 6px;font-size:20px;">射出參數計算機</h2>
         <p style="margin:0 0 16px;color:#64748b;font-size:14px;">請輸入密碼進入</p>
@@ -349,11 +346,7 @@
 
 
 
-      <section class="card noprint" id="dataProvenancePanel" aria-label="資料來源">
-        <h2 style="margin:0 0 6px;font-size:16px;">資料來源：rc6（v6.36-rc6）</h2>
-        <p class="note" style="margin:0;line-height:1.8;">塑料 TDS v214 共 167 牌、核心 Core29 共 29 牌；成型條件 P1 53 卡 v4（52 模最新）；機台庫沿用舊完整介面機台表（單位明細 897 列＋螺桿／射出量對照），選機台帶入鎖模力、螺桿、最大射壓與射出容積，OEM 最高射速如表中有值一併帶入，缺值留空不猜。保壓時間 T_hold 與保壓壓力 KP1 以區間（WINDOW）呈現；Cool 熱物性缺值分級警示並揭露 TDS／Core29 來源，Cool 下限 6.0 秒；L1 外推護欄（未見品牌／熱流道廠商／螺桿超出 50–63mm）觸發時區間放寬 ±15%。開頁空白不預選，缺值顯示 —，不補猜值。</p>
-      </section>
-
+      
       <div class="layout">
         <!-- ============ INPUTS ============ -->
         <div class="inputs noprint">
