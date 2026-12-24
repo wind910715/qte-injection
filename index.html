@@ -219,21 +219,8 @@
       .hx .hxl{ color:#8fb8cc; font-size:12.5px; margin-right:6px; }
       .hx .hxv{ font-weight:600; font-family:"IBM Plex Mono",ui-monospace,monospace; color:#a5f3fc; }
       .hx .hxt{ color:#fbbf24; font-weight:700; margin-left:6px; }
-      /* 時序控制 */
-      .tc-head{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:8px; }
-      .tc-title{ font-size:14px; font-weight:700; color:#67e8f9; letter-spacing:.08em; }
-      .tc-use{ font-size:13.5px; font-weight:600; color:#e0f2fe; display:flex; align-items:center; gap:6px; cursor:pointer; }
-      .tc-use input{ width:18px; height:18px; accent-color:#0891b2; }
-      .tc-use input:disabled{ cursor:not-allowed; }
-      .tc-row{ display:flex; gap:14px; flex-wrap:wrap; align-items:center; margin-bottom:8px; }
-      .tc-row label{ font-size:13px; font-weight:600; color:#eaf3f1; display:flex; align-items:center; gap:6px; }
-      .tc-row input[type="number"]{ width:64px; padding:5px 7px; font-size:14px; min-height:2rem;
         background:#0a1622; color:#a5f3fc; border:1px solid #1e5b78; border-radius:6px; }
-      .tc-row select{ width:auto; padding:5px 7px; font-size:14px; min-height:2rem;
         background:#0a1622; color:#a5f3fc; border:1px solid #1e5b78; border-radius:6px; }
-      #tcMsg{ font-size:12.5px; font-weight:700; color:#ffe08a; }
-      #tcBody.off{ opacity:.45; }
-      #tcNA{ font-size:14px; font-weight:700; color:#ffe08a; padding:4px 0 2px; }
       .tcg{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; background:rgba(255,255,255,.08);
         border-radius:7px; padding:6px 8px; margin-bottom:6px; }
       .tcg:last-child{ margin-bottom:0; }
@@ -273,7 +260,6 @@
         box-shadow:0 0 14px rgba(34,211,238,.35), inset 0 1px 0 rgba(255,255,255,.5); letter-spacing:.04em; }
       .cond-card button.act#exportBtn{ background:rgba(10,25,38,.6); color:#7deefc; box-shadow:none; }
       .cond-card button.act:focus-visible{ outline:2px solid #a5f3fc; outline-offset:2px; }
-      .cond-card .tc-title{ font-family:"IBM Plex Mono",ui-monospace,monospace; letter-spacing:.22em; font-size:12.5px; }
       @media (max-width:480px){ .cond-card .hv{ font-size:16.5px; } .cond-card .hv.sm{ font-size:13px; } .cond-leds{ display:none; } }
       /* 手機版面修正：窄螢幕收窄間距與字級，格線可縮不撐寬；iOS 聚焦不自動縮放 */
       @media (max-width:680px){
@@ -323,8 +309,6 @@
         .mclamp-row, .mclamp-badge{ color:#000; border-color:#666; background:#fff; }
         .cond-card .hx .hxl, .cond-card .hx .hxv, .cond-card .hx .hxt{ color:#000; }
         .cond-card .note, .cond-card #dryNote{ color:#000; background:none; }
-        .cond-card .tc-title, .cond-card .tc-use, .cond-card .tc-row label, .cond-card .tcg-n, .cond-card .tcg-f{ color:#000; }
-        .cond-card #tcMsg, .cond-card #tcNA{ color:#000; }
       }
     </style>
   </head>
@@ -559,22 +543,6 @@
                     <div class="hv num" id="hvHoldP3">—</div><div class="hv num" id="hvHoldP2">—</div><div class="hv num" id="hvHoldP1">—</div><div class="hlab"><span>保壓壓力</span><select id="labHoldP" class="labunit" aria-label="保壓壓力單位"><option value="def">跟隨機台控制器</option><option value="MPa">MPa</option><option value="bar">bar</option><option value="kgf">kgf/cm²</option><option value="%">%</option></select></div>
                     <div class="hv sm num" id="hvHoldVel3">—</div><div class="hv sm num" id="hvHoldVel2">—</div><div class="hv sm num" id="hvHoldVel1">—</div><div class="hlab"><span>保壓速度</span><select id="labHoldV" class="labunit" aria-label="保壓速度單位"><option value="def">跟隨機台控制器</option><option value="mm/s">mm/s</option><option value="%">%</option></select></div>
                     <div class="hv num" id="hvHoldT3">—</div><div class="hv num" id="hvHoldT2">—</div><div class="hv num" id="hvHoldT1">—</div><div class="hlab"><span>保壓時間</span><span>(sec)</span></div>
-                  </div>
-                </div>
-                <div class="hpanel">
-                  <div class="tc-head">
-                    <span class="tc-title">時序控制</span>
-                    <label class="tc-use"><input type="checkbox" id="tcUse" /> 使用時序控制</label>
-                  </div>
-                  <div id="tcNA" hidden>冷流道，不適用</div>
-                  <div id="tcBody">
-                    <div class="tc-row">
-                      <span id="tcCountTxt">進膠點未判定</span><input type="hidden" id="tcCount" value="0" />
-                      <label>開閥順序 <select id="tcMode"><option value="sync">同步</option><option value="seq">依序</option></select></label>
-                      <label>閥反應 t_resp <input type="number" id="tcResp" min="0.05" max="0.10" step="0.01" placeholder="0.05–0.10" /> s</label>
-                      <span id="tcMsg"></span>
-                    </div>
-                    <div id="tcGates"></div>
                   </div>
                 </div>
               </div>
