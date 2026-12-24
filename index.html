@@ -357,17 +357,9 @@
               <span class="fchev" aria-hidden="true">▾</span>
             </button>
             <div class="foldbody" id="matBody" hidden>
-            <div class="modeseg" role="group" aria-label="材料來源">
-              <button type="button" id="modeGrade" class="on">材料庫牌號</button>
-              <button type="button" id="modeGeneric">通用樹脂（典型值）</button>
-            </div>
             <div id="gradeBox">
-              <label class="f"><span>搜尋牌號</span>
-                <input type="text" id="gradeSearch" placeholder="例：GN5151RFA、FR3000、TN-3715、MB1700" autocomplete="off" />
-              </label>
-              <div id="gradeSearchRes"></div>
               <div class="row2">
-                <label class="f"><span>廠商</span>
+                <label class="f"><span>廠牌</span>
                   <select id="venSel"></select>
                 </label>
                 <label class="f"><span>牌號</span>
@@ -375,20 +367,6 @@
                 </label>
               </div>
             </div>
-            <div id="genericBox" hidden>
-              <label class="f"><span>材料</span>
-                <select id="matSel"></select>
-              </label>
-            </div>
-            <label class="f"><span>玻纖含量</span>
-              <select id="gfSel">
-                <option value="0">無（純料）</option>
-                <option value="15">15% GF</option>
-                <option value="30">30% GF</option>
-                <option value="50">50% GF</option>
-              </select>
-            </label>
-            <p id="gfNote" hidden style="margin:0"></p>
             <div class="matinfo"><dl id="matInfo"></dl></div>
             <div id="gradeNote"></div>
             </div>
@@ -458,15 +436,8 @@
             
             <div class="matinfo" style="margin:10px 0">
               <dl>
-                <dt>rc6 計算輸入</dt><dd>件別／材料家族／產品重為 rc6 核心輸入；成型卡選填帶入件別、螺桿與機台。</dd>
+                <dt>rc6 計算輸入</dt><dd>件別／材料家族／產品重為 rc6 核心輸入。</dd>
               </dl>
-              <label class="f"><span>搜尋成型卡</span>
-                <input type="text" id="condSearch" placeholder="例：0PE、COVER、三菱" autocomplete="off" />
-              </label>
-              <label class="f"><span>最新成型卡 <span class="u">（P1 53 卡 v4，選填）</span></span>
-                <select id="cond"><option value="">— 開頁空白，不預選 —</option></select>
-              </label>
-              <div class="matinfo" style="margin-bottom:11px"><dl id="condInfo"><dt>成型卡</dt><dd>尚未選擇。成型卡 material 為 RB 色號碼，與 TDS 牌號無對照表，不自動對應；material_std_grade 多為推定，須人工確認。</dd></dl></div>
               <div class="row2">
                 <label class="f"><span>件別</span>
                   <select id="part">
@@ -943,48 +914,18 @@ function buildGradeOptions(){
   });
   sel.value = gradeIdx;
 }
-[...new Set(DATA.tds.map(t=>t.supplier).filter(Boolean))].sort().forEach(sup=>{
-  const o=document.createElement("option"); o.value=sup; o.textContent=sup; $("venSel").appendChild(o);
+const VEN_TOP=["Teijin","LG","Lotte","Covestro"];
+const VEN_LABEL={"Teijin":"帝人","LG":"LG","Lotte":"樂天","Covestro":"科思創"};
+[...new Set(DATA.tds.map(t=>t.supplier).filter(Boolean))]
+  .sort((a,b)=>{const ia=VEN_TOP.indexOf(a),ib=VEN_TOP.indexOf(b);
+    if(ia>=0&&ib>=0)return ia-ib; if(ia>=0)return -1; if(ib>=0)return 1; return a.localeCompare(b);})
+  .forEach(sup=>{
+  const o=document.createElement("option"); o.value=sup; o.textContent=VEN_LABEL[sup]||sup; $("venSel").appendChild(o);
 });
-$("venSel").insertAdjacentHTML("afterbegin",'<option value="">— 全部廠商 —</option>');
+$("venSel").insertAdjacentHTML("afterbegin",'<option value="">— 全部廠牌 —</option>');
 $("venSel").value="";
-[...new Set(DATA.tds.map(t=>t.family).filter(Boolean))].sort().forEach(fam=>{
-  const o=document.createElement("option"); o.value=fam; o.textContent=fam; $("matSel").appendChild(o);
-});
-$("matSel").insertAdjacentHTML("afterbegin",'<option value="">— 通用樹脂（典型值）—</option>');
-$("matSel").value="";
 buildGradeOptions();
 $("venSel").addEventListener("change",buildGradeOptions);
-$("modeGrade").addEventListener("click",()=>{
-  $("modeGrade").classList.add("on"); $("modeGeneric").classList.remove("on");
-  $("gradeBox").hidden=false; $("genericBox").hidden=true;
-});
-$("modeGeneric").addEventListener("click",()=>{
-  $("modeGeneric").classList.add("on"); $("modeGrade").classList.remove("on");
-  $("gradeBox").hidden=true; $("genericBox").hidden=false;
-});
-$("matSel").addEventListener("change",()=>{
-  const fam=$("matSel").value;
-  $("gfNote").textContent = fam
-    ? `通用樹脂 ${fam}：僅家族典型值參考，未選 TDS 牌號時 Cool 熱物性不檢核、熔體密度請手填。`
-    : "";
-  if(fam) $("matSum").textContent=`材料：${fam}（通用）`;
-});
-$("gfSel").addEventListener("change",()=>{
-  if($("gfSel").value) $("gfNote").textContent=`玻纖含量 ${$("gfSel").selectedOptions[0].textContent}：僅標示，rc6 核心以 mat_fam／牌號熱物性為準。`;
-});
-$("gradeSearch").addEventListener("input",()=>{
-  const q=$("gradeSearch").value.trim().toUpperCase(), box=$("gradeSearchRes");
-  box.innerHTML=""; if(!q) return;
-  DATA.tds.map((t,i)=>[t,i]).filter(([t])=>t.grade.toUpperCase().includes(q)).slice(0,8)
-    .forEach(([t,i])=>{
-      const b=document.createElement("button"); b.type="button"; b.className="gsr";
-      b.textContent=`${t.grade} ${t.supplier||""} ${t.family||""}`;
-      b.addEventListener("click",()=>{ $("venSel").value=""; buildGradeOptions();
-        $("gradeSel").value=i; $("gradeSel").dispatchEvent(new Event("change")); box.innerHTML=""; });
-      box.appendChild(b);
-    });
-});
 $("gradeSel").addEventListener("change",()=>{
   gradeIdx=$("gradeSel").value;
   const t=DATA.tds[gradeIdx];
@@ -995,10 +936,7 @@ $("gradeSel").addEventListener("change",()=>{
   $("matInfo").innerHTML=
     `<dt>牌號</dt><dd>${esc(t.grade)} ${esc(t.supplier)} ${esc(t.family)}${t.core29?"（核心29）":""}</dd>`+
     `<dt>熔體密度</dt><dd>${t.density_isolated?"密度未定值隔離，不帶入":fmt(t.rho_melt,4)+" g/cm³"}</dd>`+
-    `<dt>料溫／模溫</dt><dd>${fmt(t.melt_temp_min_C,0)}–${fmt(t.melt_temp_max_C,0)}°C／${fmt(t.mold_temp_min_C,0)}–${fmt(t.mold_temp_max_C,0)}°C</dd>`+
-    `<dt>Cool 熱物性</dt><dd>[${esc(ct.severity)}] k_melt=${fmt(ct.k_melt_W_mK,4)}（${esc(ct.k_melt_source)}）｜k_solid_23C=${fmt(ct.k_solid_23C_W_mK,4)}（${esc(ct.k_solid_source)}）</dd>`+
-    `<dt>HDT</dt><dd>${fmt(ct.hdt_18_ref_C,0)}°C（${esc(ct.hdt_basis)}）｜口徑=${esc(ct.measurement_basis)}</dd>`+
-    `<dt>來源揭露</dt><dd>TDS=${esc(ct.provenance.tds_source_grade||"無")}／Core29=${esc(ct.provenance.core29_curve_status||"無")}${t.clone_shadow?"；克隆曲線只影子":""}</dd>`;
+    `<dt>料溫／模溫</dt><dd>${fmt(t.melt_temp_min_C,0)}–${fmt(t.melt_temp_max_C,0)}°C／${fmt(t.mold_temp_min_C,0)}–${fmt(t.mold_temp_max_C,0)}°C</dd>`;
   if(t.density_isolated){
     setV("rho_melt","");
     $("gradeNote").innerHTML=`<div class="gnote"><b>${esc(t.grade)} 密度未定值隔離</b>，熔體密度不帶入，請人工確認後手填。</div>`;
@@ -1007,33 +945,6 @@ $("gradeSel").addEventListener("change",()=>{
     $("gradeNote").innerHTML = ct.severity==="DOWNGRADED_WARNING"
       ? `<div class="gnote"><b>Cool 熱物性缺值降級</b>：k_melt 缺失，冷卻值僅作起始參考，請看檢查結果說明。</div>` : "";
   }
-});
-
-/* ---- 成型卡 P1 53卡 v4 ---- */
-function buildCondOptions(q){
-  const sel=$("cond"); sel.innerHTML='<option value="">— 開頁空白，不預選 —</option>';
-  DATA.conditions.forEach((c,i)=>{
-    const label=`${c.mold} ${c.part} ${c.project} ${c.brand}${c.tonnage_T||""}T Ø${c.screw_mm||"?"} ${c.latest_status}${c.material_blank?" 牌號空白":" "+c.material_code}`;
-    if(q && !label.toUpperCase().includes(q)) return;
-    const o=document.createElement("option"); o.value=i; o.textContent=label; sel.appendChild(o);
-  });
-}
-buildCondOptions("");
-$("condSearch").addEventListener("input",()=>buildCondOptions($("condSearch").value.trim().toUpperCase()));
-$("cond").addEventListener("change",()=>{
-  const c=DATA.conditions[$("cond").value];
-  if(!c){ $("condInfo").innerHTML="<dt>成型卡</dt><dd>尚未選擇</dd>"; return; }
-  $("part").value=c.part;
-  if(c.screw_mm) setV("inScrew",c.screw_mm);
-  setV("brand",c.brand||""); setV("hr_vendor",c.hr_vendor||"");
-  if(c.tonnage_T) setV("inClamp",c.tonnage_T);
-  $("machSum").textContent=`機台：${c.brand||"—"} ${c.tonnage_T||"—"}T Ø${c.screw_mm||"—"}`;
-  $("condInfo").innerHTML=
-    `<dt>模具／件別</dt><dd>${esc(c.mold)} ${esc(c.part)}（${esc(c.project)}）</dd>`+
-    `<dt>機台</dt><dd>${esc(c.machine_id)} ${esc(c.brand)} ${esc(c.tonnage_T)}T 螺桿 Ø${esc(c.screw_mm)}</dd>`+
-    `<dt>日期／狀態</dt><dd>${esc(c.date)} ${esc(c.latest_status)}</dd>`+
-    `<dt>material_code</dt><dd>${esc(c.material_code||"（空白）")}；material_std_grade=${esc(c.material_std_grade||"—")} 為推定對照，請人工確認</dd>`+
-    `<dt>flags</dt><dd>${esc(c.flags||"無")}</dd>`;
 });
 
 /* ---- 機台庫（舊完整介面區塊：搜尋／廠區／機台選擇） ---- */
