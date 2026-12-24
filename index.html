@@ -488,14 +488,7 @@
               <select id="machSel"></select>
             </label>
             <div class="matinfo" style="margin-bottom:11px"><dl id="machInfo"></dl></div>
-            <div class="row2">
-              <label class="f"><span>鎖模力 <span class="u">ton</span></span><input type="number" id="inClamp" value="" min="1" step="any" inputmode="decimal" /></label>
-              <label class="f"><span>螺桿直徑 <span class="u">mm</span></span><input type="number" id="inScrew" value="" placeholder="未核實" min="10" step="any" inputmode="decimal" /></label>
-            </div>
-            <div class="row2">
-              <label class="f"><span>最大射出壓力 <span class="u">MPa</span></span><input type="number" id="inMaxP" value="" placeholder="未核實" min="10" step="any" inputmode="decimal" /></label>
-              <label class="f"><span>射出容積上限 <span class="u">cm³</span></span><input type="number" id="inMaxShot" value="" placeholder="未核實" min="1" step="any" inputmode="decimal" /></label>
-            </div>
+            <input type="hidden" id="inClamp" value=""><input type="hidden" id="inScrew" value=""><input type="hidden" id="inMaxP" value=""><input type="hidden" id="inMaxShot" value="">
             </div>
           </section>
               <input type="hidden" id="brand" value=""><input type="hidden" id="hr_vendor" value=""><input type="hidden" id="oem_vmax" value=""><select id="brandSel" hidden><option value=""></option></select><select id="hrSel" hidden><option value=""></option></select>
