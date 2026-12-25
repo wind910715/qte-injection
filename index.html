@@ -709,7 +709,7 @@ function calculate(inp) {
 
   let dS = null, L1 = null, VP = null;
   if (s_theo !== null) {
-    const k_eff = inp.s_theo_source === "cad" ? ({COVER:0.9698, TOP:0.9847}[part] ?? c.k_fill) : c.k_fill;
+    const k_eff = inp.s_theo_source === "cad" ? ({COVER:0.9698, TOP:0.9847, BASE:1.00}[part] ?? c.k_fill) : c.k_fill;
     dS = snap1(k_eff * s_theo);
     if (screw !== null) {
       const screw_eff = Math.min(Math.max(screw, 50.0), 63.0);
@@ -899,6 +899,10 @@ $("hrSel").addEventListener("change",()=>{ if($("hrSel").value) setV("hr_vendor"
 
 /* ---- 3D / STEP 上傳（明文重接：外框、實體數、俯視圖；體積不猜） ---- */
 let stepInfo=null;
+let cadVol=null; /* CAD/OCP 體積來源：{part_cm3, runner_cm3, s_theo_mm, name}；手填估算不算 CAD */
+let lastCadNote="產品＋流道體積換算";
+function clearCadVol(){ cadVol=null; const t=$("tag-inVol"); if(t){t.textContent=""; t.className="srctag";} }
+["inVol","inRunnerVol"].forEach(id=>{ const el=$(id); if(el) el.addEventListener("input",clearCadVol); });
 $("stepPickBtn").addEventListener("click",()=>$("stepFile").click());
 $("ocpGateJsonBtn").addEventListener("click",()=>$("ocpGateJsonFile").click());
 function drawTopView(pts){
@@ -939,6 +943,7 @@ function identifyRunnerGate(text,name,solids){
 }
 $("stepFile").addEventListener("change",async()=>{
   const f=$("stepFile").files[0]; if(!f) return;
+  clearCadVol();
   $("stepFileName").textContent=f.name;
   $("stepStatus").textContent="讀取中…";
   try{
@@ -978,7 +983,7 @@ $("stepApplyBtn").addEventListener("click",()=>{
 });
 $("stepCancelBtn").addEventListener("click",()=>{ $("stepPanel").hidden=true; });
 $("stepClearBtn").addEventListener("click",()=>{
-  stepInfo=null; $("stepFile").value=""; $("stepFileName").textContent="尚未選擇檔案";
+  stepInfo=null; clearCadVol(); $("stepFile").value=""; $("stepFileName").textContent="尚未選擇檔案";
   $("stepStatus").textContent=""; $("stepPanel").hidden=true; $("stepApplied").hidden=true;
   $("topViewWrap").hidden=true; $("stepSum").textContent="產品：尚未上傳 3D 檔案";
   ["inL","inW","inH","inT","inVol","inProj","inFlow","inCav","inGateCnt","inRunnerVol","runnerSysSel","gateSel"].forEach(id=>setV(id,""));
@@ -994,11 +999,22 @@ $("ocpGateJsonFile").addEventListener("change",async()=>{
     const j=JSON.parse(await f.text());
     const gates=j.gate_count??j.n_gates??(Array.isArray(j.gates)?j.gates.length:null);
     if(gates!=null) setV("inGateCnt",gates);
-    if(j.volume_cm3!=null) setV("inVol",j.volume_cm3);
+    const cadPartVol=j.volume_cm3??j.part_volume_cm3??j.V_part_cm3??null;
+    const cadRunnerVol=j.runner_volume_cm3??j.V_run_cm3??j.new_V_run_cm3??null;
+    const cadSTheo=(typeof j.s_theo_mm==="number"&&isFinite(j.s_theo_mm)&&j.s_theo_mm>0)?j.s_theo_mm:null;
+    if(cadPartVol!=null) setV("inVol",cadPartVol);
+    if(cadRunnerVol!=null) setV("inRunnerVol",cadRunnerVol);
+    if((typeof cadPartVol==="number"&&isFinite(cadPartVol)&&cadPartVol>0)||cadSTheo!=null){
+      cadVol={part_cm3:(typeof cadPartVol==="number"&&cadPartVol>0)?cadPartVol:null,
+              runner_cm3:(typeof cadRunnerVol==="number"&&isFinite(cadRunnerVol)&&cadRunnerVol>=0)?cadRunnerVol:null,
+              s_theo_mm:cadSTheo, name:f.name};
+      const tag=$("tag-inVol"); tag.textContent="CAD體積"; tag.className="srctag meas";
+    } else clearCadVol();
     if(j.part_g!=null) setV("part_g",j.part_g);
     if(j.runner_system){setV("runnerSysSel",j.runner_system);$("runnerSysText").textContent=(j.runner_system==="hot"?"熱流道":"冷流道")+"（OCP 辨識）";}
     if(j.gate_type){setV("gateSel",j.gate_type);$("gateSelText").textContent=j.gate_type+"（OCP 辨識）";}
-    $("stepStatus").textContent=`已匯入 OCP JSON：${f.name}`+(gates!=null?`，進膠點 ${gates} 處`:"（未含進膠點欄位）");
+    $("stepStatus").textContent=`已匯入 OCP JSON：${f.name}`+(gates!=null?`，進膠點 ${gates} 處`:"（未含進膠點欄位）")
+      +(cadVol?`；CAD 體積已接上（產品 ${cadVol.part_cm3!=null?fmt(cadVol.part_cm3,2)+" cm³／穴":"—"}、流道 ${cadVol.runner_cm3!=null?fmt(cadVol.runner_cm3,2)+" cm³／模":"未提供"}），計算時以 CAD 來源換算 s_theo。`:"；未含 CAD 體積欄位，s_theo 維持重量路徑。");
     $("stepPanel").hidden=false;
     $("stepSummary").innerHTML=`<dt>OCP JSON</dt><dd>${esc(f.name)}</dd><dt>欄位</dt><dd>${esc(Object.keys(j).slice(0,20).join("、"))}</dd>`;
   }catch(e){ $("stepStatus").textContent="OCP JSON 讀取失敗："+e.message; }
@@ -1084,7 +1100,7 @@ function render(r,t){
     `<div class="hx"><span class="hxl">版本</span><span class="hxv">v${esc(r.version)}</span></div>`;
   const rows=[
     ["件別／材料家族",`${r.part}／${r.mat_fam||"—"}`,""],
-    ["理論行程 s_theo",fmt(r.s_theo_mm)+" mm","產品＋流道體積換算"],
+    ["理論行程 s_theo",fmt(r.s_theo_mm)+" mm",lastCadNote],
     ["充填行程 dS",fmt(r.dS_fill_mm,1)+" mm",""],
     ["計量行程 L1",fmt(r.L1_mm,1)+" mm",g.L1_interval_mm?`區間 ${fmt(g.L1_interval_mm[0])}–${fmt(g.L1_interval_mm[1])} mm（±${g.interval_pct}%）`:"缺值不計算"],
     ["切換位置 VP（殘量）",fmt(r.VP_mm,1)+" mm","L1 − dS"],
@@ -1113,14 +1129,29 @@ $("calcExportBtn").addEventListener("click",()=>{
   try{
     const t=DATA.tds[gradeIdx];
     const thermal=t?{k_melt:t.k_melt_tds,k_solid_23C:t.k_solid_23C_tds,k_melt_core29:t.k_melt_core29,k_solid_core29:t.k_solid_core29,hdt_18_MPa_C:t.hdt_18_MPa_C,hdt_045_MPa_C:t.hdt_045_MPa_C,tds_source_grade:t.tds_source_grade,core29_curve_status:t.core29_curve_status,clone_shadow:t.clone_shadow}:null;
+    const nCavCalc=parseInt($("n_cavities").value)||parseInt($("inCav").value)||1;
+    const screwCalc=num("inScrew");
+    let cadSTheo=null, cadSkipNote="";
+    if(cadVol){
+      if(cadVol.s_theo_mm!=null) cadSTheo=cadVol.s_theo_mm;
+      else if(screwCalc!=null&&screwCalc>0&&cadVol.part_cm3!=null){
+        const runnerCm3=cadVol.runner_cm3!=null?cadVol.runner_cm3:($("runnerSysSel").value==="hot"?0:null);
+        if(runnerCm3!=null){
+          const areaCm2=Math.PI*Math.pow(screwCalc/10/2,2);
+          cadSTheo=(nCavCalc*cadVol.part_cm3+runnerCm3)/areaCm2*10;
+        } else cadSkipNote="CAD 產品體積已匯入，但流道體積未提供且非熱流道，不猜流道為 0，本次 s_theo 維持重量路徑。";
+      } else cadSkipNote="CAD 體積已匯入，但螺桿直徑缺失，無法換算 s_theo，本次維持重量路徑。";
+    }
+    lastCadNote=cadSTheo!=null?`CAD 體積來源（${cadVol.name}）：s_theo=(模穴×產品體積＋流道體積)／螺桿截面積`:"產品＋流道體積換算（重量路徑）";
     const r=calculate({part, mat_fam:$("mat_fam").value||null,
+      s_theo_mm:cadSTheo, s_theo_source:cadSTheo!=null?"cad":null,
       screw_mm:num("inScrew"), part_g:num("part_g"), runner_g:num("runner_g"),
       rho_melt:num("rho_melt"), n_cavities:parseInt($("n_cavities").value)||parseInt($("inCav").value)||1,
       oem_vmax_mm_s:num("oem_vmax"), oem_pmax_MPa:num("inMaxP"),
       thin_wall:$("thin_wall").checked, brand:$("brand").value||null,
       hr_vendor:$("hr_vendor").value||null, thermal});
     render(r,t);
-    $("calcExportMsg").textContent="已計算。匯出請用下方「匯出試模記錄模板（JSON）」。";
+    $("calcExportMsg").textContent=(cadSTheo!=null?`已計算（CAD 體積來源，s_theo ${fmt(cadSTheo)} mm）。`:cadSkipNote?`已計算。${cadSkipNote}`:"已計算。")+"匯出請用下方「匯出試模記錄模板（JSON）」。";
     $("runMsg").textContent="";
   }catch(e){
     $("alerts").innerHTML=`<div class="alert bad"><b>計算錯誤：</b>${esc(e.message)}</div>`;
