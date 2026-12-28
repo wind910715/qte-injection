@@ -1868,9 +1868,9 @@ function runMoldingEngineV1(contract, machine, gradeCtx, opts) {
  * never blocks generation, never modifies parameters, never guesses.
  * ===================================================================== */
 const CLAMP_FORCE_SCREENING_CONFIG = Object.freeze({
-  CLAMP_T_PER_CM2: 0.50,
-  RATIO_INSUFFICIENT: 1.00,
-  RATIO_MARGINAL: 1.15,
+  CLAMP_T_PER_CM2: 0.45,
+  RATIO_INSUFFICIENT: 0.95,
+  RATIO_MARGINAL: 1.10,
   STATUS_TAG: "PROVISIONAL_UNVERIFIED"
 });
 
@@ -1891,13 +1891,17 @@ function evaluateClampingForceWarning(inp) {
   const reqT = aTotal * CLAMP_FORCE_SCREENING_CONFIG.CLAMP_T_PER_CM2;
   const ratio = ton / reqT;
   const dispTon = Math.round(ton);
-  const dispReq = Math.round(reqT);
+  const dispReq = reqT.toFixed(1);
+  const dispProj = aTotal.toFixed(1);
+  const coef = CLAMP_FORCE_SCREENING_CONFIG.CLAMP_T_PER_CM2.toFixed(2);
+  /* 係數為暫定篩選值,2026-12-28 使用者令寬鬆一點:係數 0.50->0.45 ton/cm²,
+     紅色門檻 ratio<0.95(需求高出約 5% 以上),黃色接近不足 ratio<1.10(餘裕不到 10%) */
   if (ratio < CLAMP_FORCE_SCREENING_CONFIG.RATIO_INSUFFICIENT) {
     return {
       level: "bad", show: true, status: "INSUFFICIENT", internal_tag: "鎖模力不足",
       tonnage_T: ton, A_proj_cm2: aProj, n_cavities: nCav,
       A_proj_total_cm2: aTotal, required_T: reqT, ratio,
-      text: `鎖模力不足 ${dispTon}／需求約 ${dispReq} ton`,
+      text: `鎖模力不足 ${dispTon}／需求約 ${dispReq} ton（投影 ${dispProj} cm² × ${coef} ton/cm²）`,
       config_status: CLAMP_FORCE_SCREENING_CONFIG.STATUS_TAG
     };
   }
@@ -1906,7 +1910,7 @@ function evaluateClampingForceWarning(inp) {
       level: "warn", show: true, status: "MARGINAL", internal_tag: "鎖模力接近不足",
       tonnage_T: ton, A_proj_cm2: aProj, n_cavities: nCav,
       A_proj_total_cm2: aTotal, required_T: reqT, ratio,
-      text: `鎖模力接近不足 ${dispTon}／需求約 ${dispReq} ton`,
+      text: `鎖模力接近不足 ${dispTon}／需求約 ${dispReq} ton（投影 ${dispProj} cm² × ${coef} ton/cm²）`,
       config_status: CLAMP_FORCE_SCREENING_CONFIG.STATUS_TAG
     };
   }
@@ -4659,11 +4663,13 @@ function runCalculation(){
     const hasPos=(L1!=null && VP!=null && L1>VP);
     const dS=hasPos?(L1-VP):null;
     const pCap=spec.oemPmax!=null?0.90*spec.oemPmax:null;
+    /* 射出切換位置:行程比例 0/10/45/80%(P1 慢速過澆口、P2 爬升、P3 主充填、P4 末段降速至 VP)。
+       舊比例 0/6.25/15/85% 造成 P3->P4 一段跳 70% 行程(2026-12-28 使用者回報 105->46),不正常。 */
     const injArr=[
       {p:pCap!=null?pCap*0.75:null, v:Vmax*0.40, pos:hasPos?L1:null},
-      {p:pCap!=null?pCap*0.85:null, v:Vmax*0.70, pos:hasPos?L1-0.0625*dS:null},
-      {p:pCap!=null?pCap*0.90:null, v:Vmax*1.00, pos:hasPos?L1-0.15*dS:null},
-      {p:pCap!=null?pCap*0.70:null, v:Vmax*0.45, pos:hasPos?L1-0.85*dS:null}
+      {p:pCap!=null?pCap*0.85:null, v:Vmax*0.70, pos:hasPos?L1-0.10*dS:null},
+      {p:pCap!=null?pCap*0.90:null, v:Vmax*1.00, pos:hasPos?L1-0.45*dS:null},
+      {p:pCap!=null?pCap*0.70:null, v:Vmax*0.45, pos:hasPos?L1-0.80*dS:null}
     ];
     injArr.forEach((s,idx)=>{
       const i=idx+1;
