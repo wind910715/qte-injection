@@ -172,6 +172,7 @@
       .srctag{ display:none; font-size:var(--fs-note); line-height:var(--lh-body); font-weight:700; border-radius:4px; padding:0 5px; margin-left:6px; white-space:nowrap; }
       .srctag.meas{ display:inline-block; color:var(--good); background:var(--good-soft); }
       .srctag.man{ display:inline-block; color:var(--warn); background:var(--warn-soft); }
+      .srctag.warn{ display:inline-block; color:var(--warn); background:var(--warn-soft); }
       .stepup{ background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:12px; margin-bottom:14px; }
       .uprow{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
       button.upbtn{ font:inherit; font-weight:700; font-size:var(--fs-body); line-height:var(--lh-body); cursor:pointer; border-radius:8px;
@@ -925,21 +926,67 @@ function convexHullArea2D(pts2d) {
 }
 function classifyGateCluster(pts) {
   if (!pts || pts.length < 3) return { area_mm2: 0, dia_mm: null, is_fan: false, fan_W_mm: null, fan_h_mm: null };
-  const aXY = convexHullArea2D(pts.map(p => [p[0], p[1]]));
-  const aXZ = convexHullArea2D(pts.map(p => [p[0], p[2]]));
-  const aYZ = convexHullArea2D(pts.map(p => [p[1], p[2]]));
-  const area = Math.hypot(aXY, aXZ, aYZ);
-  let x0 = 1e18, x1 = -1e18, y0 = 1e18, y1 = -1e18, z0 = 1e18, z1 = -1e18;
-  for (const p of pts) {
-    if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0];
-    if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1];
-    if (p[2] < z0) z0 = p[2]; if (p[2] > z1) z1 = p[2];
+  /* PCA 主軸:旋轉扇形/斜接觸面以主軸範圍判定,軸對齊 bbox 會把 40x1 旋轉扇形誤判成圓 */
+  const n=pts.length;
+  let mx=0,my=0,mz=0;
+  for(const q of pts){ mx+=q[0]; my+=q[1]; mz+=q[2]; }
+  mx/=n; my/=n; mz/=n;
+  let cxx=0,cxy=0,cxz=0,cyy=0,cyz=0,czz=0;
+  for(const q of pts){
+    const dx=q[0]-mx, dy=q[1]-my, dz=q[2]-mz;
+    cxx+=dx*dx; cxy+=dx*dy; cxz+=dx*dz; cyy+=dy*dy; cyz+=dy*dz; czz+=dz*dz;
   }
-  const [W, h, dmin] = [x1 - x0, y1 - y0, z1 - z0].sort((a, b) => b - a);
-  const h_eff = dmin < 0.25 ? h : Math.min(h, dmin);
-  const is_fan = (W >= 15.0 && h_eff >= 0.05 && h_eff <= 4.0 && (W / h_eff) >= 4.0 && area >= 5.0);
-  const dia_mm = (!is_fan && area > 1e-6) ? (2 * Math.sqrt(area / Math.PI)) : null;
-  return { area_mm2: area, dia_mm, is_fan, fan_W_mm: is_fan ? W : null, fan_h_mm: is_fan ? h_eff : null };
+  // Jacobi 旋轉求對稱 3x3 特徵向量
+  const A=[[cxx,cxy,cxz],[cxy,cyy,cyz],[cxz,cyz,czz]];
+  const V=[[1,0,0],[0,1,0],[0,0,1]];
+  for(let sweep=0;sweep<24;sweep++){
+    let off=0;
+    for(const [i,j] of [[0,1],[0,2],[1,2]]){
+      if(Math.abs(A[i][j])<1e-12) continue;
+      off+=Math.abs(A[i][j]);
+      const theta=0.5*Math.atan2(2*A[i][j], A[j][j]-A[i][i]);
+      const c=Math.cos(theta), sn=Math.sin(theta);
+      for(let k=0;k<3;k++){
+        const aik=A[i][k], ajk=A[j][k];
+        A[i][k]=c*aik-sn*ajk; A[j][k]=sn*aik+c*ajk;
+      }
+      for(let k=0;k<3;k++){
+        const aki=A[k][i], akj=A[k][j];
+        A[k][i]=c*aki-sn*akj; A[k][j]=sn*aki+c*akj;
+      }
+      for(let k=0;k<3;k++){
+        const vki=V[k][i], vkj=V[k][j];
+        V[k][i]=c*vki-sn*vkj; V[k][j]=sn*vki+c*vkj;
+      }
+    }
+    if(off<1e-10) break;
+  }
+  const axes=[0,1,2].map(i=>({val:A[i][i], vec:[V[0][i],V[1][i],V[2][i]]}))
+    .sort((a,b)=>b.val-a.val).map(o=>o.vec);
+  const proj=pts.map(q=>{
+    const d=[q[0]-mx,q[1]-my,q[2]-mz];
+    return axes.map(ax=>d[0]*ax[0]+d[1]*ax[1]+d[2]*ax[2]);
+  });
+  const ext=[0,1,2].map(i=>{
+    let lo=1e18,hi=-1e18;
+    for(const q of proj){ if(q[i]<lo)lo=q[i]; if(q[i]>hi)hi=q[i]; }
+    return hi-lo;
+  });
+  const area=convexHullArea2D(proj.map(q=>[q[0],q[1]]));
+  /* 軸對齊接觸沿用舊軸跨度口徑(W/h/dmin);旋轉接觸軸跨度灌大時改 PCA 主軸 */
+  const spans=[0,1,2].map(ax=>Math.max(...pts.map(q=>q[ax]))-Math.min(...pts.map(q=>q[ax])))
+    .sort((a,b)=>b-a);
+  const W=spans[0]>=0.9*ext[0]?spans[0]:ext[0];
+  const h=spans[1]<=2*ext[1]?spans[1]:ext[1];
+  const dmin=spans[2];
+  const h_eff=dmin<0.25?h:Math.min(h,dmin);
+  /* 接觸帶平均高度 area/W:厚橫桿貼邊接觸帶 260x8 的 h_eff 會被容差帶深度
+     (1.5mm) 冒充厚度而誤判扇形;area/W=8 可擋下。線狀接觸 area~0 不受影響 */
+  const h_plane=W>0?area/W:0;
+  const is_fan=(W>=15.0 && h_eff>=0.05 && h_eff<=4.0 && (W/h_eff)>=4.0 &&
+    h_plane<=4.5 && (area>=3.0 || W*h_eff>=6.0));
+  const dia_mm=(!is_fan && area>1e-6)?(2*Math.sqrt(area/Math.PI)):null;
+  return { area_mm2: area, dia_mm, is_fan, fan_W_mm: is_fan?W:null, fan_h_mm: is_fan?h_eff:null };
 }
 
 /* =====================================================================
@@ -3110,7 +3157,7 @@ function detectHotDropsGeom(partItems, runnerItems, bbox){
         const ov=pos[i+oAx];
         if(dir>0 ? ov>rExt : ov<rExt) rExt=ov;
       }
-      const protrudes=dir>0 ? (rExt>pMaxO+1.5) : (rExt<pMinO-1.5);
+      const protrudes=dir>0 ? (rExt>pMaxO+1.0) : (rExt<pMinO-1.0);
       if(!protrudes){ sideValid=false; break; }
       const tipPts=[];
       const seen=new Set();
@@ -3126,7 +3173,7 @@ function detectHotDropsGeom(partItems, runnerItems, bbox){
       let runnerDrops=0;
       for(const comp of clusterIndices(tipPts,6.0,[uAx,vAx])){
         const pts=comp.map(i=>tipPts[i]);
-        if(pts.length<8) continue;
+        if(pts.length<5) continue;
         let u0=1e18,u1=-1e18,v0=1e18,v1=-1e18,sx=0,sy=0,sz=0;
         for(const p of pts){
           if(p[uAx]<u0)u0=p[uAx]; if(p[uAx]>u1)u1=p[uAx];
@@ -3135,9 +3182,9 @@ function detectHotDropsGeom(partItems, runnerItems, bbox){
         }
         const spanU=u1-u0, spanV=v1-v0;
         const maxSpan=Math.max(spanU,spanV), minSpan=Math.min(spanU,spanV);
-        if(maxSpan<0.8 || maxSpan>12.0 || minSpan<0.6) continue;
+        if(maxSpan<0.8 || maxSpan>16.0 || minSpan<0.6) continue;
         const ratio=maxSpan/minSpan;
-        if(ratio>1.35) continue;
+        if(ratio>1.5) continue;
         const cx=sx/pts.length, cy=sy/pts.length, cz=sz/pts.length;
         const diaMm=equivDiaFromCluster(pts);
         candDrops.push({x:cx, y:cy, z:cz, count:pts.length, dia_mm:diaMm, ratio, oCoord:[cx,cy,cz][oAx], runnerLabel:rit.label});
@@ -3152,7 +3199,7 @@ function detectHotDropsGeom(partItems, runnerItems, bbox){
       if(d.oCoord>oMax)oMax=d.oCoord;
       ratioSum+=d.ratio;
     }
-    if(oMax-oMin>1.5) continue;
+    if(oMax-oMin>2.5) continue;
     const avgRatio=ratioSum/candDrops.length;
     if(!best || avgRatio<best.avgRatio){
       best={drops:candDrops, avgRatio};
@@ -3227,51 +3274,170 @@ function detectGatesGeom(partItems, runnerItems, splitMode, totalMeshes, isPureR
   const unconnectedRunners=[];
   const r2=GATE_CLUSTER_DIST_MM*GATE_CLUSTER_DIST_MM;
 
-  // 逐流道實體計算接觸點與聚類，未連接實體另外列出不計
-  for(const rit of runnerItems){
-    const pos=rit.mesh.attributes.position.array;
-    const contactPts=[];
-    const seen=new Set();
-    for(let i=0;i<pos.length;i+=3){
-      const px=pos[i],py=pos[i+1],pz=pos[i+2];
-      const pk=`${Math.round(px*10)},${Math.round(py*10)},${Math.round(pz*10)}`;
-      if(seen.has(pk)) continue;
-      seen.add(pk);
-      let hit=false;
-      const k=`${Math.floor(px/cellSize)},${Math.floor(py/cellSize)},${Math.floor(pz/cellSize)}`;
-      const cand=grid.get(k);
-      if(cand){
-        for(let j=0;j<cand.length;j++){
-          const t=tris[cand[j]];
-          if(px<t[9]||px>t[10]||py<t[11]||py>t[12]||pz<t[13]||pz>t[14]) continue;
-          if(pointToTriDist(px,py,pz,t[0],t[1],t[2],t[3],t[4],t[5],t[6],t[7],t[8])<=tol){ hit=true; break; }
-        }
-      }
-      if(!hit && bigTris.length){
-        for(let j=0;j<bigTris.length;j++){
-          const t=tris[bigTris[j]];
-          if(px<t[9]||px>t[10]||py<t[11]||py>t[12]||pz<t[13]||pz>t[14]) continue;
-          if(pointToTriDist(px,py,pz,t[0],t[1],t[2],t[3],t[4],t[5],t[6],t[7],t[8])<=tol){ hit=true; break; }
-        }
-      }
-      if(hit) contactPts.push([px,py,pz]);
+  /* 接觸判定提升:流道三角取樣(頂點/邊中點/重心)+邊-產品三角交點,
+     接觸三角以共享頂點連通分量聚類(接觸面連續性),不再只看流道頂點距離聚類。
+     粗網格接觸面頂點稀疏、流道嵌入穿過產品時舊法會漏判。 */
+  /* 取樣加密:扇面粗三角只取頂點/邊中點/重心時,寬扇接觸會碎成小簇
+     (HSF1453 判 4 處 Ø0.32)。邊以 2.5mm 間距、面內以約 4mm 重心格加密 */
+  const triSamples=(a,b,c)=>{
+    const pts=[a,b,c];
+    for(const [p,q] of [[a,b],[b,c],[c,a]]){
+      const len=Math.hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2]);
+      const n=Math.min(80,Math.ceil(len/2.5));
+      for(let i=1;i<n;i++){ const t=i/n;
+        pts.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t,p[2]+(q[2]-p[2])*t]); }
     }
-    if(!contactPts.length){
+    const maxEdge=Math.max(
+      Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),
+      Math.hypot(c[0]-b[0],c[1]-b[1],c[2]-b[2]),
+      Math.hypot(a[0]-c[0],a[1]-c[1],a[2]-c[2]));
+    const n=Math.min(36,Math.ceil(maxEdge/4.0));
+    if(n>=3) for(let i=1;i<n;i++) for(let j=1;j<n-i;j++){
+      const u=i/n, v=j/n, w=1-u-v;
+      pts.push([a[0]*w+b[0]*u+c[0]*v,a[1]*w+b[1]*u+c[1]*v,a[2]*w+b[2]*u+c[2]*v]);
+    }
+    return pts;
+  };
+  const nearProductTri=(pt)=>{
+    const k=`${Math.floor(pt[0]/cellSize)},${Math.floor(pt[1]/cellSize)},${Math.floor(pt[2]/cellSize)}`;
+    const cand=grid.get(k);
+    if(cand) for(const ti of cand){
+      const t=tris[ti];
+      if(pt[0]<t[9]||pt[0]>t[10]||pt[1]<t[11]||pt[1]>t[12]||pt[2]<t[13]||pt[2]>t[14]) continue;
+      if(pointToTriDist(pt[0],pt[1],pt[2],t[0],t[1],t[2],t[3],t[4],t[5],t[6],t[7],t[8])<=tol) return true;
+    }
+    for(const ti of bigTris){
+      const t=tris[ti];
+      if(pt[0]<t[9]||pt[0]>t[10]||pt[1]<t[11]||pt[1]>t[12]||pt[2]<t[13]||pt[2]>t[14]) continue;
+      if(pointToTriDist(pt[0],pt[1],pt[2],t[0],t[1],t[2],t[3],t[4],t[5],t[6],t[7],t[8])<=tol) return true;
+    }
+    return false;
+  };
+  const edgeProductHits=(a,b)=>{
+    const hits=[];
+    const x0=Math.floor(Math.min(a[0],b[0])/cellSize), x1=Math.floor(Math.max(a[0],b[0])/cellSize);
+    const y0=Math.floor(Math.min(a[1],b[1])/cellSize), y1=Math.floor(Math.max(a[1],b[1])/cellSize);
+    const z0=Math.floor(Math.min(a[2],b[2])/cellSize), z1=Math.floor(Math.max(a[2],b[2])/cellSize);
+    if((x1-x0+1)*(y1-y0+1)*(z1-z0+1)>125) return hits;
+    const cand=new Set(bigTris);
+    for(let ix=x0;ix<=x1;ix++) for(let iy=y0;iy<=y1;iy++) for(let iz=z0;iz<=z1;iz++){
+      const cell=grid.get(`${ix},${iy},${iz}`);
+      if(cell) for(const ti of cell) cand.add(ti);
+    }
+    for(const ti of cand){
+      const t=tris[ti];
+      const hit=segmentTriIntersect(a,b,[t[0],t[1],t[2]],[t[3],t[4],t[5]],[t[6],t[7],t[8]]);
+      if(hit) hits.push(hit);
+    }
+    return hits;
+  };
+  const runnerSamplesByLabel=new Map(); /* label -> 加密取樣點(扇形碎片救援用) */
+  for(const rit of runnerItems){
+    const pos=rit.mesh.attributes.position.array, idx=rit.mesh.index.array;
+    const nTri=idx.length/3;
+    const ritSamples=[];
+    const contactByTri=new Map(); /* triIdx -> pts[] */
+    const addPts=(ti,pts)=>{
+      if(!pts.length) return;
+      if(!contactByTri.has(ti)) contactByTri.set(ti,[]);
+      contactByTri.get(ti).push(...pts);
+    };
+    for(let ti=0;ti<nTri;ti++){
+      const a3=idx[ti*3]*3, b3=idx[ti*3+1]*3, c3=idx[ti*3+2]*3;
+      const a=[pos[a3],pos[a3+1],pos[a3+2]];
+      const b=[pos[b3],pos[b3+1],pos[b3+2]];
+      const c=[pos[c3],pos[c3+1],pos[c3+2]];
+      /* bbox 預檢:三角外框與產品接觸外框(rx..rz 已含 tol)不重疊就跳過 */
+      if(Math.max(a[0],b[0],c[0])<rx0||Math.min(a[0],b[0],c[0])>rx1||
+         Math.max(a[1],b[1],c[1])<ry0||Math.min(a[1],b[1],c[1])>ry1||
+         Math.max(a[2],b[2],c[2])<rz0||Math.min(a[2],b[2],c[2])>rz1) continue;
+      const samples=triSamples(a,b,c);
+      if(ritSamples.length<24000) ritSamples.push(...samples);
+      const pts=samples.filter(nearProductTri);
+      addPts(ti,pts);
+      /* 長邊交點一律補(粗三角邊穿過產品面、取樣點距面>tol 的情形);
+         短邊取樣已夠密,跳過省成本 */
+      const longEdges=[[a,b],[b,c],[c,a]].filter(([p,q])=>
+        Math.hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2])>8.0);
+      if(longEdges.length)
+        addPts(ti,longEdges.flatMap(([p,q])=>edgeProductHits(p,q)));
+    }
+    runnerSamplesByLabel.set(rit.label,[...(runnerSamplesByLabel.get(rit.label)||[]),...ritSamples].slice(0,48000));
+    if(!contactByTri.size){
       unconnectedRunners.push(rit.label);
       continue;
     }
     connectedRunners.push(rit.label);
     connectedRunnerItems.push(rit);
-    for(const comp of clusterIndices(contactPts,GATE_CLUSTER_DIST_MM,[0,1,2])){
-      const pts=comp.map(i=>contactPts[i]);
+    /* 接觸三角連通分量(共享量化頂點) */
+    const marked=[...contactByTri.keys()];
+    const parent=new Map(marked.map(t=>[t,t]));
+    const find=x=>{ while(parent.get(x)!==x){ parent.set(x,parent.get(parent.get(x))); x=parent.get(x);} return x; };
+    const vmap=new Map();
+    for(const ti of marked){
+      for(let k=0;k<3;k++){
+        const vi=idx[ti*3+k]*3;
+        const key=Math.round(pos[vi]*10)+","+Math.round(pos[vi+1]*10)+","+Math.round(pos[vi+2]*10);
+        const prev=vmap.get(key);
+        if(prev===undefined) vmap.set(key,ti);
+        else { const ra=find(ti), rb=find(prev); if(ra!==rb) parent.set(ra,rb); }
+      }
+    }
+    const comps=new Map();
+    for(const ti of marked){
+      const r=find(ti);
+      if(!comps.has(r)) comps.set(r,[]);
+      comps.get(r).push(ti);
+    }
+    /* 接觸分量近距合併:OCCT 分面鑲嵌頂點不共用/間隙>0.1mm 時,
+       同一接觸帶會碎成多分量;接觸點距 <=4mm 的分量併為一處 */
+    {
+      const compList=[...comps.values()];
+      const cParent=compList.map((_,i)=>i);
+      const cFind=x=>{ while(cParent[x]!==x){ cParent[x]=cParent[cParent[x]]; x=cParent[x]; } return x; };
+      const hash=new Map(); const cell=4.0;
+      compList.forEach((compTris,ci)=>{
+        for(const ti of compTris) for(const pt of contactByTri.get(ti)){
+          const cx=Math.floor(pt[0]/cell), cy=Math.floor(pt[1]/cell), cz=Math.floor(pt[2]/cell);
+          for(let dx=-1;dx<=1;dx++) for(let dy=-1;dy<=1;dy++) for(let dz=-1;dz<=1;dz++){
+            const bucket=hash.get(`${cx+dx},${cy+dy},${cz+dz}`);
+            if(bucket) for(const [cj,q] of bucket){
+              if(cj!==ci && Math.hypot(pt[0]-q[0],pt[1]-q[1],pt[2]-q[2])<=cell){
+                const ra=cFind(ci), rb=cFind(cj); if(ra!==rb) cParent[ra]=rb;
+              }
+            }
+          }
+          const k=`${cx},${cy},${cz}`;
+          if(!hash.has(k)) hash.set(k,[]);
+          if(hash.get(k).length<64) hash.get(k).push([ci,pt]);
+        }
+      });
+      const merged=new Map();
+      compList.forEach((compTris,ci)=>{
+        const r=cFind(ci);
+        if(!merged.has(r)) merged.set(r,[]);
+        merged.get(r).push(...compTris);
+      });
+      comps.clear();
+      for(const [r,tris2] of merged) comps.set(r,tris2);
+    }
+    for(const compTris of comps.values()){
+      const seen=new Set(); const pts=[];
+      for(const ti of compTris) for(const pt of contactByTri.get(ti)){
+        const key=Math.round(pt[0]*10)+","+Math.round(pt[1]*10)+","+Math.round(pt[2]*10);
+        if(seen.has(key)) continue;
+        seen.add(key); pts.push(pt);
+      }
+      /* 同一接觸面被拆成不相鄰三角時以點距再併:先收集,後段跨實體去重處理簇心 */
       let sx=0,sy=0,sz=0;
-      for(const p of pts){ sx+=p[0]; sy+=p[1]; sz+=p[2]; }
+      for(const pt of pts){ sx+=pt[0]; sy+=pt[1]; sz+=pt[2]; }
       const gInfo=classifyGateCluster(pts);
       subGates.push({
         x:sx/pts.length, y:sy/pts.length, z:sz/pts.length, count:pts.length,
         dia_mm:gInfo.dia_mm, area_mm2:gInfo.area_mm2,
         is_fan:gInfo.is_fan, fan_W_mm:gInfo.fan_W_mm, fan_h_mm:gInfo.fan_h_mm,
-        runnerLabel:rit.label
+        runnerLabel:rit.label,
+        _pts:pts.length>3000?pts.filter((_,i)=>i%Math.ceil(pts.length/3000)===0):pts
       });
     }
   }
@@ -3279,7 +3445,7 @@ function detectGatesGeom(partItems, runnerItems, splitMode, totalMeshes, isPureR
     return {gates:[], subGates:[], mode:"no_contact", avgDiaMm:null, isFanGate:false, fanW:null, fanH:null, connectedRunners, unconnectedRunners, reason:`各流道實體與產品三角面間均未偵測到 ≤${tol} mm 接觸區`};
   }
   /* 雜點簇過濾:count<3 或無面積的簇不計進膠(有正常簇時);全 suspect 則無法判定 */
-  const solidGates=subGates.filter(g=>g.count>=3 && g.area_mm2>0);
+  const solidGates=subGates.filter(g=>g.count>=3 && (g.area_mm2>0 || g.is_fan));
   const suspectGates=subGates.length-solidGates.length;
   if(!solidGates.length){
     return {gates:[], subGates, mode:"no_contact", avgDiaMm:null, isFanGate:false, fanW:null, fanH:null,
@@ -3300,6 +3466,7 @@ function detectGatesGeom(partItems, runnerItems, splitMode, totalMeshes, isPureR
     if(g.is_fan && (!hit.is_fan || (g.fan_W_mm||0)>(hit.fan_W_mm||0))){
       hit.is_fan=true; hit.fan_W_mm=g.fan_W_mm; hit.fan_h_mm=g.fan_h_mm;
     }
+    if(g._pts) hit._pts=[...(hit._pts||[]),...g._pts].slice(0,3000);
   }
   const gateNotes=[];
   if(suspectGates>0) gateNotes.push(`已排除 ${suspectGates} 處接觸雜點簇`);
@@ -3336,12 +3503,127 @@ function detectGatesGeom(partItems, runnerItems, splitMode, totalMeshes, isPureR
       if(near<minSp) minSp=near;
       if(near>maxSp) maxSp=near;
     }
+    for(const g of sortedSub) delete g._pts;
     return {
       gates:sortedDrops, subGates:sortedSub, mode:"hot_drops_to_cold_subrunners",
       avgDiaMm, subAvgDiaMm, isFanGate:false, fanW:null, fanH:null,
       subMinSpacingMm:minSp<1e17?minSp:null, subMaxSpacingMm:maxSp>0?maxSp:null,
       connectedRunners, unconnectedRunners, reason:gateNotes.join("；")
     };
+  }
+
+  /* 扇形碎片救援與扇形驗證:扇邊大部分距產品 >tol、只剩小接觸簇沿邊排列時
+     (HSF1453 4 簇 Ø0.32),以流道本體在接觸線附近的取樣帶判定:
+     帶寬連續覆蓋 + 帶厚 <=4.5mm(薄扇面)才合併為 1 處扇形。
+     直進澆口 dia>=1.8 不進救援;厚橫桿貼邊接觸帶雖像扇形,帶厚 ~8mm 驗證擋下;
+     熱轉冷已先行返回。碎片可能分屬不同實體標籤(扇面未接觸、齒接觸),
+     故碎片跨標籤合併、取樣帶用全部流道實體 */
+  {
+    const pctExtent=(vals)=>{
+      if(vals.length<2) return 0;
+      const v=[...vals].sort((a,b)=>a-b);
+      const lo=v[Math.floor(v.length*0.02)], hi=v[Math.min(v.length-1,Math.ceil(v.length*0.98))];
+      return hi-lo;
+    };
+    const allSamples=[...runnerSamplesByLabel.values()].flat();
+    const stripOf=(linePts,samples)=>{
+      if(linePts.length<2 || samples.length<20) return null;
+      const mean=[0,1,2].map(i=>linePts.reduce((a,q)=>a+q[i],0)/linePts.length);
+      const cov=[[0,0,0],[0,0,0],[0,0,0]];
+      for(const q of linePts){ const d=[q[0]-mean[0],q[1]-mean[1],q[2]-mean[2]];
+        for(let i=0;i<3;i++) for(let j=0;j<3;j++) cov[i][j]+=d[i]*d[j]; }
+      const diag=[cov[0][0],cov[1][1],cov[2][2]];
+      let axis=[0,0,0]; axis[diag.indexOf(Math.max(...diag))]=1;
+      for(let it=0;it<60;it++){
+        const nx=[0,1,2].map(i=>cov[i][0]*axis[0]+cov[i][1]*axis[1]+cov[i][2]*axis[2]);
+        const norm=Math.hypot(...nx); if(norm<1e-12) break;
+        axis=nx.map(v=>v/norm);
+      }
+      const projOf=pt=>(pt[0]-mean[0])*axis[0]+(pt[1]-mean[1])*axis[1]+(pt[2]-mean[2])*axis[2];
+      const lineProjs=linePts.map(projOf);
+      const pLo=Math.min(...lineProjs), pHi=Math.max(...lineProjs), span=pHi-pLo;
+      const near=[];
+      for(const pt of samples){
+        const t=projOf(pt);
+        if(t<pLo-5 || t>pHi+5) continue;
+        const dev=Math.hypot(pt[0]-mean[0]-axis[0]*t,pt[1]-mean[1]-axis[1]*t,pt[2]-mean[2]-axis[2]*t);
+        if(dev<=9.0) near.push([t,pt]);
+      }
+      if(near.length<20) return null;
+      const binW=5.0, nBins=Math.max(1,Math.ceil(span/binW));
+      const filled=new Set(near.map(([t])=>Math.min(nBins-1,Math.max(0,Math.floor((t-pLo)/binW)))));
+      const helper=Math.abs(axis[2])<0.9?[0,0,1]:[0,1,0];
+      let vAxis=[axis[1]*helper[2]-axis[2]*helper[1],
+                 axis[2]*helper[0]-axis[0]*helper[2],
+                 axis[0]*helper[1]-axis[1]*helper[0]];
+      const vn=Math.hypot(...vAxis); vAxis=vAxis.map(v=>v/vn);
+      const wAxis=[axis[1]*vAxis[2]-axis[2]*vAxis[1],
+                   axis[2]*vAxis[0]-axis[0]*vAxis[2],
+                   axis[0]*vAxis[1]-axis[1]*vAxis[0]];
+      const extV=pctExtent(near.map(([,pt])=>pt[0]*vAxis[0]+pt[1]*vAxis[1]+pt[2]*vAxis[2]));
+      const extW=pctExtent(near.map(([,pt])=>pt[0]*wAxis[0]+pt[1]*wAxis[1]+pt[2]*wAxis[2]));
+      return {mean,axis,projOf,span,coverage:filled.size/nBins,
+              thickness:Math.min(extV,extW),
+              widthExtent:pctExtent(near.map(([t])=>t))};
+    };
+    /* 已判扇形者驗證帶厚:厚橫桿貼邊接觸帶像扇形但本體厚,降回一般進膠 */
+    for(const g of [...sortedSub]){
+      if(!g.is_fan) continue;
+      const samples=runnerSamplesByLabel.get(g.runnerLabel)||allSamples;
+      const strip=stripOf(g._pts||[[g.x,g.y,g.z]],samples);
+      if(strip && strip.thickness>4.5){
+        g.is_fan=false; g.fan_W_mm=null; g.fan_h_mm=null;
+        g.dia_mm=g.area_mm2>0?2*Math.sqrt(g.area_mm2/Math.PI):null;
+        gateNotes.push(`寬接觸帶流道本體帶厚 ${strip.thickness.toFixed(1)}mm，非薄扇面，不判扇形`);
+      }
+    }
+    const candidates=[];
+    const tinyGates=sortedSub.filter(g=>!g.is_fan && (g.dia_mm||99)<1.8 && (g.area_mm2||99)<3.0);
+    if(tinyGates.length>=2 && tinyGates.length===sortedSub.filter(g=>!g.is_fan).length)
+      candidates.push({gs:tinyGates,kind:"tiny",samples:allSamples});
+    for(const g of sortedSub)
+      if(!g.is_fan && (g.dia_mm||0)>12)
+        candidates.push({gs:[g],kind:"huge",
+          samples:runnerSamplesByLabel.get(g.runnerLabel)||allSamples});
+    for(const {gs,kind,samples} of candidates){
+      if(gs.some(g=>!sortedSub.includes(g))) continue;
+      const centers=gs.map(g=>[g.x,g.y,g.z]);
+      const linePts=kind==="huge"?(gs[0]._pts||centers):centers;
+      const strip=stripOf(linePts,samples);
+      if(!strip || strip.span<30 || strip.coverage<0.75) continue;
+      if(strip.thickness>4.5 || strip.thickness<0.05 || strip.widthExtent<25) continue;
+      if(kind==="tiny"){
+        let maxDev=0;
+        for(const c of centers){
+          const t=strip.projOf(c);
+          const dev=Math.hypot(c[0]-strip.mean[0]-strip.axis[0]*t,
+                               c[1]-strip.mean[1]-strip.axis[1]*t,
+                               c[2]-strip.mean[2]-strip.axis[2]*t);
+          if(dev>maxDev) maxDev=dev;
+        }
+        if(maxDev>3.0) continue;
+      }
+      const avgDia=gs.reduce((a,g)=>a+(g.dia_mm||0),0)/gs.length;
+      const fanW=kind==="tiny"
+        ?Math.max(strip.span+avgDia,Math.min(strip.widthExtent,strip.span*1.2+6))
+        :strip.widthExtent;
+      const merged={...gs[0],
+        x:centers.reduce((a,c)=>a+c[0],0)/centers.length,
+        y:centers.reduce((a,c)=>a+c[1],0)/centers.length,
+        z:centers.reduce((a,c)=>a+c[2],0)/centers.length,
+        count:gs.reduce((a,g)=>a+g.count,0),
+        dia_mm:null, area_mm2:fanW*strip.thickness,
+        is_fan:true, fan_W_mm:fanW, fan_h_mm:strip.thickness,
+        _pts:gs.flatMap(g=>g._pts||[]).slice(0,3000)};
+      for(const g of gs) sortedSub.splice(sortedSub.indexOf(g),1);
+      sortedSub.push(merged);
+      gateNotes.push(kind==="tiny"
+        ?`扇形進膠: ${gs.length} 處接觸碎片沿邊合併（流道薄扇面帶厚 ${strip.thickness.toFixed(2)}mm）`
+        :`扇形進膠: 寬接觸帶以流道薄扇面判定（帶厚 ${strip.thickness.toFixed(2)}mm）`);
+    }
+    const reSorted=sortByView(sortedSub);
+    sortedSub.length=0; sortedSub.push(...reSorted);
+    for(const g of sortedSub) delete g._pts;
   }
   const fans=sortedSub.filter(c=>c.is_fan);
   if(fans.length>0){
@@ -3592,25 +3874,130 @@ function computeFlowLengthBFS(partMask, W, H, bbox, uAx, vAx, gates){
   return {flowMm, flowMaxMm, p95Mm:flowMm, mode:outMode, path, startPx, endPx, note, reachableCoverage};
 }
 
+
+/* 件別幾何判定:54 模幾何正本校準(fill=投影/外框, t_vs=2V/S)
+   BEZEL fill<=0.242/t<=0.87; TOP fill 0.53-0.58/t1.3-1.41;
+   COVER fill~0.99/t>=1.64; BASE fill~0.97/t<=1.41(1.54 一例落重疊區不判)。
+   校準集 50/51 判定正確、3 不判;筆電殼件外形(aspect/L)不符不套用。 */
+function inferPartFromGeometry(fill, tVs, aspect, Lmm){
+  if(!(fill>0) || !(tVs>0) || !(aspect>=1.25 && aspect<=1.7) || !(Lmm>=200 && Lmm<=450)) return "";
+  if(fill<=0.30 && tVs<=0.95) return "BEZEL";
+  if(fill>=0.45 && fill<=0.65 && tVs>=1.1 && tVs<=1.5) return "TOP";
+  if(fill>=0.85 && tVs>=1.60) return "COVER";
+  if(fill>=0.85 && tVs<=1.45) return "BASE";
+  return "";
+}
+/* 單一 mesh 內斷開連通分量拆分:多穴/產品+流道塞同一 mesh 時先拆再分類。
+   三角以量化頂點鍵 union-find;總面數過大跳過避免後處理爆量。 */
+function splitMeshComponents(meshes){
+  let totalTris=0;
+  for(const m of meshes) totalTris+=(m.index.array.length/3);
+  if(totalTris>600000) return meshes;
+  const out=[];
+  for(const m of meshes){
+    const pos=m.attributes.position.array, idx=m.index.array;
+    const nTri=idx.length/3;
+    if(nTri<2){ out.push(m); continue; }
+    const parent=new Int32Array(nTri);
+    for(let i=0;i<nTri;i++) parent[i]=i;
+    const find=x=>{ while(parent[x]!==x){ parent[x]=parent[parent[x]]; x=parent[x]; } return x; };
+    const union=(a,b)=>{ a=find(a); b=find(b); if(a!==b) parent[a]=b; };
+    const vkey=new Map();
+    for(let t=0;t<nTri;t++){
+      for(let k=0;k<3;k++){
+        const vi=idx[t*3+k]*3;
+        const key=Math.round(pos[vi]*1000)+","+Math.round(pos[vi+1]*1000)+","+Math.round(pos[vi+2]*1000);
+        const prev=vkey.get(key);
+        if(prev===undefined) vkey.set(key,t); else union(t,prev);
+      }
+    }
+    const comps=new Map();
+    for(let t=0;t<nTri;t++){
+      const r=find(t);
+      if(!comps.has(r)) comps.set(r,[]);
+      comps.get(r).push(t);
+    }
+    if(comps.size<=1){ out.push(m); continue; }
+    for(const tris of comps.values()){
+      const remap=new Map(); const npos=[]; const nidx=[];
+      for(const t of tris){
+        for(let k=0;k<3;k++){
+          const vi=idx[t*3+k];
+          let ni=remap.get(vi);
+          if(ni===undefined){
+            ni=npos.length/3; remap.set(vi,ni);
+            npos.push(pos[vi*3],pos[vi*3+1],pos[vi*3+2]);
+          }
+          nidx.push(ni);
+        }
+      }
+      out.push({name:m.name||"",
+        attributes:{position:{array:Float32Array.from(npos)}},
+        index:{array:Uint32Array.from(nidx)}});
+    }
+  }
+  return out;
+}
+/* 線段-三角交點(Moller-Trumbore):流道嵌入穿過產品時邊與產品面相交處即接觸點 */
+function segmentTriIntersect(p, q, a, b, c){
+  const d=[q[0]-p[0],q[1]-p[1],q[2]-p[2]];
+  const e1=[b[0]-a[0],b[1]-a[1],b[2]-a[2]];
+  const e2=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
+  const pv=[d[1]*e2[2]-d[2]*e2[1], d[2]*e2[0]-d[0]*e2[2], d[0]*e2[1]-d[1]*e2[0]];
+  const det=e1[0]*pv[0]+e1[1]*pv[1]+e1[2]*pv[2];
+  if(Math.abs(det)<1e-12) return null;
+  const inv=1/det;
+  const tv=[p[0]-a[0],p[1]-a[1],p[2]-a[2]];
+  const u=(tv[0]*pv[0]+tv[1]*pv[1]+tv[2]*pv[2])*inv;
+  if(u<-1e-9||u>1+1e-9) return null;
+  const qv=[tv[1]*e1[2]-tv[2]*e1[1], tv[2]*e1[0]-tv[0]*e1[2], tv[0]*e1[1]-tv[1]*e1[0]];
+  const v=(d[0]*qv[0]+d[1]*qv[1]+d[2]*qv[2])*inv;
+  if(v<-1e-9||u+v>1+1e-9) return null;
+  const t=(e2[0]*qv[0]+e2[1]*qv[1]+e2[2]*qv[2])*inv;
+  if(t<0||t>1) return null;
+  return [p[0]+d[0]*t, p[1]+d[1]*t, p[2]+d[2]*t];
+}
 function detectCavities(partItems, splitMode, isPureRunner){
   if(isPureRunner || splitMode==="merged_multi_ambiguous" || splitMode==="merged_single_gate" || !partItems.length){
     return {cav:null, note:"無法判定（產品實體未分離）"};
   }
   if(partItems.length===1) return {cav:1, note:"1 穴（單一產品實體）"};
-  const ref=[...partItems].sort((a,b)=>b.vol_cm3-a.vol_cm3)[0];
-  const similar=partItems.filter(it=>{
-    const vOk=Math.abs(it.vol_cm3-ref.vol_cm3)/Math.max(ref.vol_cm3,1e-9)<=0.05;
-    const dOk=it.dims.every((d,i)=>Math.abs(d-ref.dims[i])/Math.max(ref.dims[i],1e-9)<=0.05);
-    return vOk && dOk;
-  });
-  if(similar.length===partItems.length){
-    return {cav:similar.length, note:`${similar.length} 穴（產品群體積／外框 ±5% 一致）`};
+  /* 簽名分群:體積/外框 ±7% 一致且空間分離(bbox 不重疊)才算多穴;
+     產品拆成相鄰碎片(bbox 重疊/相接)不誤判多穴;小附件實體不擋模穴判定 */
+  const separated=(a,b)=>{
+    if(!a.mn||!b.mn) return true;
+    for(let ax=0;ax<3;ax++){
+      if(a.mx[ax]<b.mn[ax]-0.5 || b.mx[ax]<a.mn[ax]-0.5) return true;
+    }
+    return false;
+  };
+  const similar=(a,b)=>
+    Math.abs(a.vol_cm3-b.vol_cm3)/Math.max(b.vol_cm3,1e-9)<=0.07 &&
+    a.dims.every((d,i)=>Math.abs(d-b.dims[i])/Math.max(b.dims[i],1e-9)<=0.07);
+  let best=null;
+  for(const ref of partItems){
+    const group=partItems.filter(it=>similar(it,ref));
+    if(group.length<2) continue;
+    let ok=true;
+    for(let i=0;i<group.length && ok;i++)
+      for(let j=i+1;j<group.length;j++)
+        if(!separated(group[i],group[j])){ ok=false; break; }
+    if(!ok) continue;
+    const gVol=group.reduce((sum,it)=>sum+it.vol_cm3,0);
+    if(!best || group.length>best.group.length ||
+       (group.length===best.group.length && gVol>best.gVol)) best={group,gVol};
   }
-  return {cav:null, note:`無法判定（產品群 ${partItems.length} 實體尺寸差異逾 ±5%）`};
+  const partVol=partItems.reduce((sum,it)=>sum+it.vol_cm3,0);
+  if(best && best.gVol>=0.6*partVol){
+    const extra=partItems.length-best.group.length;
+    return {cav:best.group.length, groupVolCm3:best.gVol,
+      note:`${best.group.length} 穴（產品群體積／外框 ±7% 一致且空間分離${extra?`，另 ${extra} 附件實體不計穴`:""}）`};
+  }
+  return {cav:null, note:`無法判定（產品群 ${partItems.length} 實體無一致且分離的模穴群）`};
 }
 
 function measureOcctMeshes(res, fileName=""){
-  const meshes=res.meshes||[];
+  const meshes=splitMeshComponents(res.meshes||[]);
   if(!meshes.length) return null;
   let minX=1e18,minY=1e18,minZ=1e18,maxX=-1e18,maxY=-1e18,maxZ=-1e18,totalTris=0;
   const items=[];
@@ -3707,10 +4094,18 @@ function measureOcctMeshes(res, fileName=""){
       splitNote="單一實體（判定為產品，無流道實體）";
     }
   } else {
-    // 多實體無命名幾何分類
-    const geoProd=items.filter(it=>it.t_vs!=null && it.t_vs<=1.2 && it.dims[0]>=0.80*dims[0] && it.dims[1]>=0.80*dims[1]);
+    // 多實體無命名幾何分類:產品=板狀( footprint 大、二維比>=0.4、薄),
+    // 流道=棒狀(二維比<=0.35)或 footprint 遠小於最大產品;舊 t_vs<=1.2 會漏 COVER/TOP/BASE
+    const maxFoot=Math.max(...items.map(it=>it.dims[0]*it.dims[1]),1e-9);
+    const isPlate=it=>(it.dims[0]*it.dims[1]>=0.15*maxFoot) &&
+      (it.dims[1]/Math.max(it.dims[0],1e-9)>=0.4) && (it.dims[2]<=0.2*it.dims[0]);
+    const geoProd=items.filter(isPlate);
     const rest=items.filter(it=>!geoProd.includes(it));
-    const geoRun=rest.filter(it=>(it.t_vs!=null && it.t_vs>=1.4) || (it.aspect>=4 && it.shortSide<=40));
+    const geoRun=rest.filter(it=>
+      (it.dims[1]/Math.max(it.dims[0],1e-9)<=0.35) ||
+      (it.dims[0]*it.dims[1]<=0.1*maxFoot) ||
+      (it.t_vs!=null && it.t_vs>=1.4 && it.dims[0]*it.dims[1]<=0.25*maxFoot) ||
+      (it.aspect>=4 && it.shortSide<=40));
     const unclassified=rest.filter(it=>!geoRun.includes(it));
     const unclVol=unclassified.reduce((s,it)=>s+it.vol_cm3,0);
     const prodVolSum=geoProd.reduce((s,it)=>s+it.vol_cm3,0);
@@ -3755,7 +4150,8 @@ function measureOcctMeshes(res, fileName=""){
   const cavInfo=detectCavities(partItems,splitMode,isPureRunner);
   /* 多模穴口徑:產品體積/面積/投影為每穴(欄位標 cm³/穴),射出總量再乘模穴數 */
   const cavN=(cavInfo && cavInfo.cav>1)?cavInfo.cav:1;
-  const partCm3=partCm3Total==null?null:partCm3Total/cavN;
+  const partCm3=partCm3Total==null?null:
+    (cavInfo && cavInfo.groupVolCm3!=null && cavN>1 ? cavInfo.groupVolCm3/cavN : partCm3Total/cavN);
   const partAreaCm2=partAreaTotal==null?null:partAreaTotal/cavN;
   const gateGeom=detectGatesGeom(partItems,runnerItems,splitMode,items.length,isPureRunner,bbox);
 
@@ -3772,6 +4168,21 @@ function measureOcctMeshes(res, fileName=""){
 
   const projCm2Total=rasterizeProjCm2(partMeshes.length?partMeshes:runnerMeshes,bbox,uAx,vAx,gridW); /* 投影平面=最大兩軸(與俯視圖/流長一致),非固定 XY */
   const projCm2=projCm2Total/cavN;
+  /* 件別幾何判定特徵:產品群外框(不含流道)投影填充率 + t_vs */
+  let partGeom=null;
+  if(!isPureRunner && partItems.length && cavN===1 &&
+     (splitMode==="single_product" || splitMode.startsWith("separated"))){
+    let pMn=[1e18,1e18,1e18], pMx=[-1e18,-1e18,-1e18];
+    for(const it of partItems) for(let ax=0;ax<3;ax++){
+      if(it.mn[ax]<pMn[ax])pMn[ax]=it.mn[ax];
+      if(it.mx[ax]>pMx[ax])pMx[ax]=it.mx[ax];
+    }
+    const pDims=[pMx[0]-pMn[0],pMx[1]-pMn[1],pMx[2]-pMn[2]].sort((a,b)=>b-a);
+    const fill=projCm2Total/Math.max(pDims[0]*pDims[1]/100,1e-9);
+    const aspect=pDims[0]/Math.max(pDims[1],1e-9);
+    partGeom={part:inferPartFromGeometry(fill,tVsMm,aspect,pDims[0]),
+      fill, tVs:tVsMm, aspect, dims:pDims};
+  }
   const contractGateType = gateGeom.mode==="hot_drops_to_cold_subrunners" ? "熱轉冷"
     : (runnerItems.length>0 && gateGeom.gates.length>0) ? "COLD_RUNNER"
     : isPureRunner ? "COLD_RUNNER"
@@ -3798,7 +4209,7 @@ function measureOcctMeshes(res, fileName=""){
   return {
     meshCount:items.length, totalTris, dims, bbox, totalVol, totalArea,
     partCm3, partCm3Total, runnerCm3, partAreaCm2, projCm2, projCm2Total, tVsMm,
-    splitMode, splitNote, isPureRunner, cavInfo,
+    splitMode, splitNote, isPureRunner, cavInfo, partGeom,
     partItems, runnerItems, partMeshes, runnerMeshes, gateGeom,
     raster:{W:gridW, H:gridH, uAx, vAx, oAx, partMask, runnerMask}, flowInfo,
     contractV1
@@ -3910,31 +4321,6 @@ function drawTopViewFromMeshes(wasmRes, gateNote){
   ctx.drawImage(off, offX, offY, boxW, boxH);
   ctx.imageSmoothingEnabled=true;
 
-  // Flow length geodesic path + start/end markers
-  if(flowInfo && flowInfo.flowMm!=null && flowInfo.path.length>=2){
-    ctx.strokeStyle="#7c3aed"; ctx.lineWidth=2.5; ctx.setLineDash([7,4]);
-    ctx.beginPath();
-    const step=Math.max(1,Math.floor(flowInfo.path.length/300));
-    flowInfo.path.forEach((pt,idx)=>{
-      if(idx!==0 && idx!==flowInfo.path.length-1 && idx%step!==0) return;
-      const px=mapGridX(pt[0]), py=mapGridY(pt[1]);
-      if(idx===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
-    });
-    ctx.stroke(); ctx.setLineDash([]);
-    const drawBadge=(pt,txt,bg)=>{
-      const bx=mapGridX(pt[0]), by=mapGridY(pt[1]);
-      ctx.beginPath(); ctx.arc(bx,by,11,0,Math.PI*2);
-      ctx.fillStyle=bg; ctx.fill();
-      ctx.lineWidth=2; ctx.strokeStyle="#ffffff"; ctx.stroke();
-      ctx.fillStyle="#ffffff"; ctx.font="700 11px sans-serif";
-      ctx.textAlign="center"; ctx.textBaseline="middle";
-      ctx.fillText(txt,bx,by+0.5);
-    };
-    drawBadge(flowInfo.startPx,"起","#16a34a");
-    drawBadge(flowInfo.endPx,"終","#7c3aed");
-    ctx.textBaseline="alphabetic";
-  }
-
   // Subtle markers for sub-gate part contacts when red numbers represent hot-runner drops
   const isHotToCold=(gateGeom && gateGeom.mode==="hot_drops_to_cold_subrunners" && gateGeom.subGates && gateGeom.subGates.length);
   if(isHotToCold){
@@ -3997,10 +4383,6 @@ function drawTopViewFromMeshes(wasmRes, gateNote){
     ctx.lineWidth=1.8; ctx.strokeStyle="#b45309"; ctx.stroke();
     ctx.fillStyle="#0f172a"; ctx.fillText(`子澆口（${gateGeom.subGates.length} 處）`,lx+15,ly); lx+=114;
   }
-  if(flowInfo && flowInfo.flowMm!=null){
-    ctx.fillStyle="#7c3aed"; ctx.fillRect(lx,ly-7,14,4);
-    ctx.fillStyle="#0f172a"; ctx.fillText(`流動長度 ${fmt(flowInfo.flowMm,1)} mm（起→終）`,lx+18,ly);
-  }
 
   // Pure-runner perimeter-only check (center 20%-80% empty -> explicit non-omission badge)
   let perimeterOnlyRunner=false;
@@ -4048,10 +4430,10 @@ function findPartTokens(s){
     if(["COVER","BEZEL","TOP","BASE"].includes(tok)) hits.add(tok);
   }
   const raw=String(s||"");
-  if(/上蓋/.test(raw)) hits.add("COVER");
-  if(/下蓋/.test(raw)) hits.add("BASE");
-  if(/邊框/.test(raw)) hits.add("BEZEL");
-  if(/鍵盤面/.test(raw)) hits.add("TOP");
+  if(/上蓋|上殼|A\s*件/.test(raw)) hits.add("COVER");
+  if(/下蓋|下殼|D\s*件/.test(raw)) hits.add("BASE");
+  if(/邊框|前框|B\s*件/.test(raw)) hits.add("BEZEL");
+  if(/鍵盤面|C\s*件/.test(raw)) hits.add("TOP");
   return [...hits];
 }
 function identifyPart(text,name){
@@ -4208,7 +4590,7 @@ $("stepFile").addEventListener("change",async()=>{
         setV("inFlow",fmt(fl.flowMm,1));
         setTag("tag-inFlow",fl.mode==="geodesic_dijkstra_p95"?"BFS實測":"BFS估算",fl.mode==="geodesic_dijkstra_p95"?"meas":"");
       } else {
-        setV("inFlow",""); setTag("tag-inFlow","無法判定","");
+        setV("inFlow",""); setTag("tag-inFlow","無法判定","warn");
       }
 
       // 模穴數（分不出明示無法判定，計算預設 1 穴）
@@ -4216,7 +4598,7 @@ $("stepFile").addEventListener("change",async()=>{
       if(ci && ci.cav!=null){
         setV("inCav",ci.cav); setTag("tag-inCav","3D判定","meas"); $("inCav").placeholder="—";
       } else {
-        setV("inCav",""); setTag("tag-inCav","無法判定","");
+        setV("inCav",""); setTag("tag-inCav","無法判定","warn");
         $("inCav").placeholder="無法判定";
       }
 
@@ -4264,7 +4646,7 @@ $("stepFile").addEventListener("change",async()=>{
         setV("inGateDia","");
         $("inGateDiaText").textContent="無法判定";
       } else {
-        setV("inGateCnt",""); setTag("tag-inGateCnt","無法判定","");
+        setV("inGateCnt",""); setTag("tag-inGateCnt","無法判定","warn");
         setV("inGateDia","");
         $("inGateDiaText").textContent="無法判定";
       }
@@ -4272,8 +4654,8 @@ $("stepFile").addEventListener("change",async()=>{
       if(gg.mode==="hot_drops_to_cold_subrunners"){
         setV("runnerSysSel","cold"); $("runnerSysText").textContent=`熱轉冷（${gg.gates.length}熱嘴→${gg.subGates.length}子澆口）`;
       } else if(!rg.runner){
-        if(wasmRes.runnerItems.length>0 && gg.gates.length>0){
-          setV("runnerSysSel","cold"); $("runnerSysText").textContent="冷流道（幾何接觸）";
+        if(wasmRes.runnerItems.length>0){
+          setV("runnerSysSel","cold"); $("runnerSysText").textContent=gg.gates.length>0?"冷流道（幾何接觸）":"冷流道（有流道實體）";
         } else if(wasmRes.isPureRunner){
           setV("runnerSysSel","cold"); $("runnerSysText").textContent="冷流道（純流道檔）";
         } else if(wasmRes.runnerItems.length===0 && wasmRes.partItems.length>0 && wasmRes.splitMode==="single_product"){
@@ -4289,6 +4671,12 @@ $("stepFile").addEventListener("change",async()=>{
       wasmRes.partItems.forEach(it=>{ it.mesh=null; });
       wasmRes.runnerItems.forEach(it=>{ it.mesh=null; });
       wasmRes.partMeshes=[]; wasmRes.runnerMeshes=[];
+      /* 件別幾何判定:名稱無證據時以投影填充率+t_vs(54模正本校準)判定;名稱衝突不套用 */
+      if(!pt.part && wasmRes.partGeom && wasmRes.partGeom.part && !pt.partTxt.includes("衝突")){
+        pt.part=wasmRes.partGeom.part;
+        pt.partTxt=`${pt.part}（${PART_LABEL[pt.part]}，幾何判定 fill=${wasmRes.partGeom.fill.toFixed(2)}/t_vs=${wasmRes.partGeom.tVs.toFixed(2)}）`;
+        setV("part",pt.part); stepInfo.part=pt.part; stepInfo.partTxt=pt.partTxt;
+      }
       $("stepClearBtn").hidden=false;
       $("stepSum").textContent=`產品：${f.name}`;
       const miss=[];
@@ -4309,8 +4697,8 @@ $("stepFile").addEventListener("change",async()=>{
       resetStepMeasuredFields();
       stepInfo={name:f.name,pts:ptsCount,solids,shells,dims:null,part:pt.part,partTxt:pt.partTxt,dias,wasm:null,wasmErr,parseMs};
       setTag("tag-inL","未量測","man"); setTag("tag-inW","未量測","man"); setTag("tag-inH","未量測","man");
-      setTag("tag-inGateCnt","無法判定",""); setTag("tag-inCav","無法判定","");
-      setTag("tag-inFlow","無法判定",""); $("inCav").placeholder="無法判定";
+      setTag("tag-inGateCnt","無法判定","warn"); setTag("tag-inCav","無法判定","warn");
+      setTag("tag-inFlow","無法判定","warn"); $("inCav").placeholder="無法判定";
       $("stepClearBtn").hidden=false;
       $("stepSum").textContent=`3D：${f.name}（解析失敗）`;
       $("stepStatus").textContent=`3D 解析失敗：${wasmErr||"OCCT WASM 解析失敗"}（檔案 ${(buf.length/1048576).toFixed(1)} MB）；長寬高未量測，進膠/模穴無法判定`;
@@ -4319,8 +4707,8 @@ $("stepFile").addEventListener("change",async()=>{
   }catch(e){
     if(gen!==occtParseGen) return;
     resetStepMeasuredFields();
-    setTag("tag-inGateCnt","無法判定",""); setTag("tag-inCav","無法判定","");
-    setTag("tag-inFlow","無法判定",""); $("inCav").placeholder="無法判定";
+    setTag("tag-inGateCnt","無法判定","warn"); setTag("tag-inCav","無法判定","warn");
+    setTag("tag-inFlow","無法判定","warn"); $("inCav").placeholder="無法判定";
     $("stepClearBtn").hidden=false;
     $("stepSum").textContent=`3D：${f.name}（讀取失敗）`;
     $("stepStatus").textContent="讀取失敗："+e.message+"；產品欄位已清空，進膠/模穴無法判定";
