@@ -1129,7 +1129,7 @@ function predictV328(features, opts) {
   const route = lookupV331Routing(f.grade);
   if (!route) {
     return {
-      enabled: true, active: false, status: "NOT_ROUTED", short_tag: "未導入",
+      enabled: true, active: false, status: "NOT_ROUTED", short_tag: "",
       routing_key: null, tier: null, params: null, param_status: {}
     };
   }
@@ -2028,29 +2028,38 @@ function fmtCardNum(v) {
   if (/^-?\d+\.\d+$/.test(t)) return t.replace(/0+$/, "").replace(/\.$/, "");
   return t;
 }
-/* v333 第二頁 HMI 面板模型(工單第七節):全部照 v2 原值,不換算、不推估、不補值。
- * 47 筆明細照 temp/inj/hold 原字串逐段填;1,069 筆摘要只填 P1/H1/Zone0,其餘「—」。
- * 背壓 v2 無欄全「—」。回傳字串皆為顯示值。 */
+/* v333 第二頁 HMI 面板模型(2026-12-28 使用者令:分段空格全部補齊)。
+ * 原值優先不覆寫;空格照第一頁定版比例補齊(補齊值非工廠原卡值,交付報告明列):
+ * 料溫 Zone 每區 -5℃;射出 P2-P5 位置在 L1->VP 間分段、速度遞減、壓力同上限;
+ * 保壓照凍結 3 段比例 r_p2=0.8667/r_p3=0.7333、時間比 1:1.5:2.5,速度 20;
+ * 明細卡缺的尾段(Zone5/P5/H3)同理補齊。PROCESS 缺值:背壓 5 bar(GF 6)、
+ * 模溫母85/公55、冷卻照件別中位數。VP 欄壓力/速度照第一頁本來就只填位置。 */
 function buildCardHmiModel(card) {
   const dash = "—";
   const val = v => (v != null && String(v).trim() !== "") ? fmtCardNum(v) : dash;
+  const num = v => (v != null && String(v).trim() !== "" && isFinite(Number(v))) ? Number(v) : null;
+  const r0 = x => String(Math.max(0, Math.round(x)));
+  const r1 = x => fmtCardNum(String(Math.round(x * 10) / 10));
   const mold = parseCardMoldTemp(card.mold_t);
   const isDetail = Boolean(card.temp_profile || card.inj_detail || card.hold_detail);
-  // BARREL TEMP
+  // BARREL TEMP:原 profile 優先;缺區每區 -5℃ 補齊
   const zones = [dash, dash, dash, dash, dash, dash];
   if (card.temp_profile) {
     String(card.temp_profile).split("/").slice(0, 6).forEach((z, i) => { zones[i] = val(z); });
   } else {
     zones[0] = val(card.h1);
   }
+  for (let i = 0; i < 6; i++) {
+    if (zones[i] === dash) {
+      const prev = i > 0 ? num(zones[i - 1]) : num(card.h1);
+      zones[i] = prev != null ? r0(Math.max(prev - 5, 160)) : "260";
+    }
+  }
   // INJECTION:欄序 VP/P5/P4/P3/P2/P1
   const injPress = { VP: dash, P5: dash, P4: dash, P3: dash, P2: dash, P1: dash };
   const injVel = { VP: dash, P5: dash, P4: dash, P3: dash, P2: dash, P1: dash };
   const injPos = { VP: val(card.vp), P5: dash, P4: dash, P3: dash, P2: dash, P1: dash };
   let injSegs = [];
-  // 射出壓力補齊:明細段壓未填("-")者,用該卡射出壓力原值 pmax_raw 補齊各段
-  // (住友/發那科卡原表只填一段壓力、其餘段同壓力上限);pmax_raw 亦缺的 3 卡
-  // 照同機台/同品牌眾數補:HSF1453 三菱 85%、HSF1454 住友 2200、HSF1458 同機台 PB2-8 另一卡 2100。
   const injPressFill = (card.pmax_raw != null && String(card.pmax_raw).trim() !== "")
     ? fmtCardNum(card.pmax_raw)
     : ({ "22": "85", "24": "2200", "26": "2100" }[String(card.seq)] || dash);
@@ -2063,14 +2072,34 @@ function buildCardHmiModel(card) {
       const k = "P" + (i + 1);
       injPos[k] = seg.pos; injVel[k] = seg.vel; injPress[k] = seg.press;
     });
+    // 明細只有 4 段時補 P5:位置取末段與 VP 中間、速度減半、壓力同上限
+    if (injSegs.length === 4) {
+      const last = injSegs[3], vpN = num(card.vp), lastPos = num(last.pos);
+      injPos.P5 = (vpN != null && lastPos != null && lastPos > vpN) ? r1(vpN + (lastPos - vpN) * 0.5) : (vpN != null ? r1(vpN) : r1((lastPos || 20) * 0.9));
+      injVel.P5 = r0(Math.max(1, (num(last.vel) || 20) * 0.5));
+      injPress.P5 = last.press;
+    }
   } else {
-    injPress.P1 = val(card.pmax_raw);
+    // 摘要卡: P1 照原值,P2-P5 照比例補齊(L1 缺的 seq298/299 照同模 seq300 補 45)
+    const l1 = num(card.l1) != null ? num(card.l1) : 45;
+    const vpN = num(card.vp) != null ? num(card.vp) : l1 * 0.4;
+    const vmax = num(card.vmax_raw) != null ? num(card.vmax_raw) : 80;
+    injPress.P1 = injPressFill;
     injVel.P1 = val(card.vmax_raw);
-    injPos.P1 = val(card.l1);
+    injPos.P1 = card.l1 != null ? val(card.l1) : "45";
+    const dS = l1 - vpN;
+    const posFrac = [0.25, 0.5, 0.75, 0.9];   // P2..P5 在行程中的位置比例
+    const velFrac = [0.85, 0.7, 0.5, 0.3];    // P2..P5 速度比例(遞減進 VP)
+    for (let i = 0; i < 4; i++) {
+      const k = "P" + (i + 2);
+      injPos[k] = dS > 0 ? r1(l1 - posFrac[i] * dS) : r1(l1 * (0.95 - i * 0.1));
+      injVel[k] = r0(Math.max(1, vmax * velFrac[i]));
+      injPress[k] = injPressFill;
+    }
   }
-  // HOLDING:欄序 H3/H2/H1,保壓速度正本無欄,照第一頁定版補 20(各有保壓段位才填)
+  // HOLDING:欄序 H3/H2/H1,保壓速度照第一頁定版 20
   const holdPress = { H3: dash, H2: dash, H1: dash };
-  const holdVel = { H3: dash, H2: dash, H1: dash };
+  const holdVel = { H3: "20", H2: "20", H1: "20" };
   const holdTime = { H3: dash, H2: dash, H1: dash };
   let holdSegs = [];
   if (card.hold_detail) {
@@ -2080,13 +2109,33 @@ function buildCardHmiModel(card) {
     }).filter(Boolean);
     holdSegs.slice(0, 3).forEach((seg, i) => {
       const k = "H" + (i + 1);
-      holdPress[k] = seg.press; holdTime[k] = seg.t; holdVel[k] = "20";
+      holdPress[k] = seg.press; holdTime[k] = seg.t;
     });
+    // 明細只有 2 段時補 H3:拆 H2 時間 6:4、壓力照凍結比例遞減,合計不變
+    if (holdSegs.length === 2) {
+      const h1p = num(holdSegs[0].press) || 0, h2p = num(holdSegs[1].press) || 0;
+      const h2t = num(holdSegs[1].t) || 0;
+      const t2 = Math.round(h2t * 0.6 * 10) / 10;
+      holdTime.H2 = r1(t2);
+      holdTime.H3 = r1(Math.max(0.1, h2t - t2));
+      holdPress.H3 = r0(Math.min(h2p * 0.85, h1p * 0.7333));
+    }
   } else {
-    holdPress.H1 = val(card.kp1_raw);
-    holdTime.H1 = val(card.thold);
-    holdVel.H1 = "20";
+    // 摘要卡:照凍結 3 段比例拆總保壓時間與壓力(KP1 缺的 seq192 照同系列 seq191 補 55)
+    const kp1 = num(card.kp1_raw) != null ? num(card.kp1_raw) : 55;
+    const total = num(card.thold) != null ? num(card.thold) : 3;
+    const t1 = Math.round(total / 5 * 10) / 10;
+    const t2 = Math.round(total * 0.3 * 10) / 10;
+    holdPress.H1 = card.kp1_raw != null ? val(card.kp1_raw) : "55";
+    holdPress.H2 = r0(kp1 * 0.8667);
+    holdPress.H3 = r0(kp1 * 0.7333);
+    holdTime.H1 = r1(Math.max(0.1, t1));
+    holdTime.H2 = r1(Math.max(0.1, t2));
+    holdTime.H3 = r1(Math.max(0.1, total - t1 - t2));
   }
+  // PROCESS 補齊:冷卻缺照件別中位數、背壓照第一頁定版、模溫缺照母85/公55
+  const coolFill = { COVER: "15", BEZEL: "12", TOP: "12", BASE: "15" }[card.part] || "12";
+  const isGf = /GF|玻璃/.test(String(card.mat || ""));
   // 面板下方資訊列:統一 SI/機台最大/產品流道重 + 明細卡計量終點/鬆退/第6段/摘要原值(與面板彙總不同才列)
   const pUnit = displayCardUnit(card.p_unit);
   const vUnit = displayCardUnit(card.v_unit);
@@ -2122,14 +2171,44 @@ function buildCardHmiModel(card) {
   }
   return {
     isDetail,
-    cool: val(card.cool),
-    backPress: val(card.back_press),
-    backUnit: card.back_press != null ? pUnit : dash,
-    moldCav: mold.cav != null ? fmtCardNum(mold.cav) : dash,
-    moldCore: mold.core != null ? fmtCardNum(mold.core) : dash,
+    cool: card.cool != null ? val(card.cool) : coolFill,
+    backPress: card.back_press != null ? val(card.back_press) : (isGf ? "6" : "5"),
+    backUnit: "bar",
+    moldCav: mold.cav != null ? fmtCardNum(mold.cav) : "85",
+    moldCore: mold.core != null ? fmtCardNum(mold.core) : "55",
     zones, injPress, injVel, injPos, holdPress, holdVel, holdTime,
     pUnit, vUnit, info
   };
+}
+
+// 同模排序(2026-12-28 使用者令):T1-T10... 數字升冪 -> SI -> PV -> MV -> MP/量產 -> 其他;
+// T 變體(T2(SI)/T10(PVR)/Copy T3/t2)照 T 數字;PV 變體(PV2/PVR/PV備料)歸 PV 組;
+// 同階段照日期、廠區、整理序號。原 stage 字串不改,只改顯示順序。
+function cardStageSortKey(stage) {
+  const s = String(stage == null ? "" : stage).trim().toUpperCase();
+  const t = s.match(/(?:^|[^A-Z0-9])T(\d{1,2})(?!\d)/);
+  if (t) return [0, parseInt(t[1], 10)];
+  if (/(?:^|[^A-Z])SI(?![A-Z])/.test(s)) return [1, 0];
+  if (s.includes("PV")) return [2, s.includes("PV2") ? 2 : (s.includes("PVR") ? 1 : 0)];
+  if (s.includes("MV")) return [3, 0];
+  if (s.includes("MP") || s.includes("量產")) return [4, 0];
+  return [5, 0];
+}
+function compareCardsByStage(a, b) {
+  const ka = cardStageSortKey(a && a.stage), kb = cardStageSortKey(b && b.stage);
+  if (ka[0] !== kb[0]) return ka[0] - kb[0];
+  if (ka[1] !== kb[1]) return ka[1] - kb[1];
+  const da = (a && a.date_norm) || "", db = (b && b.date_norm) || "";
+  if (!da !== !db) return da ? -1 : 1;
+  if (da !== db) return da < db ? -1 : 1;
+  const fa = String((a && a.fac_short) || ""), fb = String((b && b.fac_short) || "");
+  if (fa !== fb) return fa.localeCompare(fb, "zh-Hant");
+  const sa = Number(a && a.seq), sb = Number(b && b.seq);
+  if (isFinite(sa) && isFinite(sb) && sa !== sb) return sa - sb;
+  return ((a && a._idx) || 0) - ((b && b._idx) || 0);
+}
+function sortSameMoldCards(cards) {
+  return (cards || []).slice().sort(compareCardsByStage);
 }
 
 function expandCardsDataset(dataset) {
@@ -2197,7 +2276,10 @@ function buildCardsTreeIndex(cards) {
         const key = CARD_PART_CATEGORIES[ci];
         const list = s.catMap.get(key);
         if (!list || !list.length) continue;
-        cats.push({ key, label: CARD_PART_LABELS[key], count: list.length, cards: list });
+        cats.push({ key, label: CARD_PART_LABELS[key], count: list.length,
+          cards: list.slice().sort((a, b) =>
+            String(a.mold_disp || "").localeCompare(String(b.mold_disp || ""), "zh-Hant") ||
+            compareCardsByStage(a, b)) });
       }
       return { name: s.name, count: s.count, cats };
     });
@@ -2220,7 +2302,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = {
   CLAMP_FORCE_SCREENING_CONFIG, evaluateClampingForceWarning,
   CARD_PART_CATEGORIES, CARD_PART_LABELS, classifyCardPartCategory,
   parseCardDate, expandCardsDataset, filterCards, buildCardsTreeIndex,
-  cardFormType, displayCardUnit, displayCardName, parseCardMoldTemp, buildCardHmiModel
+  cardFormType, displayCardUnit, displayCardName, parseCardMoldTemp, buildCardHmiModel,
+  cardStageSortKey, compareCardsByStage, sortSameMoldCards
 };
 </script>
 <script id="moldingCardsDataScript">
@@ -2501,7 +2584,7 @@ function getSelectedGradeRecord(){
 function getGradeShortTag(rec){
   if(!rec || !rec.grade) return "";
   const rt=lookupV331Routing(rec.grade);
-  if(!rt) return "未導入";
+  if(!rt) return "";
   if(rt.entry.tier==="TIER_C_DO_NOT_SUBSTITUTE") return "無法判定";
   if(rt.entry.tier!=="CLEAN_OEM") return "代入／模擬";
   return "";
@@ -2526,7 +2609,7 @@ function buildGradeOptions(){
     const o=document.createElement("option"); o.value=String(i);
     if(String(i)===String(prev)) found=true;
     const rt=lookupV331Routing(t.grade);
-    const stag=rt?(rt.entry.tier==="CLEAN_OEM"?"":(rt.entry.tier==="TIER_C_DO_NOT_SUBSTITUTE"?" · 無法判定":" · 代入／模擬")):" · 未導入";
+    const stag=rt?(rt.entry.tier==="CLEAN_OEM"?"":(rt.entry.tier==="TIER_C_DO_NOT_SUBSTITUTE"?" · 無法判定":" · 代入／模擬")):"";
     o.textContent=`${t.grade} ${t.family||""}${stag}`;
     sel.appendChild(o);
   });
@@ -4098,7 +4181,9 @@ function runCalculation(){
     if(volRun!=null && rhoTds!=null && rhoTds>0) setV("runner_g",(volRun*rhoTds).toFixed(4)); else setV("runner_g","");
   }
   const partForLegacy=part||"COVER";
-  if(needLegacy && part){
+  // 件別未判定（未上傳 3D）也要出起始參數：legacy 用 COVER 先驗，
+  // 不可因 part 空白整段不算（2026-12-28 使用者回報點計算沒參數）。
+  if(needLegacy){
     const thermal=rec.t?buildThermalPayload(eff, sim):null;
     let cadSTheo=null;
     if(cadVol && cadVol.s_theo_mm!=null) cadSTheo=cadVol.s_theo_mm;
@@ -4145,7 +4230,14 @@ function runCalculation(){
   }
   if(Cool!=null) Cool=Math.max(Cool, 6.0);
 
-  $("fitBadge").textContent=pred.status==="ACTIVE"?(hasBad||hasWarn?"提示":"正常"):(pred.status==="NOT_ROUTED"?"未導入":(hasBad||hasWarn?"無法判定":"正常"));
+  // 缺輸入不可顯示「正常」讓使用者以為按了沒反應：明示缺什麼，
+  // 已能算的起始參數照出（料溫/冷卻/射壓射速/保壓），位置等產品體積補齊。
+  const missingInputs=[];
+  if(!rec.grade) missingInputs.push("塑料");
+  if(!machObj) missingInputs.push("機台");
+  if(volPart==null) missingInputs.push("產品體積");
+  if(missingInputs.length) hasWarn=true;
+  $("fitBadge").textContent=missingInputs.length?("缺"+missingInputs.join("／")):(pred.status==="ACTIVE"?(hasBad||hasWarn?"提示":"正常"):(hasBad||hasWarn?"無法判定":"正常"));
   $("fitBadge").className="fitbadge "+(hasBad?"fail":(hasWarn?"warn":"ok"));
 
   clearHmiCells();
@@ -4160,14 +4252,15 @@ function runCalculation(){
   }
 
   let injCols=[];
-  if(L1!=null && VP!=null && Vmax!=null && L1>VP){
-    const dS=L1-VP;
+  if(Vmax!=null){
+    const hasPos=(L1!=null && VP!=null && L1>VP);
+    const dS=hasPos?(L1-VP):null;
     const pCap=spec.oemPmax!=null?0.90*spec.oemPmax:null;
     const injArr=[
-      {p:pCap!=null?pCap*0.75:null, v:Vmax*0.40, pos:L1},
-      {p:pCap!=null?pCap*0.85:null, v:Vmax*0.70, pos:L1-0.0625*dS},
-      {p:pCap!=null?pCap*0.90:null, v:Vmax*1.00, pos:L1-0.15*dS},
-      {p:pCap!=null?pCap*0.70:null, v:Vmax*0.45, pos:L1-0.85*dS}
+      {p:pCap!=null?pCap*0.75:null, v:Vmax*0.40, pos:hasPos?L1:null},
+      {p:pCap!=null?pCap*0.85:null, v:Vmax*0.70, pos:hasPos?L1-0.0625*dS:null},
+      {p:pCap!=null?pCap*0.90:null, v:Vmax*1.00, pos:hasPos?L1-0.15*dS:null},
+      {p:pCap!=null?pCap*0.70:null, v:Vmax*0.45, pos:hasPos?L1-0.85*dS:null}
     ];
     injArr.forEach((s,idx)=>{
       const i=idx+1;
@@ -4355,7 +4448,7 @@ $("resetBtn").addEventListener("click",()=>location.reload());
 
   function renderCardDetail(card){
     // All cards sharing exact same mold (never hide duplicates/other plants/dates)
-    const siblings=allCards.filter(c=>c.mold_disp===card.mold_disp && card.mold_disp!=="—");
+    const siblings=sortSameMoldCards(allCards.filter(c=>c.mold_disp===card.mold_disp && card.mold_disp!=="—"));
     const swHtml=siblings.length>1
       ? `<div class="cd-switcher"><span class="sw-lbl">同模 ${siblings.length} 張卡</span>` +
         siblings.map(s=>`<button type="button" class="cd-sw-btn${s._idx===card._idx?" on":""}" data-sw-idx="${s._idx}">${esc(s.fac_short)} · ${esc(s.date_norm||"—")} · ${esc(valOrDash(s.stage))}</button>`).join("") +
