@@ -418,6 +418,7 @@
                 <input type="file" id="ocpGateJsonFile" accept=".json" hidden />
                 <span class="note" id="stepFileName">—</span>
                 <button type="button" class="mini" id="stepClearBtn" hidden>清除 3D</button>
+                <button type="button" class="mini" id="stepCancelBtn" hidden>取消解析</button>
               </div>
               <div id="stepStatus" class="note" style="margin-top:6px"></div>
               </div>
@@ -1761,7 +1762,7 @@ function buildCadToEngineContractV1(meas) {
       route_mode: "Route A + conditional Route B (T=3.0mm, same-side ±1.0mm, span<=18mm)",
       vestige_detection_enabled: false,
       excluded_gate_types: ["PIN_POINT_3PLATE"],
-      browser_wasm_deflection_note: "browser preview uses occt-import-js bounding_box_ratio 0.002"
+      browser_wasm_deflection_note: "browser preview uses occt-import-js bounding_box_ratio 0.002 (<=20MB) / 0.01 (>20MB coarsened)"
     },
     volume_conservation: volCons
   };
@@ -2770,8 +2771,32 @@ let stepInfo=null;
 let cadVol=null; /* CAD/3D 體積來源：{part_cm3, runner_cm3, s_theo_mm, name}；手填估算不算 CAD */
 let lastCadNote="產品＋流道體積換算";
 let occtInstPromise=null;
+let occtParseGen=0;          /* 上傳世代鎖:舊檔解析完成不得覆寫新檔/清除後狀態 */
+let activeOcctCancel=null;   /* 進行中 Worker 的取消函式 */
+function cancelActiveOcctParse(){ const c=activeOcctCancel; activeOcctCancel=null; if(c) c(); }
 function clearCadVol(){ cadVol=null; const t=$("tag-inVol"); if(t){t.textContent=""; t.className="srctag";} }
 ["inVol","inRunnerVol"].forEach(id=>{ const el=$(id); if(el) el.addEventListener("input",clearCadVol); });
+/* 量測欄位手動編輯後來源標示改「手動」,不得仍掛 3D實測 */
+[["inL","tag-inL"],["inW","tag-inW"],["inH","tag-inH"],["inT","tag-inT"],
+ ["inSurfArea","tag-inSurfArea"],["inFlow","tag-inFlow"],["inCav","tag-inCav"],
+ ["inGateCnt","tag-inGateCnt"],["inRunnerVol","tag-inRunnerVol"]].forEach(([id,tag])=>{
+  const el=$(id); if(el) el.addEventListener("input",()=>{
+    const tg=$(tag); if(tg && tg.textContent && tg.textContent!=="手動"){ tg.textContent="手動"; tg.className="srctag man"; }
+  });
+});
+/* 統一清 3D 量測狀態:上傳開始/解析失敗/清除都走這裡,舊值不得殘留進 contract */
+function resetStepMeasuredFields(){
+  stepInfo=null; clearCadVol();
+  ["inL","inW","inH","inT","inVol","inRunnerVol","inSurfArea","inProj","inFlow",
+   "inCav","inGateCnt","inGateDia","part_g","runner_g"].forEach(id=>setV(id,""));
+  ["tag-inL","tag-inW","tag-inH","tag-inT","tag-inVol","tag-inSurfArea",
+   "tag-inRunnerVol","tag-inGateCnt","tag-inFlow","tag-inCav"].forEach(id=>{
+     const el=$(id); if(el){ el.textContent=""; el.className="srctag"; }});
+  if($("inGateDiaText")) $("inGateDiaText").textContent="—";
+  if($("inCav")) $("inCav").placeholder="—";
+  $("topViewWrap").hidden=true;
+  if($("topViewBadge")){ $("topViewBadge").hidden=true; $("topViewBadge").textContent=""; }
+}
 $("stepPickBtn").addEventListener("click",()=>$("stepFile").click());
 $("ocpGateJsonBtn").addEventListener("click",()=>$("ocpGateJsonFile").click());
 function loadOcctWasm(){
@@ -2796,7 +2821,164 @@ function loadOcctWasm(){
   }).catch(err=>{ occtInstPromise=null; throw err; });
   return occtInstPromise;
 }
-function rasterizeXYProjCm2(meshes, minX, maxX, minY, maxY, grid=400){
+/* 大檔自適應放粗:>20MB 用 deflection 0.01(實測 JH2023072 28.5MB:
+   tris 333,699->182,951、體積 77.427->75.071 cm3 差 -3.0%、外框不變;
+   0.02 體積 +38% 不可用、angular 1.0 體積 +48% 不可用)。
+   <=20MB 維持 0.002 不退化精度(JH2023085 8.3MB 數值不變)。
+   放粗只減三角面/記憶體,STEP 解析本身仍占多數時間,狀態列明示放粗估算。 */
+function occtDeflectionForBytes(n){ return n>20*1024*1024 ? 0.01 : 0.002; }
+/* 防當機分級:檔案大小+面數+同檔曾當機 -> 預先放粗,不要等崩了才降。
+   逾時看門狗:Worker 同步解析無法 heartbeat,超過上限直接 terminate,
+   避免分頁無限掛住;上限依大小給足合法大檔時間(28MB 約 160 秒)。 */
+function occtPlanForFile(bytes, faceCount, priorCrash){
+  const mb=bytes/1048576;
+  let deflection=0.002, tier="normal";
+  /* 0.005 曾在 JH2023072 觸發 WASM RuntimeError,不作中間檔位 */
+  if(mb>12 || faceCount>30000){ tier="large"; }
+  if(mb>20 || faceCount>60000 || priorCrash>0){ deflection=0.01; tier="xlarge"; }
+  const timeoutMs=Math.min(300000, Math.max(60000, Math.round((45+mb*8)*1000)));
+  return {deflection, timeoutMs, tier};
+}
+/* 後處理降載:三角面越多,柵格/流長網格越小,避免主執行緒長時間凍結 */
+function occtGridForTris(tris){ return tris>250000?420:(tris>120000?600:840); }
+function occtFileSig(f){ return f.name+":"+f.size; }
+function occtPriorCrashCount(f){
+  try{ const m=JSON.parse(localStorage.getItem("occtCrashCounts")||"{}");
+    return m[occtFileSig(f)]||0; }catch(e){ return 0; }
+}
+function occtMarkParseInFlight(f){
+  try{ sessionStorage.setItem("occtParseInFlight",
+    JSON.stringify({name:f.name,size:f.size,at:Date.now()})); }catch(e){}
+}
+function occtClearParseInFlight(){
+  try{ sessionStorage.removeItem("occtParseInFlight"); }catch(e){}
+}
+/* 分塊掃 metadata:整檔 decode+regex 在主執行緒會凍結大檔;
+   4MB 一塊、塊間讓出主執行緒,只保留頭 2MB 供名稱辨識。 */
+async function scanStepMetadata(buf, gen){
+  const dec=new TextDecoder("latin1");
+  const counts={pts:0,solids:0,shells:0,faces:0};
+  const diaCounts=new Map();
+  let head="", carry="";
+  const countIn=(s,needle)=>{ let n=0,i=0;
+    while((i=s.indexOf(needle,i))>=0){ n++; i+=needle.length; } return n; };
+  for(let off=0; off<buf.length; off+=4*1048576){
+    if(gen!==occtParseGen) return null;
+    const chunk=carry+dec.decode(buf.subarray(off,Math.min(buf.length,off+4*1048576)));
+    if(head.length<2000000) head+=chunk.slice(0,2000000-head.length);
+    counts.pts+=countIn(chunk,"CARTESIAN_POINT");
+    counts.solids+=countIn(chunk,"MANIFOLD_SOLID_BREP");
+    counts.shells+=countIn(chunk,"CLOSED_SHELL");
+    counts.faces+=countIn(chunk,"ADVANCED_FACE");
+    for(const d of extractStepDiameters(chunk)){
+      const m=/Ø([\d.]+)mm×(\d+)/.exec(d);
+      if(m) diaCounts.set(m[1],(diaCounts.get(m[1])||0)+Number(m[2]));
+    }
+    carry=chunk.slice(-64);
+    await new Promise(r=>setTimeout(r,0));
+  }
+  const dias=[...diaCounts.entries()].sort((a,b)=>b[1]-a[1]).slice(0,5)
+    .map(([d,n])=>`Ø${d}mm×${n}`);
+  return {head, dias, ...counts};
+}
+/* OCCT 解析放 Web Worker:大檔同步解析 160-200 秒會凍結主執行緒,
+   使用者瀏覽器可能直接判無回應/解析失敗。Worker 不可用(未就緒前失敗)
+   才退回主執行緒舊路;解析本身失敗照實回報原因,不吞。 */
+function parseStepOcctWorker(buf, deflection, timeoutMs){
+  return new Promise((resolve,reject)=>{
+    let worker=null, ready=false, settled=false, watchdog=null;
+    const limit=(typeof window!=="undefined" && window.__occtTimeoutOverrideMs)
+      || timeoutMs || occtPlanForFile(buf.length,0,0).timeoutMs;
+    const done=(fn,v)=>{ if(settled) return; settled=true;
+      if(watchdog) clearTimeout(watchdog);
+      if(activeOcctCancel===cancelFn) activeOcctCancel=null;
+      try{ if(worker) worker.terminate(); }catch(e){} fn(v); };
+    const cancelFn=()=>{ const err=new Error("cancelled"); err.cancelled=true; done(reject,err); };
+    activeOcctCancel=cancelFn;
+    const code=[
+      "self.onmessage=async function(e){",
+      "  var d=e.data;",
+      "  try{",
+      "    self.window=self;",
+      "    for(var i=1;i<=6;i++){ try{ importScripts(d.wasmBase+'occt-wasm-data-'+i+'.js'); }catch(e){} }",
+      "    importScripts(d.jsUrl);",
+      "    var opts={locateFile:function(f){return d.wasmBase+f;}};",
+      "    if(self.__OCCT_WASM_B64_PARTS && self.__OCCT_WASM_B64_PARTS.length===6){ var bin=atob(self.__OCCT_WASM_B64_PARTS.join('')); var wb=new Uint8Array(bin.length); for(var j=0;j<bin.length;j++) wb[j]=bin.charCodeAt(j); opts.wasmBinary=wb; }",
+      "    var occt=await self.occtimportjs(opts);",
+      "    self.postMessage({type:'ready'});",
+      "    var t0=Date.now();",
+      "    var parsed=occt.ReadStepFile(d.buf,{linearUnit:'millimeter',linearDeflectionType:'bounding_box_ratio',linearDeflection:d.deflection,angularDeflection:0.5});",
+      "    var ms=Date.now()-t0;",
+      "    if(!parsed||!parsed.success){ self.postMessage({type:'result',success:false,ms:ms}); return; }",
+      "    var transfers=[];",
+      "    var meshes=parsed.meshes.map(function(m,i){",
+      "      var pos=Float32Array.from(m.attributes.position.array);",
+      "      var idx=Uint32Array.from(m.index.array);",
+      "      transfers.push(pos.buffer,idx.buffer);",
+      "      parsed.meshes[i]=null;",
+      "      return {name:m.name||'',position:pos,index:idx};",
+      "    });",
+      "    self.postMessage({type:'result',success:true,ms:ms,meshes:meshes},transfers);",
+      "  }catch(err){ self.postMessage({type:'error',message:String((err&&err.message)||err)}); }",
+      "};"
+    ].join("\n");
+    try{
+      const blobUrl=URL.createObjectURL(new Blob([code],{type:"text/javascript"}));
+      worker=new Worker(blobUrl);
+      URL.revokeObjectURL(blobUrl);
+    }catch(e){ if(activeOcctCancel===cancelFn) activeOcctCancel=null;
+      reject(Object.assign(new Error("worker-unavailable"),{workerUnavailable:true})); return; }
+    worker.onmessage=(e)=>{
+      const d=e.data||{};
+      if(d.type==="ready"){ ready=true; return; }
+      if(d.type==="result"){
+        if(!d.success){ done(resolve,{parsed:null,parseMs:d.ms}); return; }
+        const meshes=(d.meshes||[]).map(m=>({name:m.name,
+          attributes:{position:{array:m.position}},index:{array:m.index}}));
+        done(resolve,{parsed:{success:true,meshes},parseMs:d.ms});
+        return;
+      }
+      if(d.type==="error"){
+        const err=new Error(d.message||"OCCT WASM 解析失敗");
+        if(!ready) err.workerUnavailable=true;
+        done(reject,err);
+      }
+    };
+    worker.onerror=(e)=>{
+      const err=new Error((e&&e.message)||"OCCT Worker 失敗");
+      if(!ready) err.workerUnavailable=true;
+      done(reject,err);
+    };
+    watchdog=setTimeout(()=>{
+      const err=new Error(`解析逾時（超過 ${Math.round(limit/1000)} 秒已自動停止，避免分頁當機；建議拆分產品/流道實體或減少曲面後再上傳）`);
+      err.occtTimeout=true; done(reject,err);
+    }, limit);
+    const copy=buf.slice();
+    worker.postMessage({
+      buf:copy, deflection,
+      jsUrl:new URL("./occt-import-js/occt-import-js.js",location.href).href,
+      wasmBase:new URL("./occt-import-js/",location.href).href
+    },[copy.buffer]);
+  });
+}
+async function parseStepOcct(buf, deflection, timeoutMs){
+  try{
+    return await parseStepOcctWorker(buf, deflection, timeoutMs);
+  }catch(e){
+    if(e && e.cancelled) throw e;
+    if(!e || !e.workerUnavailable) throw e;
+    /* 大檔禁止退回主執行緒同步解析(凍結 160-200 秒);明示錯誤不假裝 */
+    if(buf.length>20*1024*1024){
+      throw new Error("OCCT Worker 不可用，大檔不退回主執行緒解析（避免頁面凍結），請換瀏覽器或環境重試");
+    }
+    const occt=await loadOcctWasm();
+    const t0=performance.now();
+    const parsed=occt.ReadStepFile(buf,{linearUnit:"millimeter",linearDeflectionType:"bounding_box_ratio",linearDeflection:deflection,angularDeflection:0.5});
+    return {parsed:(parsed&&parsed.success)?parsed:null,parseMs:Math.round(performance.now()-t0)};
+  }
+}
+function rasterizeProjCm2(meshes, bbox, uAx, vAx, grid=840){
+  const minX=bbox.min[uAx], maxX=bbox.max[uAx], minY=bbox.min[vAx], maxY=bbox.max[vAx];
   const dx=maxX-minX, dy=maxY-minY;
   if(dx<=1e-6||dy<=1e-6) return null;
   const W=grid, H=Math.max(1, Math.min(grid, Math.round(grid*(dy/dx))));
@@ -2806,9 +2988,9 @@ function rasterizeXYProjCm2(meshes, minX, maxX, minY, maxY, grid=400){
     const pos=m.attributes.position.array, idx=m.index.array;
     for(let i=0;i<idx.length;i+=3){
       const a=idx[i]*3, b=idx[i+1]*3, c=idx[i+2]*3;
-      const ax=(pos[a]-minX)*scaleX, ay=(pos[a+1]-minY)*scaleY;
-      const bx=(pos[b]-minX)*scaleX, by=(pos[b+1]-minY)*scaleY;
-      const cx=(pos[c]-minX)*scaleX, cy=(pos[c+1]-minY)*scaleY;
+      const ax=(pos[a+uAx]-minX)*scaleX, ay=(pos[a+vAx]-minY)*scaleY;
+      const bx=(pos[b+uAx]-minX)*scaleX, by=(pos[b+vAx]-minY)*scaleY;
+      const cx=(pos[c+uAx]-minX)*scaleX, cy=(pos[c+vAx]-minY)*scaleY;
       const x0=Math.max(0,Math.floor(Math.min(ax,bx,cx))), x1=Math.min(W-1,Math.ceil(Math.max(ax,bx,cx)));
       const y0=Math.max(0,Math.floor(Math.min(ay,by,cy))), y1=Math.min(H-1,Math.ceil(Math.max(ay,by,cy)));
       const denom=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);
@@ -2870,11 +3052,41 @@ function equivDiaFromCluster(pts){
   return classifyGateCluster(pts).dia_mm;
 }
 
+/* 空間雜湊聚類(single-linkage):cell=聚類距離只查鄰格,連通分量與 O(n^2) 全掃等價 */
+function clusterIndices(pts, dist, axes){
+  const n=pts.length, cell=Math.max(dist,1e-9), d2=dist*dist;
+  const grid=new Map();
+  const keyOf=(p)=>axes.map(ax=>Math.floor(p[ax]/cell)).join(",");
+  for(let i=0;i<n;i++){ const k=keyOf(pts[i]); if(!grid.has(k)) grid.set(k,[]); grid.get(k).push(i); }
+  const vis=new Uint8Array(n), clusters=[];
+  const offsets=[]; (function gen(d,cur){ if(d===axes.length){offsets.push(cur.slice());return;}
+    for(const o of [-1,0,1]){ cur.push(o); gen(d+1,cur); cur.pop(); } })(0,[]);
+  for(let i=0;i<n;i++){
+    if(vis[i]) continue;
+    const q=[i]; vis[i]=1; const comp=[];
+    while(q.length){
+      const cur=q.pop(); comp.push(cur); const cp=pts[cur];
+      const base=axes.map(ax=>Math.floor(cp[ax]/cell));
+      for(const off of offsets){
+        const k=base.map((b,j)=>b+off[j]).join(",");
+        const cand=grid.get(k); if(!cand) continue;
+        for(const j of cand){
+          if(vis[j]) continue;
+          let s=0; for(const ax of axes){ const dd=cp[ax]-pts[j][ax]; s+=dd*dd; }
+          if(s<=d2){ vis[j]=1; q.push(j); }
+        }
+      }
+    }
+    clusters.push(comp);
+  }
+  return clusters;
+}
 function detectHotDropsGeom(partItems, runnerItems, bbox){
   if(!bbox || !partItems.length || !runnerItems.length) return [];
   const [uAx, vAx, oAx]=bbox.order;
   let pMinO=1e18, pMaxO=-1e18;
   for(const it of partItems){
+    if(it.mn && it.mx){ if(it.mn[oAx]<pMinO)pMinO=it.mn[oAx]; if(it.mx[oAx]>pMaxO)pMaxO=it.mx[oAx]; continue; }
     const pos=it.mesh.attributes.position.array;
     for(let i=0;i<pos.length;i+=3){
       const ov=pos[i+oAx];
@@ -2889,8 +3101,8 @@ function detectHotDropsGeom(partItems, runnerItems, bbox){
     let sideValid=true;
     for(const rit of runnerItems){
       const pos=rit.mesh.attributes.position.array;
-      let rExt=dir>0?-1e18:1e18;
-      for(let i=0;i<pos.length;i+=3){
+      let rExt=(rit.mn&&rit.mx)?(dir>0?rit.mx[oAx]:rit.mn[oAx]):(dir>0?-1e18:1e18);
+      if(!(rit.mn&&rit.mx)) for(let i=0;i<pos.length;i+=3){
         const ov=pos[i+oAx];
         if(dir>0 ? ov>rExt : ov<rExt) rExt=ov;
       }
@@ -2907,22 +3119,9 @@ function detectHotDropsGeom(partItems, runnerItems, bbox){
         seen.add(k);
         tipPts.push([pos[i], pos[i+1], pos[i+2]]);
       }
-      const n=tipPts.length;
-      const vis=new Uint8Array(n);
       let runnerDrops=0;
-      for(let i=0;i<n;i++){
-        if(vis[i]) continue;
-        const q=[i]; vis[i]=1; const pts=[];
-        while(q.length){
-          const cur=q.pop(); const cp=tipPts[cur];
-          pts.push(cp);
-          for(let j=0;j<n;j++){
-            if(vis[j]) continue;
-            const p2=tipPts[j];
-            const du=cp[uAx]-p2[uAx], dv=cp[vAx]-p2[vAx];
-            if(du*du+dv*dv<=rad2){ vis[j]=1; q.push(j); }
-          }
-        }
+      for(const comp of clusterIndices(tipPts,6.0,[uAx,vAx])){
+        const pts=comp.map(i=>tipPts[i]);
         if(pts.length<8) continue;
         let u0=1e18,u1=-1e18,v0=1e18,v1=-1e18,sx=0,sy=0,sz=0;
         for(const p of pts){
@@ -2964,7 +3163,7 @@ function detectGatesGeom(partItems, runnerItems, splitMode, totalMeshes, isPureR
   }
   if(!runnerItems.length){
     if(splitMode==="single_product") return {gates:[], subGates:[], mode:"no_runner", avgDiaMm:null, connectedRunners:[], unconnectedRunners:[], reason:"單一產品實體（無流道實體），無流道接觸面可判定進膠點"};
-    if(splitMode==="merged_multi_ambiguous") return {gates:[], subGates:[], mode:"merged_ambiguous", avgDiaMm:null, connectedRunners:[], unconnectedRunners:[], reason:`共 ${totalMeshes} 實體無法分離產品與流道，無產品／流道接觸面可判定進膠點`};
+    if(splitMode==="merged_multi_ambiguous" || splitMode==="merged_single_gate") return {gates:[], subGates:[], mode:"merged_ambiguous", avgDiaMm:null, connectedRunners:[], unconnectedRunners:[], reason:`產品與流道融合未分離，無產品／流道接觸面可判定進膠點`};
     return {gates:[], subGates:[], mode:"no_runner", avgDiaMm:null, connectedRunners:[], unconnectedRunners:[], reason:"無流道實體，無產品／流道接觸面可判定進膠點"};
   }
   if(!partItems.length) return {gates:[], subGates:[], mode:"pure_runner", avgDiaMm:null, connectedRunners:[], unconnectedRunners:[], reason:"此檔僅流道、無產品實體，無產品接觸面"};
@@ -2972,6 +3171,12 @@ function detectGatesGeom(partItems, runnerItems, splitMode, totalMeshes, isPureR
   const tol=GATE_CONTACT_TOL_MM;
   let rx0=1e18,ry0=1e18,rz0=1e18,rx1=-1e18,ry1=-1e18,rz1=-1e18;
   for(const it of runnerItems){
+    if(it.mn&&it.mx){
+      if(it.mn[0]<rx0)rx0=it.mn[0]; if(it.mx[0]>rx1)rx1=it.mx[0];
+      if(it.mn[1]<ry0)ry0=it.mn[1]; if(it.mx[1]>ry1)ry1=it.mx[1];
+      if(it.mn[2]<rz0)rz0=it.mn[2]; if(it.mx[2]>rz1)rz1=it.mx[2];
+      continue;
+    }
     const pos=it.mesh.attributes.position.array;
     for(let i=0;i<pos.length;i+=3){
       const x=pos[i],y=pos[i+1],z=pos[i+2];
@@ -3034,6 +3239,7 @@ function detectGatesGeom(partItems, runnerItems, splitMode, totalMeshes, isPureR
       if(cand){
         for(let j=0;j<cand.length;j++){
           const t=tris[cand[j]];
+          if(px<t[9]||px>t[10]||py<t[11]||py>t[12]||pz<t[13]||pz>t[14]) continue;
           if(pointToTriDist(px,py,pz,t[0],t[1],t[2],t[3],t[4],t[5],t[6],t[7],t[8])<=tol){ hit=true; break; }
         }
       }
@@ -3052,23 +3258,8 @@ function detectGatesGeom(partItems, runnerItems, splitMode, totalMeshes, isPureR
     }
     connectedRunners.push(rit.label);
     connectedRunnerItems.push(rit);
-    const n=contactPts.length;
-    const visited=new Uint8Array(n);
-    for(let i=0;i<n;i++){
-      if(visited[i]) continue;
-      const q=[i]; visited[i]=1;
-      const pts=[];
-      while(q.length){
-        const cur=q.pop();
-        const cp=contactPts[cur];
-        pts.push(cp);
-        for(let j=0;j<n;j++){
-          if(visited[j]) continue;
-          const p2=contactPts[j];
-          const dx=cp[0]-p2[0], dy=cp[1]-p2[1], dz=cp[2]-p2[2];
-          if(dx*dx+dy*dy+dz*dz<=r2){ visited[j]=1; q.push(j); }
-        }
-      }
+    for(const comp of clusterIndices(contactPts,GATE_CLUSTER_DIST_MM,[0,1,2])){
+      const pts=comp.map(i=>contactPts[i]);
       let sx=0,sy=0,sz=0;
       for(const p of pts){ sx+=p[0]; sy+=p[1]; sz+=p[2]; }
       const gInfo=classifyGateCluster(pts);
@@ -3083,6 +3274,33 @@ function detectGatesGeom(partItems, runnerItems, splitMode, totalMeshes, isPureR
   if(!subGates.length){
     return {gates:[], subGates:[], mode:"no_contact", avgDiaMm:null, isFanGate:false, fanW:null, fanH:null, connectedRunners, unconnectedRunners, reason:`各流道實體與產品三角面間均未偵測到 ≤${tol} mm 接觸區`};
   }
+  /* 雜點簇過濾:count<3 或無面積的簇不計進膠(有正常簇時);全 suspect 則無法判定 */
+  const solidGates=subGates.filter(g=>g.count>=3 && g.area_mm2>0);
+  const suspectGates=subGates.length-solidGates.length;
+  if(!solidGates.length){
+    return {gates:[], subGates, mode:"no_contact", avgDiaMm:null, isFanGate:false, fanW:null, fanH:null,
+      connectedRunners, unconnectedRunners,
+      reason:`接觸點僅 ${subGates.length} 處雜點簇（點數<3 或無面積），無法判定進膠點`};
+  }
+  /* 跨實體去重:同一進膠面拆成多支流道實體時,簇心距 ≤2mm 合併一處 */
+  const deduped=[];
+  for(const g of solidGates){
+    const hit=deduped.find(d=>Math.hypot(d.x-g.x,d.y-g.y,d.z-g.z)<=2.0);
+    if(!hit){ deduped.push({...g}); continue; }
+    const w1=hit.count, w2=g.count;
+    hit.x=(hit.x*w1+g.x*w2)/(w1+w2); hit.y=(hit.y*w1+g.y*w2)/(w1+w2); hit.z=(hit.z*w1+g.z*w2)/(w1+w2);
+    hit.count=w1+w2;
+    if(hit.area_mm2!=null && g.area_mm2!=null) hit.area_mm2+=g.area_mm2;
+    if(hit.dia_mm!=null && g.dia_mm!=null) hit.dia_mm=Math.sqrt(hit.dia_mm*hit.dia_mm+g.dia_mm*g.dia_mm);
+    else if(g.dia_mm!=null) hit.dia_mm=g.dia_mm;
+    if(g.is_fan && (!hit.is_fan || (g.fan_W_mm||0)>(hit.fan_W_mm||0))){
+      hit.is_fan=true; hit.fan_W_mm=g.fan_W_mm; hit.fan_h_mm=g.fan_h_mm;
+    }
+  }
+  const gateNotes=[];
+  if(suspectGates>0) gateNotes.push(`已排除 ${suspectGates} 處接觸雜點簇`);
+  if(unconnectedRunners.length) gateNotes.push(`${unconnectedRunners.length} 支流道實體未接觸產品，進膠點數可能少算`);
+  subGates.length=0; subGates.push(...deduped);
   const sortByView=(list)=>{
     if(!bbox) return list;
     const [uAx, vAx]=bbox.order;
@@ -3118,7 +3336,7 @@ function detectGatesGeom(partItems, runnerItems, splitMode, totalMeshes, isPureR
       gates:sortedDrops, subGates:sortedSub, mode:"hot_drops_to_cold_subrunners",
       avgDiaMm, subAvgDiaMm, isFanGate:false, fanW:null, fanH:null,
       subMinSpacingMm:minSp<1e17?minSp:null, subMaxSpacingMm:maxSp>0?maxSp:null,
-      connectedRunners, unconnectedRunners, reason:""
+      connectedRunners, unconnectedRunners, reason:gateNotes.join("；")
     };
   }
   const fans=sortedSub.filter(c=>c.is_fan);
@@ -3128,10 +3346,10 @@ function detectGatesGeom(partItems, runnerItems, splitMode, totalMeshes, isPureR
       gates:sortedSub, subGates:sortedSub, mode:"runner_part_contact",
       avgDiaMm:null, subAvgDiaMm:null,
       isFanGate:true, fanW:bestFan.fan_W_mm, fanH:bestFan.fan_h_mm,
-      connectedRunners, unconnectedRunners, reason:""
+      connectedRunners, unconnectedRunners, reason:gateNotes.join("；")
     };
   }
-  return {gates:sortedSub, subGates:sortedSub, mode:"runner_part_contact", avgDiaMm:subAvgDiaMm, subAvgDiaMm, isFanGate:false, fanW:null, fanH:null, connectedRunners, unconnectedRunners, reason:""};
+  return {gates:sortedSub, subGates:sortedSub, mode:"runner_part_contact", avgDiaMm:subAvgDiaMm, subAvgDiaMm, isFanGate:false, fanW:null, fanH:null, connectedRunners, unconnectedRunners, reason:gateNotes.join("；")};
 }
 
 function rasterizeMaskAxes(meshes, bbox, uAx, vAx, W, H){
@@ -3151,8 +3369,19 @@ function rasterizeMaskAxes(meshes, bbox, uAx, vAx, W, H){
       const y0=Math.max(0,Math.floor(Math.min(ay,by,cy))), y1=Math.min(H-1,Math.ceil(Math.max(ay,by,cy)));
       const denom=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);
       if(Math.abs(denom)<1e-8){
-        // Degenerate sliver/edge: mark its bounding pixels so thin geometry never disappears
-        for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++) mask[y*W+x]=1;
+        // 退化三角(投影成線):只畫最遠兩投影點的線段,填滿 bbox 會灌滿遮罩讓流長穿牆
+        const pp=[[ax,ay],[bx,by],[cx,cy]];
+        let p0=pp[0],p1=pp[1],bd=-1;
+        for(let i=0;i<3;i++) for(let j=i+1;j<3;j++){
+          const d=(pp[i][0]-pp[j][0])**2+(pp[i][1]-pp[j][1])**2;
+          if(d>bd){ bd=d; p0=pp[i]; p1=pp[j]; }
+        }
+        const steps=Math.max(1,Math.ceil(Math.sqrt(bd))*2);
+        for(let s=0;s<=steps;s++){
+          const gx=Math.round(p0[0]+(p1[0]-p0[0])*s/steps);
+          const gy=Math.round(p0[1]+(p1[1]-p0[1])*s/steps);
+          if(gx>=0&&gx<W&&gy>=0&&gy<H) mask[gy*W+gx]=1;
+        }
         continue;
       }
       for(let y=y0;y<=y1;y++){
@@ -3194,7 +3423,7 @@ function dilateMask(src, W, H, radius){
   }
   return out;
 }
-function runGeodesicDijkstra(mask, W, H, seeds){
+function runGeodesicDijkstra(mask, W, H, seeds, mmPerPxU=1, mmPerPxV=1){
   const N=W*H;
   const dist=new Float64Array(N);
   const parent=new Int32Array(N);
@@ -3233,7 +3462,8 @@ function runGeodesicDijkstra(mask, W, H, seeds){
     if(s>=0 && s<N && mask[s] && dist[s]>0){ dist[s]=0; push(0,s); }
   }
   const dx=[-1,1,0,0,-1,-1,1,1], dy=[0,0,-1,1,-1,1,-1,1];
-  const cost=[1,1,1,1,1.41421356,1.41421356,1.41421356,1.41421356];
+  const diag=Math.hypot(mmPerPxU,mmPerPxV);
+  const cost=[mmPerPxU,mmPerPxU,mmPerPxV,mmPerPxV,diag,diag,diag,diag];
   let bestIdx=-1, bestDist=-1;
   while(heapD.length){
     const [d,u]=pop();
@@ -3259,7 +3489,7 @@ function computeFlowLengthBFS(partMask, W, H, bbox, uAx, vAx, gates){
   // Close tiny 1px raster gaps for connectivity
   const workMask=dilateMask(partMask, W, H, 1);
   const spanU=Math.max(bbox.spans[uAx],1e-6), spanV=Math.max(bbox.spans[vAx],1e-6);
-  const mmPerPx=spanU/Math.max(W-1,1);
+  const mmPerPxU=spanU/Math.max(W-1,1), mmPerPxV=spanV/Math.max(H-1,1);
   const minU=bbox.min[uAx], minV=bbox.min[vAx];
   const sx=(W-1)/spanU, sy=(H-1)/spanV;
 
@@ -3291,7 +3521,7 @@ function computeFlowLengthBFS(partMask, W, H, bbox, uAx, vAx, gates){
 
   let res;
   if(mode==="geodesic_from_gates"){
-    res=runGeodesicDijkstra(workMask,W,H,seeds);
+    res=runGeodesicDijkstra(workMask,W,H,seeds,mmPerPxU,mmPerPxV);
   } else {
     // Double-pass geodesic diameter on largest connected component
     const compVis=new Uint8Array(W*H);
@@ -3310,8 +3540,8 @@ function computeFlowLengthBFS(partMask, W, H, bbox, uAx, vAx, gates){
       if(cnt>bestSize){ bestSize=cnt; bestSeed=i; }
     }
     if(bestSeed<0) return {flowMm:null, mode:"unavailable", path:[], startPx:null, endPx:null, note:"無連通產品遮罩，流動長度無法判定"};
-    const pass1=runGeodesicDijkstra(workMask,W,H,[bestSeed]);
-    res=runGeodesicDijkstra(workMask,W,H,[pass1.bestIdx]);
+    const pass1=runGeodesicDijkstra(workMask,W,H,[bestSeed],mmPerPxU,mmPerPxV);
+    res=runGeodesicDijkstra(workMask,W,H,[pass1.bestIdx],mmPerPxU,mmPerPxV);
   }
   if(res.bestIdx<0||res.bestDist<=0) return {flowMm:null, mode:"unavailable", path:[], startPx:null, endPx:null, note:"流動長度無法判定"};
 
@@ -3344,15 +3574,22 @@ function computeFlowLengthBFS(partMask, W, H, bbox, uAx, vAx, gates){
   }
   path.reverse();
   const startPx=path[0], endPx=path[path.length-1];
-  const flowMm=p95Dist*mmPerPx;
-  const flowMaxMm=res.bestDist*mmPerPx;
+  const flowMm=p95Dist;
+  const flowMaxMm=res.bestDist;
   const outMode=mode==="geodesic_from_gates"?"geodesic_dijkstra_p95":"geodesic_dijkstra_p95_no_gate_est";
-  const note="";
-  return {flowMm, flowMaxMm, p95Mm:flowMm, mode:outMode, path, startPx, endPx, note};
+  /* 可達覆蓋率:多穴/斷開遮罩只算到一部分時明示,不假裝全件 */
+  let workFilled=0; for(let i=0;i<workMask.length;i++) workFilled+=workMask[i];
+  const reachableCoverage=workFilled>0?(reachDists.length+1)/workFilled:null;
+  let note="";
+  if(reachableCoverage!=null && reachableCoverage<0.95)
+    note=`流長僅涵蓋可達遮罩 ${Math.round(reachableCoverage*100)}%（其餘穴/區塊未連通）`;
+  if(outMode.endsWith("no_gate_est"))
+    note=(note?note+"；":"")+"無進膠種子，流長為遮罩測地直徑估算";
+  return {flowMm, flowMaxMm, p95Mm:flowMm, mode:outMode, path, startPx, endPx, note, reachableCoverage};
 }
 
 function detectCavities(partItems, splitMode, isPureRunner){
-  if(isPureRunner || splitMode==="merged_multi_ambiguous" || !partItems.length){
+  if(isPureRunner || splitMode==="merged_multi_ambiguous" || splitMode==="merged_single_gate" || !partItems.length){
     return {cav:null, note:"無法判定（產品實體未分離）"};
   }
   if(partItems.length===1) return {cav:1, note:"1 穴（單一產品實體）"};
@@ -3403,8 +3640,8 @@ function measureOcctMeshes(res, fileName=""){
     const mDims=[mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]].sort((a,b)=>b-a);
     items.push({
       idx:mi, name:m.name||"", label:m.name?`#${mi+1}(${m.name})`:`實體#${mi+1}`,
-      vol_cm3:vCm3, area_cm2:aCm2, t_vs:tVs, dims:mDims,
-      aspect:mDims[0]/Math.max(mDims[1],1e-6), shortSide:mDims[1], mesh:m
+      vol_cm3:vCm3, signed_vol_cm3:mVol/1000, area_cm2:aCm2, t_vs:tVs, dims:mDims,
+      mn, mx, aspect:mDims[0]/Math.max(mDims[1],1e-6), shortSide:mDims[1], mesh:m
     });
   }
   const totalVol=items.reduce((s,it)=>s+it.vol_cm3,0);
@@ -3413,73 +3650,115 @@ function measureOcctMeshes(res, fileName=""){
   const order=[0,1,2].sort((a,b)=>rawSpans[b]-rawSpans[a]);
   const dims=order.map(i=>rawSpans[i]);
   const bbox={min:[minX,minY,minZ], max:[maxX,maxY,maxZ], spans:rawSpans, order};
-  const runnerRe=/RUNNER|SPRUE|GATE|流道/i;
+  /* 名稱 token 邊界比對:GATEWAY/DELEGATE 不算 GATE;純流道只認 RUNNER/SPRUE/流道 */
+  const nameTokens=s=>String(s||"").toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean);
+  const hasTok=(s,toks)=>{ const set=new Set(nameTokens(s)); return toks.some(x=>set.has(x)); };
+  const isExplicitRunnerName=s=>hasTok(s,["RUNNER","SPRUE"])||/流道/.test(String(s||""));
+  const isGateName=s=>hasTok(s,["GATE"]);
+  const isPartName=s=>hasTok(s,["COVER","BEZEL","TOP","BASE"])||/上蓋|下蓋|邊框|鍵盤面/.test(String(s||""));
+  const filePureRunner=hasTok(fileName,["RUNNER","SPRUE"])||/流道/.test(String(fileName||""));
 
   let partItems=[], runnerItems=[], splitMode="", splitNote="", isPureRunner=false;
-  const namedRun=items.filter(it=>runnerRe.test(it.name));
-  const namedPart=items.filter(it=>!runnerRe.test(it.name));
+  const namedRun=items.filter(it=>isExplicitRunnerName(it.name)||isGateName(it.name));
+  const namedPart=items.filter(it=>!namedRun.includes(it));
 
-  // 分類新邏輯依序：1 名稱命中 -> 2 單實體判產品 -> 3 多實體幾何分離 -> 4 最大>=70% -> 5 合併不猜
-  if(items.length>1 && namedRun.length>0 && namedPart.length>0){
-    partItems=namedPart; runnerItems=namedRun;
-    splitMode="separated_by_name";
-    splitNote=`依實體名稱分離：產品 ${partItems.length} 實體／流道 ${runnerItems.length} 實體`;
+  /* 分類完整性:每顆實體只能進產品/流道/未分類;未分類體積>總量0.5% 降級合併不猜,
+     不得默默丟掉或亂歸類(體積守恆)。 */
+  if(items.length>1 && items.every(it=>isExplicitRunnerName(it.name))){
+    runnerItems=items; isPureRunner=true;
+    splitMode="merged_multi_ambiguous";
+    splitNote=`純流道檔（全部 ${items.length} 實體名稱命中 RUNNER/SPRUE/流道，無產品實體；流道總體積 ${totalVol.toFixed(3)} cm³）`;
+  } else if(items.length>1 && namedRun.length>0 && namedPart.length>0){
+    const unnamed=namedPart.filter(it=>!String(it.name||"").trim());
+    const unnamedVol=unnamed.reduce((s,it)=>s+it.vol_cm3,0);
+    if(unnamed.length && totalVol>0 && unnamedVol/totalVol>0.005){
+      partItems=items; runnerItems=[];
+      splitMode="merged_multi_ambiguous";
+      splitNote=`合併未分離（部分實體命名、${unnamed.length} 顆未命名實體佔 ${(unnamedVol/totalVol*100).toFixed(1)}% 無法歸類；產品體積=總體積，流道/進膠/模穴無法判定）`;
+    } else {
+      partItems=namedPart; runnerItems=namedRun;
+      splitMode="separated_by_name";
+      splitNote=`依實體名稱分離：產品 ${partItems.length} 實體／流道 ${runnerItems.length} 實體`;
+    }
   } else if(items.length===1){
-    if(runnerRe.test(items[0].name)){
+    const nm=items[0].name;
+    if(isExplicitRunnerName(nm) && isPartName(nm)){
+      partItems=[items[0]]; runnerItems=[];
+      splitMode="merged_single_gate";
+      splitNote="產品+流道融合單實體（名稱同時含產品與 RUNNER/SPRUE 字樣；產品體積=總體積，流道未分離，進膠/模穴無法判定）";
+    } else if(isExplicitRunnerName(nm) || (filePureRunner && !isPartName(nm))){
       runnerItems=[items[0]]; isPureRunner=true;
       splitMode="merged_multi_ambiguous";
-      splitNote="純流道單實體（名稱命中流道，無產品實體）";
+      splitNote="純流道單實體（名稱/檔名命中 RUNNER/SPRUE/流道，無產品實體）";
+    } else if(isGateName(nm) || hasTok(fileName,["GATE"])){
+      /* 單一融合實體名稱僅含 GATE(如 JH2023072_GATE_...):產品+流道已融合,
+         不得判純流道。產品體積填總體積並明標融合未分離,流道留空,
+         進膠/模穴維持無法判定不猜。 */
+      partItems=[items[0]]; runnerItems=[];
+      splitMode="merged_single_gate";
+      splitNote="產品+流道融合單實體（名稱僅含 GATE、無 RUNNER/SPRUE/流道 明確字樣；產品體積=總體積，流道未分離，進膠/模穴無法判定）";
     } else {
       partItems=[items[0]];
       splitMode="single_product";
       splitNote="單一實體（判定為產品，無流道實體）";
     }
   } else {
-    // Rule 3: 多實體無命名幾何分類
+    // 多實體無命名幾何分類
     const geoProd=items.filter(it=>it.t_vs!=null && it.t_vs<=1.2 && it.dims[0]>=0.80*dims[0] && it.dims[1]>=0.80*dims[1]);
     const rest=items.filter(it=>!geoProd.includes(it));
     const geoRun=rest.filter(it=>(it.t_vs!=null && it.t_vs>=1.4) || (it.aspect>=4 && it.shortSide<=40));
+    const unclassified=rest.filter(it=>!geoRun.includes(it));
+    const unclVol=unclassified.reduce((s,it)=>s+it.vol_cm3,0);
     const prodVolSum=geoProd.reduce((s,it)=>s+it.vol_cm3,0);
-    if(geoProd.length>0 && geoRun.length>0 && totalVol>0 && (prodVolSum/totalVol)>=0.25){
+    if(geoProd.length>0 && geoRun.length>0 && totalVol>0 && (prodVolSum/totalVol)>=0.25
+       && unclVol/totalVol<=0.005){
       partItems=geoProd; runnerItems=geoRun;
       splitMode="separated_by_geometry";
       splitNote=`幾何分離（請核對）：產品 ${partItems.length} 實體（佔 ${(prodVolSum/totalVol*100).toFixed(1)}%）／流道 ${runnerItems.length} 實體`;
+    } else if(geoProd.length>0 && geoRun.length>0 && unclVol/totalVol>0.005 && !filePureRunner){
+      partItems=items; runnerItems=[];
+      splitMode="merged_multi_ambiguous";
+      splitNote=`合併未分離（${unclassified.length} 顆實體無法歸類、佔 ${(unclVol/totalVol*100).toFixed(1)}%；產品體積=總體積，流道/進膠/模穴無法判定）`;
     } else {
-      // Rule 4: 最大實體 >= 70%
+      // 最大實體 >= 70%
       const sorted=[...items].sort((a,b)=>b.vol_cm3-a.vol_cm3);
-      if(totalVol>0 && sorted[0].vol_cm3/totalVol >= 0.70){
+      if(totalVol>0 && sorted[0].vol_cm3/totalVol >= 0.70 && !filePureRunner){
         partItems=[sorted[0]]; runnerItems=sorted.slice(1);
         splitMode="separated_by_volume_ratio";
-        splitNote=`依體積比例分離（最大實體佔 ${(sorted[0].vol_cm3/totalVol*100).toFixed(1)}% ≥70% 視為產品，其餘 ${runnerItems.length} 實體視為流道；請核對）`;
+        splitNote=`依體積比例分離（請核對）：最大實體佔 ${(sorted[0].vol_cm3/totalVol*100).toFixed(1)}% ≥70% 視為產品，其餘 ${runnerItems.length} 實體視為流道`;
       } else {
-        // Rule 5: 無法分離 -> 合併口徑
         splitMode="merged_multi_ambiguous";
-        isPureRunner=/(?:^|[^A-Z])(RUNNER|SPRUE)(?:$|[^A-Z])|流道/i.test(String(fileName||""));
+        isPureRunner=filePureRunner;
         if(isPureRunner){
           runnerItems=items;
           splitNote=`純流道檔（共 ${items.length} 實體，無產品實體；流道總體積 ${totalVol.toFixed(3)} cm³）`;
         } else {
           partItems=items;
-          splitNote=`合併口徑（共 ${items.length} 實體，無命名且無法分離產品與流道；2D 已加粗繪製輪廓）`;
+          splitNote=`合併未分離（共 ${items.length} 實體，無命名且無法分離產品與流道；產品體積=總體積，流道/進膠/模穴無法判定）`;
         }
       }
     }
   }
 
-  const partCm3=isPureRunner?null:partItems.reduce((s,it)=>s+it.vol_cm3,0);
+  const partCm3Total=isPureRunner?null:partItems.reduce((s,it)=>s+it.vol_cm3,0);
   const runnerCm3=runnerItems.length?runnerItems.reduce((s,it)=>s+it.vol_cm3,0):null;
-  const partAreaCm2=isPureRunner?totalArea:partItems.reduce((s,it)=>s+it.area_cm2,0);
-  const tVsMm=(!isPureRunner && partAreaCm2>0 && partCm3!=null)?(2*(partCm3*1000)/(partAreaCm2*100)):(totalArea>0?(2*(totalVol*1000)/(totalArea*100)):null);
+  const partAreaTotal=isPureRunner?null:partItems.reduce((s,it)=>s+it.area_cm2,0);
+  const tVsMm=(!isPureRunner && partAreaTotal>0 && partCm3Total!=null)
+    ?(2*(partCm3Total*1000)/(partAreaTotal*100)):null;
   const partMeshes=partItems.map(it=>it.mesh);
   const runnerMeshes=runnerItems.map(it=>it.mesh);
 
   const cavInfo=detectCavities(partItems,splitMode,isPureRunner);
+  /* 多模穴口徑:產品體積/面積/投影為每穴(欄位標 cm³/穴),射出總量再乘模穴數 */
+  const cavN=(cavInfo && cavInfo.cav>1)?cavInfo.cav:1;
+  const partCm3=partCm3Total==null?null:partCm3Total/cavN;
+  const partAreaCm2=partAreaTotal==null?null:partAreaTotal/cavN;
   const gateGeom=detectGatesGeom(partItems,runnerItems,splitMode,items.length,isPureRunner,bbox);
 
   // Raster masks on 2 largest bbox axes (600px wide) + BFS geodesic flow length
   const [uAx,vAx,oAx]=bbox.order;
-  const gridW=840;
-  const gridH=Math.max(40, Math.min(840, Math.round(gridW*(bbox.spans[vAx]/Math.max(bbox.spans[uAx],1e-6)))));
+  const gridW=occtGridForTris(totalTris);
+  const gridH=Math.max(40, Math.min(gridW, Math.round(gridW*(bbox.spans[vAx]/Math.max(bbox.spans[uAx],1e-6)))));
   const partMask=rasterizeMaskAxes(partMeshes,bbox,uAx,vAx,gridW,gridH);
   const runnerMask=rasterizeMaskAxes(runnerMeshes,bbox,uAx,vAx,gridW,gridH);
   const flowSeeds=(gateGeom.subGates && gateGeom.subGates.length)?gateGeom.subGates:gateGeom.gates;
@@ -3487,7 +3766,8 @@ function measureOcctMeshes(res, fileName=""){
     ? {flowMm:null, mode:"unavailable", path:[], startPx:null, endPx:null, note:"純流道檔無產品遮罩，流動長度無法判定"}
     : computeFlowLengthBFS(partMask,gridW,gridH,bbox,uAx,vAx,flowSeeds);
 
-  const projCm2=rasterizeXYProjCm2(partMeshes.length?partMeshes:runnerMeshes,minX,maxX,minY,maxY,840);
+  const projCm2Total=rasterizeProjCm2(partMeshes.length?partMeshes:runnerMeshes,bbox,uAx,vAx,gridW); /* 投影平面=最大兩軸(與俯視圖/流長一致),非固定 XY */
+  const projCm2=projCm2Total/cavN;
   const contractGateType = gateGeom.mode==="hot_drops_to_cold_subrunners" ? "熱轉冷"
     : (runnerItems.length>0 && gateGeom.gates.length>0) ? "COLD_RUNNER"
     : isPureRunner ? "COLD_RUNNER"
@@ -3503,16 +3783,17 @@ function measureOcctMeshes(res, fileName=""){
     t_vs: isPureRunner ? null : tVsMm,
     L_eff: flowInfo && flowInfo.flowMm != null ? flowInfo.flowMm : null,
     L_eff_source: flowInfo && flowInfo.mode==="geodesic_dijkstra_p95" ? "量測" : "判定",
-    total_surface_area: totalArea,
+    total_surface_area: isPureRunner ? null : partAreaCm2,
     gate_type: contractGateType,
     part: null,
     n_cavities: cavInfo ? cavInfo.cav : null,
     n_gates: gateGeom.gates.length > 0 ? gateGeom.gates.length : null,
-    gate_dia: contractGateDia
+    gate_dia: contractGateDia,
+    v_orig_cm3: cavN>1 ? null : totalVol /* 每穴口徑不與全模總量比守恆 */
   });
   return {
     meshCount:items.length, totalTris, dims, bbox, totalVol, totalArea,
-    partCm3, runnerCm3, partAreaCm2, projCm2, tVsMm,
+    partCm3, partCm3Total, runnerCm3, partAreaCm2, projCm2, projCm2Total, tVsMm,
     splitMode, splitNote, isPureRunner, cavInfo,
     partItems, runnerItems, partMeshes, runnerMeshes, gateGeom,
     raster:{W:gridW, H:gridH, uAx, vAx, oAx, partMask, runnerMask}, flowInfo,
@@ -3585,7 +3866,7 @@ function drawTopViewFromMeshes(wasmRes, gateNote){
   const octx=off.getContext("2d");
   const img=octx.createImageData(gW,gH);
   const data=img.data;
-  const mergedNonRunner=(splitMode==="merged_multi_ambiguous" && !isPureRunner);
+  const mergedNonRunner=((splitMode==="merged_multi_ambiguous" || splitMode==="merged_single_gate") && !isPureRunner);
   for(let y=0;y<gH;y++){
     const flipY=gH-1-y; // canvas y grows down, grid y grows up
     for(let x=0;x<gW;x++){
@@ -3759,27 +4040,32 @@ function drawTopViewFromMeshes(wasmRes, gateNote){
 const PART_LABEL={COVER:"A 上蓋",BEZEL:"B 邊框",TOP:"C 鍵盤面",BASE:"D 下蓋"};
 function findPartTokens(s){
   const hits=new Set();
-  const re=/(?:^|[^A-Z])(COVER|BEZEL|TOP|BASE)(?:$|[^A-Z])/g;
-  const u=String(s||"").toUpperCase();
-  let m; while((m=re.exec(u))!==null) hits.add(m[1]);
+  for(const tok of String(s||"").toUpperCase().split(/[^A-Z0-9]+/)){
+    if(["COVER","BEZEL","TOP","BASE"].includes(tok)) hits.add(tok);
+  }
+  const raw=String(s||"");
+  if(/上蓋/.test(raw)) hits.add("COVER");
+  if(/下蓋/.test(raw)) hits.add("BASE");
+  if(/邊框/.test(raw)) hits.add("BEZEL");
+  if(/鍵盤面/.test(raw)) hits.add("TOP");
   return [...hits];
 }
 function identifyPart(text,name){
-  let hits=findPartTokens(name);
-  let src="檔名";
-  if(hits.length===0){
-    const prodNames=[];
-    const pre=/PRODUCT\s*\(\s*'([^']+)'/g;
-    let pm; while((pm=pre.exec(text.slice(0,2000000)))!==null) prodNames.push(pm[1]);
-    hits=findPartTokens(prodNames.join(" "));
-    src="STEP 實體名";
-  }
+  const nameHits=findPartTokens(name);
+  const prodNames=[];
+  const pre=/PRODUCT\s*\(\s*'([^']+)'/g;
+  let pm; while((pm=pre.exec(String(text||"").slice(0,2000000)))!==null) prodNames.push(pm[1]);
+  const prodHits=findPartTokens(prodNames.join(" "));
+  let hits=nameHits, src="檔名";
+  if(hits.length===0){ hits=prodHits; src="STEP 實體名"; }
   let part="",partTxt="無法判定";
-  if(hits.length===1){
+  if(nameHits.length===1 && prodHits.length>=1 && !prodHits.includes(nameHits[0])){
+    partTxt=`無法判定（檔名 ${nameHits[0]} 與 STEP 實體名 ${prodHits.join("/")} 衝突）`;
+  }else if(hits.length===1){
     part=hits[0];
-    partTxt=`${part}（${PART_LABEL[part]}，3D 辨識）`;
+    partTxt=`${part}（${PART_LABEL[part]}，${src}辨識）`;
   }else if(hits.length>1){
-    partTxt="無法判定（含多個件別關鍵字）";
+    partTxt=`無法判定（含多個件別關鍵字：${hits.join("/")}）`;
   }
   setV("part",part);
   return {part,partTxt,src};
@@ -3788,9 +4074,12 @@ function identifyPart(text,name){
 function identifyRunnerGate(text,name,solids){
   const t=(name+" "+text.slice(0,2000000)).toUpperCase().replace(/MANIFOLD_SOLID_BREP/g,"");
   let runner="",runnerTxt="無法判定";
-  if(/HOT[_ -]?RUNNER|HOTRUNNER|熱流道|熱澆道/.test(t)){runner="hot";runnerTxt="熱流道（3D 辨識）";}
-  else if(/COLD[_ -]?RUNNER|COLDRUNNER|冷流道|冷澆道/.test(t)){runner="cold";runnerTxt="冷流道（3D 辨識）";}
-  else if(/(?:^|[^A-Z])(RUNNER|SPRUE)(?:$|[^A-Z])|流道/.test(t)){runner="cold";runnerTxt="冷流道（3D 含流道實體）";}
+  const hasHot=/HOT[_ -]?RUNNER|HOTRUNNER|熱流道|熱澆道/.test(t);
+  const hasCold=/COLD[_ -]?RUNNER|COLDRUNNER|冷流道|冷澆道/.test(t);
+  if(hasHot && hasCold){ runnerTxt="無法判定（名稱同時含熱流道與冷流道，待幾何判定）"; }
+  else if(hasHot){runner="hot";runnerTxt="熱流道（名稱辨識）";}
+  else if(hasCold){runner="cold";runnerTxt="冷流道（名稱辨識）";}
+  else if(/(?:^|[^A-Z0-9])(RUNNER|SPRUE)(?:$|[^A-Z0-9])|流道/.test(t)){runner="cold";runnerTxt="冷流道（名稱含流道）";}
   else if(solids>1){runnerTxt="無法判定（多實體，冷／熱未標示）";}
   let gate="",gateTxt="無法判定";
   const G=[[/FAN[_ -]?GATE|扇形/,"fan","扇形澆口（3D 辨識）"],
@@ -3799,7 +4088,9 @@ function identifyRunnerGate(text,name,solids){
            [/DIRECT[_ -]?GATE|SPRUE[_ -]?GATE|直接進膠|直接澆口/,"direct","直接澆口（3D 辨識）"],
            [/SIDE[_ -]?GATE|EDGE[_ -]?GATE|側澆口/,"side","側澆口（3D 辨識）"],
            [/HOT[_ -]?TIP|熱嘴|閥針|VALVE[_ -]?GATE/,"hot_tip","熱嘴／閥針（3D 辨識）"]];
-  for(const [re,v,txt] of G){ if(re.test(t)){gate=v;gateTxt=txt;break;} }
+  const gateHits=G.filter(([re])=>re.test(t));
+  if(gateHits.length===1){ gate=gateHits[0][1]; gateTxt=gateHits[0][2]; }
+  else if(gateHits.length>1){ gateTxt=`無法判定（多種澆口型式：${gateHits.map(h=>h[1]).join("/")}）`; }
   setV("runnerSysSel",runner); $("runnerSysText").textContent=runnerTxt;
   setV("gateSel",gate);
   return {runner,runnerTxt,gate,gateTxt};
@@ -3807,77 +4098,111 @@ function identifyRunnerGate(text,name,solids){
 function setTag(id,txt,cls){ const el=$(id); if(el){ el.textContent=txt||""; el.className="srctag"+(cls?" "+cls:""); } }
 $("stepFile").addEventListener("change",async()=>{
   const f=$("stepFile").files[0]; if(!f) return;
+  const gen=++occtParseGen;
+  cancelActiveOcctParse();
   ocpExplicitWeight=false;
-  if(cadVol){ setV("inVol",""); setV("inRunnerVol",""); }
-  clearCadVol();
-  $("stepClearBtn").hidden=true;
+  resetStepMeasuredFields();   /* 舊產品值先失效,解析期間不得混算 */
+  invalidateCalcResults("產品已變更，請重新計算");
+  setV("part",""); setV("runnerSysSel",""); setV("gateSel","");
+  $("stepClearBtn").hidden=false;
   $("stepFileName").textContent=f.name;
+  $("stepSum").textContent=`3D：${f.name}（量測中）`;
   $("stepStatus").textContent="量測中…";
-  $("topViewWrap").hidden=true;
-  if($("topViewBadge")){ $("topViewBadge").hidden=true; $("topViewBadge").textContent=""; }
+  const MAX_WASM_BYTES=30*1024*1024;
   try{
+    if(f.size>MAX_WASM_BYTES){
+      throw new Error(`檔案 ${(f.size/1048576).toFixed(1)} MB 超過上限 30 MB`);
+    }
+    occtMarkParseInFlight(f); /* 分頁若當機,下次開啟可偵測並自動放粗 */
+    $("stepCancelBtn").hidden=false;
     const buf=new Uint8Array(await f.arrayBuffer());
-    const text=new TextDecoder("latin1").decode(buf);
-    const pts=[];
-    const re=/CARTESIAN_POINT\s*\(\s*'[^']*'\s*,\s*\(\s*([-\d.eE+]+)\s*,\s*([-\d.eE+]+)\s*,\s*([-\d.eE+]+)\s*\)\s*\)/g;
-    let m; while((m=re.exec(text))!==null) pts.push([+m[1],+m[2],+m[3]]);
-    const solids=(text.match(/MANIFOLD_SOLID_BREP/g)||[]).length;
-    const shells=(text.match(/CLOSED_SHELL/g)||[]).length;
-    const dias=extractStepDiameters(text);
-    const pt=identifyPart(text,f.name);
-    const rg=identifyRunnerGate(text,f.name,solids);
+    if(gen!==occtParseGen) return;
+    const meta=await scanStepMetadata(buf, gen);
+    if(!meta || gen!==occtParseGen) return;
+    const ptsCount=meta.pts, solids=meta.solids, shells=meta.shells, dias=meta.dias;
+    const pt=identifyPart(meta.head,f.name);
+    const rg=identifyRunnerGate(meta.head,f.name,solids);
+    const plan=occtPlanForFile(buf.length, meta.faces, occtPriorCrashCount(f));
     let dims=null;
-    if(pts.length){
-      let mn=[1e18,1e18,1e18], mx=[-1e18,-1e18,-1e18];
-      pts.forEach(p=>p.forEach((v,i)=>{mn[i]=Math.min(mn[i],v);mx[i]=Math.max(mx[i],v);}));
-      dims=[mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]].sort((a,b)=>b-a);
-    }
-    let wasmRes=null, wasmErr="", parseMs=0;
-    const MAX_WASM_BYTES=30*1024*1024;
-    if(buf.length>MAX_WASM_BYTES){
-      wasmErr=`檔案 ${(buf.length/1048576).toFixed(1)} MB 超過上限 30 MB`;
-    } else {
+    let wasmRes=null, wasmErr="", parseMs=0, parsedRaw=null;
+    let deflectionUsed=plan.deflection;
+    {
+      const attempts=deflectionUsed<0.01 ? [deflectionUsed,0.01] : [deflectionUsed];
+      const tStart=Date.now();
+      const ticker=setInterval(()=>{
+        if(gen!==occtParseGen) return;
+        const sec=Math.round((Date.now()-tStart)/1000);
+        $("stepStatus").textContent=`量測中… 已 ${sec} 秒（檔案 ${(buf.length/1048576).toFixed(1)} MB${deflectionUsed>0.002?"，大檔放粗解析":""}，逾時 ${Math.round(plan.timeoutMs/1000)} 秒自動停止，可按取消解析）`;
+      },1000);
       try{
-        const occt=await loadOcctWasm();
-        const t0=performance.now();
-        const parsed=occt.ReadStepFile(buf,{linearUnit:"millimeter",linearDeflectionType:"bounding_box_ratio",linearDeflection:0.002,angularDeflection:0.5});
-        parseMs=Math.round(performance.now()-t0);
-        if(parsed && parsed.success){
-          wasmRes=measureOcctMeshes(parsed, f.name);
-          if(wasmRes) dims=wasmRes.dims;
-        } else { wasmErr="OCCT WASM 解析失敗"; }
-      }catch(we){ wasmErr=we.message||String(we); }
+        for(let ai=0;ai<attempts.length;ai++){
+          deflectionUsed=attempts[ai];
+          try{
+            const r=await parseStepOcct(buf, deflectionUsed, plan.timeoutMs);
+            if(gen!==occtParseGen) return;
+            parseMs=r.parseMs;
+            if(r.parsed && r.parsed.meshes && r.parsed.meshes.length){
+              parsedRaw=r.parsed; wasmErr=""; break;
+            }
+            wasmErr="OCCT WASM 解析失敗（無實體）";
+          }catch(we){
+            if(we && we.cancelled) return;
+            wasmErr=we.message||String(we);
+          }
+          /* 只有 parse 本身失敗才放粗重試;後處理失敗不重解析、不放粗改口徑 */
+        }
+      }finally{ clearInterval(ticker); }
     }
-    if(!dims) throw new Error("無法取得幾何外框"+(wasmErr?"（"+wasmErr+"）":""));
-    stepInfo={name:f.name,pts:pts.length,solids,shells,dims,part:pt.part,partTxt:pt.partTxt,dias,wasm:wasmRes,wasmErr,parseMs};
+    if(gen!==occtParseGen) return;
+    if(parsedRaw){
+      $("stepStatus").textContent="解析完成，量測計算中…";
+      await new Promise(r=>setTimeout(r,0)); /* 先讓畫面更新,後處理不與解析疊加凍結 */
+      if(gen!==occtParseGen) return;
+      try{
+        wasmRes=measureOcctMeshes(parsedRaw, f.name);
+        if(wasmRes) dims=wasmRes.dims; else wasmErr="3D 後處理失敗（無實體）";
+      }catch(me){ wasmErr=`3D 後處理失敗：${me.message||me}`; }
+    }
+    if(!wasmRes) dims=null; /* 原始 CARTESIAN_POINT 外框不得冒充 3D 實測尺寸 */
+    stepInfo={name:f.name,pts:ptsCount,solids,shells,dims,part:pt.part,partTxt:pt.partTxt,dias,wasm:wasmRes,wasmErr,parseMs};
     let refHit=null, gateCrossNote="";
     if(wasmRes){
-      setV("inL",fmt(dims[0],2)); setV("inW",fmt(dims[1],2)); setV("inH",fmt(dims[2],2));
-      setTag("tag-inL","3D實測","meas"); setTag("tag-inW","3D實測","meas"); setTag("tag-inH","3D實測","meas");
-
-      // 產品體積／流道體積
+      const coarse=deflectionUsed>0.002;
+      const measTag=coarse?"放粗估算":"3D實測";
+      const splitTag=wasmRes.splitMode==="merged_single_gate"?"融合未分離"
+        :wasmRes.splitMode==="merged_multi_ambiguous"?"合併未分離"
+        :wasmRes.splitMode==="separated_by_geometry"?"幾何分離"
+        :wasmRes.splitMode==="separated_by_volume_ratio"?"比例分離":measTag;
       if(wasmRes.isPureRunner){
-        setV("inVol",""); setTag("tag-inVol","純流道","");
-        setV("inRunnerVol",fmt(wasmRes.runnerCm3,3)); setTag("tag-inRunnerVol","3D實測","meas");
+        /* 純流道:產品 12 項除流道體積外留空,流道外框/面積/肉厚/投影不得冒充產品值 */
+        ["inL","inW","inH","inT","inVol","inSurfArea","inProj"].forEach(id=>setV(id,""));
+        ["tag-inL","tag-inW","tag-inH","tag-inT","tag-inSurfArea"].forEach(id=>setTag(id,"純流道","man"));
+        setTag("tag-inVol","純流道","man");
+        setV("inRunnerVol",fmt(wasmRes.runnerCm3,3)); setTag("tag-inRunnerVol",measTag,"meas");
       } else {
+        setV("inL",fmt(dims[0],2)); setV("inW",fmt(dims[1],2)); setV("inH",fmt(dims[2],2));
+        setTag("tag-inL",measTag,"meas"); setTag("tag-inW",measTag,"meas"); setTag("tag-inH",measTag,"meas");
         setV("inVol",fmt(wasmRes.partCm3,3));
-        setTag("tag-inVol",wasmRes.splitMode==="separated_by_geometry"?"幾何分離":"3D實測","meas");
+        setTag("tag-inVol",splitTag,"meas");
         if(wasmRes.runnerCm3!=null){
           setV("inRunnerVol",fmt(wasmRes.runnerCm3,3));
-          setTag("tag-inRunnerVol",wasmRes.splitMode==="separated_by_geometry"?"幾何分離":"3D分離","meas");
+          setTag("tag-inRunnerVol",wasmRes.splitMode==="separated_by_geometry"?"幾何分離"
+            :wasmRes.splitMode==="separated_by_volume_ratio"?"比例分離":"3D分離","meas");
         } else {
-          setV("inRunnerVol",""); setTag("tag-inRunnerVol","無／未分離","");
+          setV("inRunnerVol","");
+          const merged=wasmRes.splitMode.startsWith("merged");
+          setTag("tag-inRunnerVol",merged?"未分離":"無／未分離",merged?"man":"");
         }
+        setV("inSurfArea",fmt(wasmRes.partAreaCm2,2)); setTag("tag-inSurfArea",splitTag,"meas");
+        if(wasmRes.projCm2!=null) setV("inProj",fmt(wasmRes.projCm2,2));
+        if(wasmRes.tVsMm!=null){ setV("inT",fmt(wasmRes.tVsMm,3)); setTag("tag-inT",coarse?"2V/S估算":"2V/S","meas"); }
       }
-      setV("inSurfArea",fmt(wasmRes.partAreaCm2,2)); setTag("tag-inSurfArea","3D實測","meas");
-      if(wasmRes.projCm2!=null) setV("inProj",fmt(wasmRes.projCm2,2));
-      if(wasmRes.tVsMm!=null){ setV("inT",fmt(wasmRes.tVsMm,3)); setTag("tag-inT","2V/S","meas"); }
 
       // 流動長度（嚴禁填長邊，改產品遮罩 BFS 測地距離）
       const fl=wasmRes.flowInfo;
       if(fl && fl.flowMm!=null){
         setV("inFlow",fmt(fl.flowMm,1));
-        setTag("tag-inFlow",fl.mode==="geodesic_from_gates"?"BFS實測":"BFS估算",fl.mode==="geodesic_from_gates"?"meas":"");
+        setTag("tag-inFlow",fl.mode==="geodesic_dijkstra_p95"?"BFS實測":"BFS估算",fl.mode==="geodesic_dijkstra_p95"?"meas":"");
       } else {
         setV("inFlow",""); setTag("tag-inFlow","無法判定","");
       }
@@ -3885,7 +4210,7 @@ $("stepFile").addEventListener("change",async()=>{
       // 模穴數（分不出明示無法判定，計算預設 1 穴）
       const ci=wasmRes.cavInfo;
       if(ci && ci.cav!=null){
-        setV("inCav",ci.cav); setTag("tag-inCav","3D判定","meas");
+        setV("inCav",ci.cav); setTag("tag-inCav","3D判定","meas"); $("inCav").placeholder="—";
       } else {
         setV("inCav",""); setTag("tag-inCav","無法判定","");
         $("inCav").placeholder="無法判定";
@@ -3896,10 +4221,16 @@ $("stepFile").addEventListener("change",async()=>{
         cadVol={part_cm3:wasmRes.partCm3, runner_cm3:wasmRes.runnerCm3, s_theo_mm:null, name:f.name};
       } else {
         clearCadVol();
+        if(wasmRes.isPureRunner) setTag("tag-inVol","純流道","man");
       }
 
-      // 對照表僅作交叉核對與備援
-      refHit=!wasmRes.isPureRunner?matchRefGateTable(wasmRes.partCm3,dims):null;
+      // 對照表僅作交叉核對與備援;融合/合併未分離禁用(不得繞過進膠無法判定),件別衝突不套用
+      const refAllowed=!wasmRes.isPureRunner && !wasmRes.splitMode.startsWith("merged");
+      refHit=refAllowed?matchRefGateTable(wasmRes.partCm3,dims):null;
+      if(refHit && pt.part && pt.part!==refHit.part){
+        gateCrossNote=`對照表命中 ${refHit.code} 但件別衝突（辨識 ${pt.part}），未套用`;
+        refHit=null;
+      }
       if(refHit && !pt.part){
         pt.part=refHit.part; pt.partTxt=`${refHit.part}（${PART_LABEL[refHit.part]}，體積+外框唯一命中 ${refHit.code}）`;
         setV("part",pt.part); stepInfo.part=pt.part; stepInfo.partTxt=pt.partTxt;
@@ -3924,7 +4255,8 @@ $("stepFile").addEventListener("change",async()=>{
             : `對照表 ${refHit.code} 為 ${refHit.n_gates} 處（不一致，請核對）`;
         }
       } else if(refHit){
-        setV("inGateCnt",refHit.n_gates); setTag("tag-inGateCnt","對照","");
+        setV("inGateCnt",refHit.n_gates); setTag("tag-inGateCnt","對照表備援","");
+        gateCrossNote=`進膠點數為對照表 ${refHit.code} 備援，非幾何量測`;
         setV("inGateDia","");
         $("inGateDiaText").textContent="無法判定";
       } else {
@@ -3932,51 +4264,105 @@ $("stepFile").addEventListener("change",async()=>{
         setV("inGateDia","");
         $("inGateDiaText").textContent="無法判定";
       }
-      if(!rg.runner){
-        if(gg.mode==="hot_drops_to_cold_subrunners"){
-          setV("runnerSysSel","cold"); $("runnerSysText").textContent=`熱轉冷（${gg.gates.length}熱嘴→${gg.subGates.length}子澆口）`;
-        } else if(wasmRes.runnerItems.length>0 && gg.gates.length>0){
-          setV("runnerSysSel","cold"); $("runnerSysText").textContent="冷流道";
+      /* 幾何證據優先於檔名/文字:熱轉冷幾何判定不得被 RUNNER 字樣壓過 */
+      if(gg.mode==="hot_drops_to_cold_subrunners"){
+        setV("runnerSysSel","cold"); $("runnerSysText").textContent=`熱轉冷（${gg.gates.length}熱嘴→${gg.subGates.length}子澆口）`;
+      } else if(!rg.runner){
+        if(wasmRes.runnerItems.length>0 && gg.gates.length>0){
+          setV("runnerSysSel","cold"); $("runnerSysText").textContent="冷流道（幾何接觸）";
         } else if(wasmRes.isPureRunner){
-          setV("runnerSysSel","cold"); $("runnerSysText").textContent="冷流道";
+          setV("runnerSysSel","cold"); $("runnerSysText").textContent="冷流道（純流道檔）";
         } else if(wasmRes.runnerItems.length===0 && wasmRes.partItems.length>0 && wasmRes.splitMode==="single_product"){
-          setV("runnerSysSel","hot"); $("runnerSysText").textContent="熱流道";
+          setV("runnerSysSel","hot"); $("runnerSysText").textContent="熱流道（無流道實體推定）";
         } else if(refHit && refHit.runner_sys){
-          setV("runnerSysSel",refHit.runner_sys); $("runnerSysText").textContent=refHit.runner_sys==="hot"?"熱流道":"冷流道";
+          setV("runnerSysSel",refHit.runner_sys); $("runnerSysText").textContent=(refHit.runner_sys==="hot"?"熱流道":"冷流道")+"（對照表備援）";
         } else {
           setV("runnerSysSel",""); $("runnerSysText").textContent="無法判定";
         }
       }
       drawTopViewFromMeshes(wasmRes, gateCrossNote);
+      /* 繪圖後釋放 mesh 本體:下游只用 contract/摘要,避免換檔峰值疊加 */
+      wasmRes.partItems.forEach(it=>{ it.mesh=null; });
+      wasmRes.runnerItems.forEach(it=>{ it.mesh=null; });
+      wasmRes.partMeshes=[]; wasmRes.runnerMeshes=[];
       $("stepClearBtn").hidden=false;
       $("stepSum").textContent=`產品：${f.name}`;
       const miss=[];
       if(!$("inGateCnt").value) miss.push("進膠");
       if(!$("inCav").value) miss.push("模穴");
-      $("stepStatus").textContent=miss.length ? `${parseMs}ms · 無法判定：${miss.join("/")}` : `${parseMs}ms`;
+      const notes=[`件別：${pt.partTxt}`, wasmRes.splitNote];
+      if(gg.reason) notes.push(gg.reason);
+      if(gateCrossNote) notes.push(gateCrossNote);
+      if(rg.gate) notes.push(`澆口型式：${rg.gateTxt}`);
+      else if(rg.gateTxt && rg.gateTxt!=="無法判定") notes.push(rg.gateTxt);
+      if(fl && fl.note) notes.push(fl.note);
+      if(deflectionUsed>0.002) notes.push(`大檔放粗解析 deflection ${deflectionUsed}（體積估算）`);
+      if(miss.length) notes.push(`無法判定：${miss.join("/")}`);
+      $("stepStatus").textContent=`解析 ${parseMs}ms · ${notes.join(" · ")}`;
+      updateClampWarning();
     } else {
-      setV("inL",fmt(dims[0],2)); setV("inW",fmt(dims[1],2)); setV("inH",fmt(dims[2],2));
-      setV("inProj",fmt(dims[0]*dims[1]/100,2));
-      setV("inFlow",""); setTag("tag-inFlow","無法判定","");
+      /* 解析失敗:統一清舊值;原始點外框不得填入長寬高冒充實測,留空明標未量測。 */
+      resetStepMeasuredFields();
+      stepInfo={name:f.name,pts:ptsCount,solids,shells,dims:null,part:pt.part,partTxt:pt.partTxt,dias,wasm:null,wasmErr,parseMs};
+      setTag("tag-inL","未量測","man"); setTag("tag-inW","未量測","man"); setTag("tag-inH","未量測","man");
+      setTag("tag-inGateCnt","無法判定",""); setTag("tag-inCav","無法判定","");
+      setTag("tag-inFlow","無法判定",""); $("inCav").placeholder="無法判定";
       $("stepClearBtn").hidden=false;
-      $("stepSum").textContent=`產品：${f.name}`;
-      $("stepStatus").textContent="無法判定";
+      $("stepSum").textContent=`3D：${f.name}（解析失敗）`;
+      $("stepStatus").textContent=`3D 解析失敗：${wasmErr||"OCCT WASM 解析失敗"}（檔案 ${(buf.length/1048576).toFixed(1)} MB）；長寬高未量測，進膠/模穴無法判定`;
+      updateClampWarning();
     }
-  }catch(e){ $("stepStatus").textContent="讀取失敗："+e.message; }
+  }catch(e){
+    if(gen!==occtParseGen) return;
+    resetStepMeasuredFields();
+    setTag("tag-inGateCnt","無法判定",""); setTag("tag-inCav","無法判定","");
+    setTag("tag-inFlow","無法判定",""); $("inCav").placeholder="無法判定";
+    $("stepClearBtn").hidden=false;
+    $("stepSum").textContent=`3D：${f.name}（讀取失敗）`;
+    $("stepStatus").textContent="讀取失敗："+e.message+"；產品欄位已清空，進膠/模穴無法判定";
+    updateClampWarning();
+  }finally{
+    if(gen===occtParseGen){ occtClearParseInFlight(); $("stepCancelBtn").hidden=true; }
+  }
 });
+$("stepCancelBtn").addEventListener("click",()=>{
+  occtParseGen++; cancelActiveOcctParse(); occtClearParseInFlight();
+  $("stepCancelBtn").hidden=true;
+  resetStepMeasuredFields(); invalidateCalcResults("產品已變更，請重新計算");
+  $("stepSum").textContent="產品：—";
+  $("stepStatus").textContent="已取消解析（檔案未量測）；大檔建議拆分產品/流道實體後再上傳";
+  updateClampWarning();
+});
+/* 上次解析未完成(分頁當機/被關閉)復原:提示並記錄,同檔再上傳自動放粗 */
+(function occtCrashRecovery(){
+  try{
+    const raw=sessionStorage.getItem("occtParseInFlight");
+    if(!raw) return;
+    sessionStorage.removeItem("occtParseInFlight");
+    const info=JSON.parse(raw);
+    const m=JSON.parse(localStorage.getItem("occtCrashCounts")||"{}");
+    const sig=info.name+":"+info.size;
+    m[sig]=(m[sig]||0)+1;
+    localStorage.setItem("occtCrashCounts",JSON.stringify(m));
+    $("stepStatus").textContent=
+      `上次解析未完成（${info.name}，${(info.size/1048576).toFixed(1)} MB，可能分頁當機或被關閉）；`+
+      `再上傳同檔會自動放粗解析，仍失敗請拆分產品/流道實體或減少曲面`;
+  }catch(e){}
+})();
 $("stepClearBtn").addEventListener("click",()=>{
-  stepInfo=null; ocpExplicitWeight=false; clearCadVol(); $("stepFile").value=""; $("ocpGateJsonFile").value="";
+  occtParseGen++; cancelActiveOcctParse(); occtClearParseInFlight();
+  $("stepCancelBtn").hidden=true;
+  ocpExplicitWeight=false; $("stepFile").value=""; $("ocpGateJsonFile").value="";
+  resetStepMeasuredFields();
+  invalidateCalcResults("尚未計算");
   $("stepClearBtn").hidden=true;
   $("stepFileName").textContent="—";
   $("stepStatus").textContent="";
-  $("topViewWrap").hidden=true;
-  if($("topViewBadge")){ $("topViewBadge").hidden=true; $("topViewBadge").textContent=""; }
   $("stepSum").textContent="產品：—";
-  ["part","inL","inW","inH","inT","inVol","inSurfArea","inProj","inFlow","inCav","inGateCnt","inGateDia","inRunnerVol","runnerSysSel","gateSel","part_g","runner_g","n_cavities"].forEach(id=>setV(id,""));
-  ["tag-inL","tag-inW","tag-inH","tag-inT","tag-inVol","tag-inSurfArea","tag-inRunnerVol","tag-inGateCnt","tag-inFlow","tag-inCav"].forEach(id=>setTag(id,"",""));
-  $("inCav").placeholder="—";
-  if($("inGateDiaText")) $("inGateDiaText").textContent="待上傳 3D 判定";
+  ["part","runnerSysSel","gateSel","n_cavities"].forEach(id=>setV(id,""));
+  if($("inGateDiaText")) $("inGateDiaText").textContent="—";
   $("runnerSysText").textContent="待上傳 3D 辨識";
+  updateClampWarning();
 });
 $("topViewDlBtn").addEventListener("click",()=>{
   const cv=$("topViewCanvas"); if(!cv) return;
@@ -3987,6 +4373,9 @@ $("ocpGateJsonFile").addEventListener("change",async()=>{
   const f=$("ocpGateJsonFile").files[0]; if(!f) return;
   try{
     const j=JSON.parse(await f.text());
+    occtParseGen++; cancelActiveOcctParse();
+    resetStepMeasuredFields(); invalidateCalcResults("產品已變更，請重新計算");
+    setV("part",""); setV("runnerSysSel",""); setV("gateSel","");
     const gates=j.gate_count??j.n_gates??(Array.isArray(j.gates)?j.gates.length:null);
     if(gates!=null) setV("inGateCnt",gates);
     if(typeof j.part==="string"){
@@ -4010,7 +4399,8 @@ $("ocpGateJsonFile").addEventListener("change",async()=>{
     const pg=parsePos(j.part_g); if(pg!=null) setV("part_g",pg);
     const rg=parseNonNeg(j.runner_g); if(rg!=null) setV("runner_g",rg);
     ocpExplicitWeight=(cadPartVol==null && cadSTheo==null && pg!=null);
-    if(j.runner_system){setV("runnerSysSel",j.runner_system);$("runnerSysText").textContent=(j.runner_system==="hot"?"熱流道":"冷流道")+"（量測帶入）";}
+    if(j.runner_system==="hot"||j.runner_system==="cold"){setV("runnerSysSel",j.runner_system);$("runnerSysText").textContent=(j.runner_system==="hot"?"熱流道":"冷流道")+"（量測帶入）";}
+    else if(j.runner_system){setV("runnerSysSel","");$("runnerSysText").textContent="無法判定";}
     if(j.gate_type){setV("gateSel",j.gate_type);}
     $("stepClearBtn").hidden=false;
     $("stepFileName").textContent=f.name;
@@ -4022,6 +4412,13 @@ $("ocpGateJsonFile").addEventListener("change",async()=>{
 
 /* ---- 計算與 HMI 欄位對映（v332：移除紅圈 KPI/檢查結果與複製/匯出按鈕；保留底層判定與鎖模力不足預警） ---- */
 let lastResult=null, lastEngineOut=null, lastContract=null, lastClampWarning=null, lastHasRunCalc=false;
+/* 新產品/清除後舊參數失效:HMI 清空、badge 明示、last* 歸零,不得新舊混顯 */
+function invalidateCalcResults(badgeTxt){
+  lastResult=null; lastEngineOut=null; lastContract=null; lastHasRunCalc=false;
+  if(typeof clearHmiCells==="function") clearHmiCells();
+  const b=$("fitBadge");
+  if(b){ b.textContent=badgeTxt||"尚未計算"; b.className="fitbadge"; }
+}
 let lastInputs={oem_pmax_MPa:null, oem_vmax_mm_s:null, thin_wall:false, cavDefaulted:false, machSpec:resolveMachinePanelSpec(null), machSelected:false};
 const fmtInt = v => (v==null||!isFinite(v)) ? "—" : String(Math.round(v));
 
@@ -4048,8 +4445,7 @@ function updateClampWarning(){
   const bar=$("clampWarnBar");
   const machRaw=MACHINES[$("machSel").value]||null;
   const ton=machRaw?parsePos(machRaw.tonnage_T):null;
-  const baseContract=(stepInfo && stepInfo.wasm && stepInfo.wasm.contractV1)?stepInfo.wasm.contractV1:{};
-  const aProj=parsePos($("inProj").value)!=null?parsePos($("inProj").value):(baseContract.A_proj!=null?parsePos(baseContract.A_proj):null);
+  const aProj=parsePos($("inProj").value); /* UI 空值就是空值,不復活舊 CAD 投影 */
   const cavRaw=$("inCav").value.trim();
   const nCav=(cavRaw!=="" && Number.isInteger(Number(cavRaw)) && Number(cavRaw)>=1)?Number(cavRaw):null;
   const res=evaluateClampingForceWarning({ A_proj_cm2:aProj, n_cavities:nCav, tonnage_T:ton });
@@ -4098,14 +4494,14 @@ function buildCurrentContractV1(){
   else if(runSel==="hot") gateType="HOT_RUNNER_GATE";
   else if(baseContract.gate_type) gateType=baseContract.gate_type;
 
-  const gdTxt=$("inGateDiaText").textContent||"";
-  const gateDia=(gdTxt && gdTxt!=="—" && gdTxt!=="無法判定")?gdTxt:null;
+  const gdTxt=($("inGateDiaText").textContent||"").trim();
+  const gateDia=/^(Ø[\d.]+\s*mm|扇形\s*[\d.]+×[\d.]+\s*mm)$/.test(gdTxt)?gdTxt:null;
 
   return buildCadToEngineContractV1({
     file_name: baseContract.file_name || (stepInfo?stepInfo.name:null),
-    V_part: volPart!=null?volPart:(baseContract.V_part!=null?baseContract.V_part:null),
-    V_run: volRun!=null?volRun:(baseContract.V_run!=null?baseContract.V_run:null),
-    A_proj: projA!=null?projA:(baseContract.A_proj!=null?baseContract.A_proj:null),
+    V_part: volPart,   /* 手動清空就是空,不得 fallback 舊 CAD 值復活 */
+    V_run: volRun,
+    A_proj: projA,
     bbox_L_mm: bboxL,
     bbox_W_mm: bboxW,
     bbox_H_mm: bboxH,
@@ -4119,7 +4515,8 @@ function buildCurrentContractV1(){
     n_cavities: nCav,
     n_gates: nGates,
     gate_dia: gateDia,
-    v_orig_cm3: baseContract.volume_conservation ? baseContract.volume_conservation.v_orig_cm3 : null
+    v_orig_cm3: (volPart!=null && volRun!=null && !(nCav>1) && baseContract.volume_conservation)
+      ? baseContract.volume_conservation.v_orig_cm3 : null
   });
 }
 
@@ -4237,7 +4634,13 @@ function runCalculation(){
   if(!machObj) missingInputs.push("機台");
   if(volPart==null) missingInputs.push("產品體積");
   if(missingInputs.length) hasWarn=true;
-  $("fitBadge").textContent=missingInputs.length?("缺"+missingInputs.join("／")):(pred.status==="ACTIVE"?(hasBad||hasWarn?"提示":"正常"):(hasBad||hasWarn?"無法判定":"正常"));
+  const priorNotes=[];
+  if(!part) priorNotes.push("件別無法判定，以 COVER 先驗");
+  if(cavDefaulted) priorNotes.push("模穴無法判定，以 1 穴計算");
+  if(priorNotes.length) hasWarn=true;
+  $("fitBadge").textContent=missingInputs.length?("缺"+missingInputs.join("／"))
+    :(priorNotes.length?("提示："+priorNotes.join("；"))
+    :(pred.status==="ACTIVE"?(hasBad||hasWarn?"提示":"正常"):(hasBad||hasWarn?"無法判定":"正常")));
   $("fitBadge").className="fitbadge "+(hasBad?"fail":(hasWarn?"warn":"ok"));
 
   clearHmiCells();
