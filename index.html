@@ -1101,8 +1101,8 @@ const MPA_TO_KGF = 10.1972; /* C5 exact panel factor: 1 MPa = 10.1972 kgf/cm2 */
 /* Extra UI grades absent from DATA.tds (keeps const DATA byte-identical) */
 const V328_EXTRA_UI_GRADES = Object.freeze([
   { grade: "GN-5101RFA", supplier: "LG", family: "PC+ABS", rho_solid: 1.21, melt_temp_min_C: 240, melt_temp_max_C: 280, mold_temp_min_C: 50, mold_temp_max_C: 90, gf_pct: 0, tier: "TIER_B_CONDITIONAL", proxy_of: "GN5101RF", ui_tag: "代入／模擬" },
-  { grade: "RB7400BBK00", supplier: "Tier C", family: "PC+ABS", rho_solid: null, melt_temp_min_C: null, melt_temp_max_C: null, mold_temp_min_C: null, mold_temp_max_C: null, gf_pct: 0, tier: "TIER_C_DO_NOT_SUBSTITUTE", proxy_of: null, ui_tag: "無法判定" },
-  { grade: "RB02007BK00", supplier: "Tier C", family: "PC+ABS", rho_solid: null, melt_temp_min_C: null, melt_temp_max_C: null, mold_temp_min_C: null, mold_temp_max_C: null, gf_pct: 0, tier: "TIER_C_DO_NOT_SUBSTITUTE", proxy_of: null, ui_tag: "無法判定" }
+  { grade: "RB7400BBK00", supplier: "Tier C", family: "PC+ABS", rho_solid: null, melt_temp_min_C: null, melt_temp_max_C: null, mold_temp_min_C: null, mold_temp_max_C: null, gf_pct: 0, tier: "TIER_C_DO_NOT_SUBSTITUTE", proxy_of: null, ui_tag: "無法判定 · 缺黏度數據" },
+  { grade: "RB02007BK00", supplier: "Tier C", family: "PC+ABS", rho_solid: null, melt_temp_min_C: null, melt_temp_max_C: null, mold_temp_min_C: null, mold_temp_max_C: null, gf_pct: 0, tier: "TIER_C_DO_NOT_SUBSTITUTE", proxy_of: null, ui_tag: "無法判定 · 缺黏度數據" }
 ]);
 
 let V328_ENABLED = true;
@@ -3041,13 +3041,19 @@ function getSelectedGradeRecord(){
   if(!t) return { isExtra:false, t:null, extra:null, grade:null, family:null, melt_temp_min_C:null, melt_temp_max_C:null, mold_temp_min_C:null, mold_temp_max_C:null, rho_solid:null, rho_melt:null, gf_pct:0 };
   return { isExtra:false, t, extra:null, grade:t.grade, supplier:t.supplier, family:t.family, melt_temp_min_C:t.melt_temp_min_C, melt_temp_max_C:t.melt_temp_max_C, mold_temp_min_C:t.mold_temp_min_C, mold_temp_max_C:t.mold_temp_max_C, rho_solid:t.rho_solid, rho_melt:t.rho_melt, gf_pct:t.gf_pct||0 };
 }
+
+/* 缺黏度逐牌標示：own Cross-WLF 黏度曲線 28 牌；代入黏度 2 牌 ["ER2253F", "TN-3725BAF"]；其餘缺黏度數據 */
+const VISCOSITY_OWN_GRADES=new Set(["FR3021", "GN-2253F", "GN5101RF", "GXV-3530UH", "L1225L", "MN-3600H", "TN-3712B", "TN-3713B", "TN-3715B", "TN-3725BA", "TN-3733B", "TN-7000", "TN-7000A", "TN-7500A", "TNA-F3745B", "TNA-K3745B", "TNA-X3745B", "GV-3510R", "KEPEX 3725M7 NT", "Multilon DN-1150H BLK", "TN-7000F", "DN-3715F", "DN-5615B", "GV-3520R", "GV-3920BL TG2357", "LN-2520A", "TN-3912B", "TN-7100F"]);
+const VISCOSITY_PROXY_GRADES=new Set(["ER2253F", "TN-3725BAF"]);
+function viscosityTag(grade){ if(VISCOSITY_OWN_GRADES.has(grade)) return ""; if(VISCOSITY_PROXY_GRADES.has(grade)) return "代入／模擬"; return "缺黏度數據"; }
 function getGradeShortTag(rec){
   if(!rec || !rec.grade) return "";
   const rt=lookupV331Routing(rec.grade);
-  if(!rt) return "";
-  if(rt.entry.tier==="TIER_C_DO_NOT_SUBSTITUTE") return "無法判定";
-  if(rt.entry.tier!=="CLEAN_OEM") return "代入／模擬";
-  return "";
+  if(rt && rt.entry.tier==="TIER_C_DO_NOT_SUBSTITUTE") return "無法判定 · 缺黏度數據";
+  const parts=[];
+  const vt=viscosityTag(rec.grade); if(vt) parts.push(vt);
+  if(rt && rt.entry.tier!=="CLEAN_OEM" && !parts.includes("代入／模擬")) parts.push("代入／模擬");
+  return parts.join(" · ");
 }
 function clearMatState(){
   gradeIdx="";
@@ -3068,8 +3074,8 @@ function buildGradeOptions(){
     if(ven && t.supplier!==ven) return;
     const o=document.createElement("option"); o.value=String(i);
     if(String(i)===String(prev)) found=true;
-    const rt=lookupV331Routing(t.grade);
-    const stag=rt?(rt.entry.tier==="CLEAN_OEM"?"":(rt.entry.tier==="TIER_C_DO_NOT_SUBSTITUTE"?" · 無法判定":" · 代入／模擬")):"";
+    const _vt=getGradeShortTag(t);
+    const stag=_vt?" · "+_vt:"";
     o.textContent=`${t.grade} ${t.family||""}${stag}`;
     sel.appendChild(o);
   });
