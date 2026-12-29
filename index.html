@@ -311,6 +311,11 @@
       .cards-side-body{ display:flex; flex-direction:column; gap:8px; min-height:0; flex:1; }
       .cards-filter-bar{ display:flex; align-items:center; gap:6px; }
       .cards-filter-bar input{ flex:1; min-width:0; min-height:2.3rem; padding:6px 9px; font-size:var(--fs-body); }
+      .cards-finish-filter{ width:100%; min-height:2.3rem; padding:6px 9px; font-size:var(--fs-body); }
+      .finish-badge{ display:inline-block; border-radius:999px; padding:1px 7px; font-size:12px; font-weight:700; border:1px solid var(--line); }
+      .finish-PAINT{ background:#fff7ed; color:#9a3412; border-color:#fdba74; }
+      .finish-TEXTURE{ background:#eff6ff; color:#1d4ed8; border-color:#93c5fd; }
+      .finish-UNMARKED{ background:#f3f4f6; color:#4b5563; }
       .cards-tree{ overflow-y:auto; overscroll-behavior:contain; border:1px solid var(--line); border-radius:8px; background:var(--panel2); padding:6px; flex:1; min-height:180px; scrollbar-width:thin; scrollbar-color:var(--line) transparent; }
       .ct-series{ margin-bottom:3px; }
       .ct-btn{ width:100%; display:flex; align-items:center; gap:6px; text-align:left; background:transparent; border:1px solid transparent; border-radius:6px;
@@ -341,10 +346,6 @@
       .cd-box .k{ font-size:var(--fs-note); color:var(--muted); line-height:1.4; }
       .cd-box .v{ font-size:var(--fs-body); font-weight:600; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; margin-top:2px; }
       .cd-cond-card{ margin-bottom:0; }
-      .cd-info-row{ display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
-      .cd-info{ display:inline-flex; align-items:baseline; gap:6px; border:1px solid var(--line); border-radius:7px; background:var(--panel2); padding:5px 9px; font-size:var(--fs-note); line-height:var(--lh-body); }
-      .cd-info .k{ color:var(--muted); font-weight:600; }
-      .cd-info .v{ font-weight:700; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
       .cd-list{ display:grid; gap:8px; }
       .cd-item{ width:100%; text-align:left; font:inherit; background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:10px 12px; cursor:pointer; color:var(--ink); display:grid; gap:4px; }
       .cd-item:hover, .cd-item:focus-visible{ border-color:var(--accent); background:var(--accent-soft); }
@@ -587,6 +588,7 @@
                 <input type="text" id="cardSearch" placeholder="搜尋模號／產品／系列" autocomplete="off" />
                 <button type="button" class="mini" id="cardFilterClear">清除</button>
               </div>
+              <select id="cardFinishSel" class="cards-finish-filter" aria-label="表面處理篩選"><option value="">全部表面處理</option></select>
               <div class="cards-tree" id="cardsTree" role="tree" aria-label="產品系列分類樹"></div>
             </div>
           </aside>
@@ -2282,45 +2284,11 @@ function buildCardHmiModel(card) {
     markWarn("injP_P1", "油壓系統壓原值 " + fmtCardNum(card.pmax_raw) + " bar 偏高，照原值顯示");
   if (card.audit === "TYPO_OR_UNIT_FLAG" && !warnings.length)
     warnings.push("稽核旗標：筆誤或單位待釐清，照原值顯示");
-  // 面板下方資訊列:統一 SI/機台最大/產品流道重/稽核狀態 + 明細卡計量終點/鬆退/第6段/摘要原值
   const dispUnits = displayCardUnits(card);
   const pUnit = dispUnits.pUnit;
   const vUnit = dispUnits.vUnit;
   const pUnitNote = dispUnits.pUnitNote;
   const vUnitNote = dispUnits.vUnitNote;
-  const auditLabel = { CLEAN_PASS: "通過", UNIT_UNVERIFIED: "單位未驗證",
-    CONFLICT_HOLD: "衝突保留", TYPO_OR_UNIT_FLAG: "筆誤旗標" }[card.audit] || (card.audit || dash);
-  const info = [
-    { k: "統一射出壓力", v: card.u_pmax != null ? val(card.u_pmax) + " MPa" : dash },
-    { k: "統一射出速度", v: card.u_vmax != null ? val(card.u_vmax) + " mm/s" : dash },
-    { k: "統一保壓壓力", v: card.u_kp1 != null ? val(card.u_kp1) + " MPa" : dash },
-    { k: "機台最大射壓", v: card.oem_p != null ? val(card.oem_p) + " MPa" : dash },
-    { k: "最大射速", v: card.oem_v != null ? val(card.oem_v) + " mm/s" : dash },
-    { k: "產品重", v: card.part_g != null ? val(card.part_g) + " g" : dash },
-    { k: "流道重", v: card.run_g != null ? val(card.run_g) + " g" : dash },
-    { k: "稽核狀態", v: auditLabel }
-  ];
-  if (isDetail) {
-    info.push({ k: "計量終點", v: card.charge_end != null ? val(card.charge_end) + " mm" : dash });
-    info.push({ k: "鬆退", v: card.suckback != null ? val(card.suckback) + " mm" : dash });
-    if (injSegs.length > 5) {
-      const s6 = injSegs[5];
-      info.push({ k: "射出第6段", v: `位置 ${s6.pos} mm／速度 ${s6.vel} ${vUnit}／壓力 ${s6.press} ${pUnit}` });
-    }
-    const numEq = (a, b) => a != null && b != null && Math.abs(Number(a) - Number(b)) < 1e-9;
-    const segPress = injSegs.map(x => x.press).filter(x => x !== dash).map(Number);
-    if (card.pmax_raw != null && !(segPress.length && numEq(card.pmax_raw, Math.max(...segPress)))) {
-      info.push({ k: "射出壓力原值", v: val(card.pmax_raw) + " " + pUnit });
-    }
-    const segVel = injSegs.map(x => Number(x.vel)).filter(isFinite);
-    if (card.vmax_raw != null && !(segVel.length && numEq(card.vmax_raw, Math.max(...segVel)))) {
-      info.push({ k: "射出速度原值", v: val(card.vmax_raw) + " " + vUnit });
-    }
-    const holdSum = holdSegs.reduce((a, x) => a + Number(x.t), 0);
-    if (card.thold != null && !(holdSegs.length && numEq(card.thold, holdSum))) {
-      info.push({ k: "保壓時間合計", v: val(card.thold) + " s" });
-    }
-  }
   return {
     isDetail,
     cool: card.cool != null ? val(card.cool) : coolFill,
@@ -2329,7 +2297,7 @@ function buildCardHmiModel(card) {
     moldCav: mold.cav != null ? fmtCardNum(mold.cav) : "85",
     moldCore: mold.core != null ? fmtCardNum(mold.core) : "55",
     zones, injPress, injVel, injPos, holdPress, holdVel, holdTime,
-    pUnit, vUnit, pUnitNote, vUnitNote, filled, warn, warnings, info
+    pUnit, vUnit, pUnitNote, vUnitNote, filled, warn, warnings
   };
 }
 
@@ -2363,6 +2331,14 @@ function sortSameMoldCards(cards) {
   return (cards || []).slice().sort(compareCardsByStage);
 }
 
+const CARD_FINISH_PAINT_SEQ = new Set([35, 36, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 707, 708, 720, 721, 1110]);
+const CARD_FINISH_PAINT_INF_SEQ = new Set([472, 473, 474, 475, 476, 477, 478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 1103, 1104, 1105, 1106, 1107, 1108, 1109, 1111, 1112, 1113, 1114, 1115, 1116]);
+  const CARD_FINISH_TEXTURE_INF_SEQ = new Set([261, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 292, 293, 294, 295, 296, 297, 463, 464, 465, 466, 467, 468, 469, 470, 471, 615, 616, 617, 618, 619, 620, 621, 622, 899, 900, 902, 903, 904, 905, 952, 953, 954, 955, 957, 958, 959, 961, 962, 963, 964, 965, 966, 967, 969, 970, 971, 973, 974, 975, 976, 977, 978, 979, 980, 982, 983, 1028, 1029, 1030, 1031, 1032, 1033, 1034, 1044, 1045, 1046, 1047, 1048, 1049, 1050]);
+  const CARD_FINISH_TEXTURE_SEQ = new Set([34, 38, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 291, 901, 956, 960, 968, 972, 981, 1035]);
+  // 新增38列(2026-12-29使用者批准套入):条件卡/模具清單品名直接標示咬花20、DF代碼咬花7、FF代碼噴漆11;證據等級分開顯示
+  const CARD_FINISH_TEXTURE_DIRECT2_SEQ = new Set([31, 489, 490, 491, 492, 497, 498, 499, 500, 501, 626, 627, 628, 629, 630, 631, 632, 633, 634, 992]);
+  const CARD_FINISH_TEXTURE_CODE_SEQ = new Set([1009, 1010, 1011, 1012, 1013, 1014, 1015]);
+  const CARD_FINISH_PAINT_CODE_SEQ = new Set([20, 21, 29, 32, 33, 336, 338, 1016, 1017, 1018, 1019]);
 function expandCardsDataset(dataset) {
   if (!dataset || !Array.isArray(dataset.cols) || !Array.isArray(dataset.rows)) return [];
   const cols = dataset.cols;
@@ -2380,16 +2356,24 @@ function expandCardsDataset(dataset) {
     o.cat_label = CARD_PART_LABELS[o.cat];
     o.date_norm = parseCardDate(o.date_raw != null ? o.date_raw : o.date);
     o.mold_disp = (o.mold != null && String(o.mold).trim() !== "") ? String(o.mold).trim() : "—";
-    o.fac_disp = displayCardName(o.fac);
-    o.fac_short = (o.fac_code != null && String(o.fac_code).trim() !== "") ? String(o.fac_code).trim() : o.fac_disp;
+    o.fac_disp = (o.fac_code === "P1_JH") ? "—" : displayCardName(o.fac); // 使用者令:不顯示精元／建漢名稱,卡片與正本保留
+    o.fac_short = (o.fac_code === "P1_JH") ? "—" : ((o.fac_code != null && String(o.fac_code).trim() !== "") ? String(o.fac_code).trim() : o.fac_disp);
+    const finishSeq = Number(o.seq);
+    // 使用者定版(2026-12-29):B件全部都寫咬花,標籤統一「咬花」不加後綴;非ABCD四大件不用註明咬花噴漆
+    const finishIsB = o.cat === "B";
+    const finishIsABCD = ["A","B","C","D"].includes(o.cat);
+    // 使用者定版(2026-12-29):0PD是噴漆,僅套未標示,不覆寫B件咬花與直接標示咬花(衝突保留原標示)
+    const finishIs0PDUnmarked = finishIsABCD && !finishIsB && String(o.series_disp||"").toUpperCase().includes("0PD") && !CARD_FINISH_PAINT_SEQ.has(finishSeq) && !CARD_FINISH_PAINT_INF_SEQ.has(finishSeq) && !CARD_FINISH_PAINT_CODE_SEQ.has(finishSeq) && !CARD_FINISH_TEXTURE_SEQ.has(finishSeq) && !CARD_FINISH_TEXTURE_INF_SEQ.has(finishSeq) && !CARD_FINISH_TEXTURE_DIRECT2_SEQ.has(finishSeq) && !CARD_FINISH_TEXTURE_CODE_SEQ.has(finishSeq);
+    o.surface_finish = !finishIsABCD ? "NA" : (finishIsB ? "TEXTURE" : ((CARD_FINISH_PAINT_SEQ.has(finishSeq)||CARD_FINISH_PAINT_INF_SEQ.has(finishSeq)||CARD_FINISH_PAINT_CODE_SEQ.has(finishSeq)) ? "PAINT" : ((CARD_FINISH_TEXTURE_SEQ.has(finishSeq)||CARD_FINISH_TEXTURE_INF_SEQ.has(finishSeq)||CARD_FINISH_TEXTURE_DIRECT2_SEQ.has(finishSeq)||CARD_FINISH_TEXTURE_CODE_SEQ.has(finishSeq)) ? "TEXTURE" : (finishIs0PDUnmarked ? "PAINT" : "UNMARKED"))));
+    o.surface_finish_label = !finishIsABCD ? "" : (finishIsB ? "咬花" : (CARD_FINISH_PAINT_SEQ.has(finishSeq) ? "噴漆" : ((CARD_FINISH_TEXTURE_SEQ.has(finishSeq)||CARD_FINISH_TEXTURE_DIRECT2_SEQ.has(finishSeq)) ? "咬花" : (CARD_FINISH_PAINT_CODE_SEQ.has(finishSeq) ? "噴漆（代碼判定）" : (CARD_FINISH_TEXTURE_CODE_SEQ.has(finishSeq) ? "咬花（代碼判定）" : (CARD_FINISH_PAINT_INF_SEQ.has(finishSeq) ? "噴漆（同模推斷）" : (CARD_FINISH_TEXTURE_INF_SEQ.has(finishSeq) ? "咬花（同模推斷）" : (finishIs0PDUnmarked ? "噴漆" : "未標示"))))))));
     o.brand_disp = displayCardName(o.brand);
     const dispUnits = displayCardUnits(o);
     o.p_unit_disp = dispUnits.pUnit;
     o.v_unit_disp = dispUnits.vUnit;
     o.status_disp = (o.tag_status != null && String(o.tag_status).trim() !== "") ? String(o.tag_status).trim() : "—";
     o._search = [
-      o.form_disp, o.series_disp, o.mold_disp, o.part_label, o.part, o.fac_disp, o.fac_code,
-      o.brand_disp, o.mat, o.stage, o.date_norm, o.mach_raw
+      o.form_disp, o.series_disp, o.mold_disp, o.part_label, o.part, (o.fac_code === "P1_JH" ? "" : o.fac_disp), (o.fac_code === "P1_JH" ? "" : o.fac_code),
+      o.brand_disp, o.mat, o.stage, o.date_norm, o.mach_raw, o.surface_finish, o.surface_finish_label
     ].filter(Boolean).join(" ").toLowerCase();
     out[i] = o;
   }
@@ -2399,9 +2383,9 @@ function expandCardsDataset(dataset) {
 function filterCards(cards, query) {
   // v333:四篩選下拉已取消,只看搜尋關鍵字(同時比對型體名與原始系列字串)
   const kw = ((query && query.q) || "").trim().toLowerCase();
+  const finish = (query && query.finish) || "";
   const toks = kw ? kw.split(/\s+/).filter(Boolean) : [];
-  if (!toks.length) return cards.slice();
-  return cards.filter(c => toks.every(tok => c._search.includes(tok)));
+  return cards.filter(c => (!finish || c.surface_finish === finish) && toks.every(tok => c._search.includes(tok)));
 }
 
 function buildCardsTreeIndex(cards) {
@@ -5259,6 +5243,13 @@ $("resetBtn").addEventListener("click",()=>location.reload());
       ? `${meta.label||"子集"}（${allCards.length} 卡·子集）· ${meta.version_date||"—"}`
       : `${meta.label||"成型條件卡"}（${allCards.length.toLocaleString()} 卡）· ${meta.version_date||"—"}`;
     if($("cardsMetaBadge")) $("cardsMetaBadge").textContent=badgeTxt;
+    const finishCounts={PAINT:0,TEXTURE:0,UNMARKED:0};
+    allCards.forEach(c=>{ finishCounts[c.surface_finish]=(finishCounts[c.surface_finish]||0)+1; });
+    if($("cardFinishSel")) $("cardFinishSel").innerHTML =
+      `<option value="">全部表面處理（${allCards.length.toLocaleString()}）</option>` +
+      `<option value="PAINT">噴漆（${finishCounts.PAINT}）</option>` +
+      `<option value="TEXTURE">咬花（${finishCounts.TEXTURE}）</option>` +
+      `<option value="UNMARKED">未標示（${finishCounts.UNMARKED}）</option>`;
 
     expandedSeries.clear(); expandedParts.clear();
     selSeries=null; selCat=null; selCardIdx=null;
@@ -5266,11 +5257,11 @@ $("resetBtn").addEventListener("click",()=>location.reload());
   }
 
   function hasActiveQuery(){
-    return Boolean(($("cardSearch").value||"").trim());
+    return Boolean(($("cardSearch").value||"").trim() || ($("cardFinishSel") && $("cardFinishSel").value));
   }
 
   function applyFilters(autoExpand){
-    const qObj={ q: $("cardSearch").value||"" };
+    const qObj={ q: $("cardSearch").value||"", finish: $("cardFinishSel") ? $("cardFinishSel").value : "" };
     filteredCards=filterCards(allCards, qObj);
     treeIndex=buildCardsTreeIndex(filteredCards);
     if($("cardsCount")) $("cardsCount").textContent=`顯示 ${filteredCards.length.toLocaleString()}／${allCards.length.toLocaleString()} 卡`;
@@ -5328,7 +5319,7 @@ $("resetBtn").addEventListener("click",()=>location.reload());
             parts.push(`<div class="ct-cards">`);
             for(const c of ct.cards){
               const cAct=(selCardIdx===c._idx);
-              const label=`${c.mold_disp} · ${c.fac_short} · ${c.date_norm||"—"}`;
+              const label=`${c.mold_disp} · ${c.fac_short} · ${c.date_norm||"—"}${c.surface_finish_label?` · [${c.surface_finish_label}]`:""}`;
               parts.push(
                 `<button type="button" class="ct-btn leaf${cAct?" active":""}" data-act="card" data-series="${esc(s.name)}" data-cat="${esc(ct.key)}" data-idx="${c._idx}">` +
                 `<span class="ct-name">${esc(label)}</span>` +
@@ -5418,13 +5409,11 @@ $("resetBtn").addEventListener("click",()=>location.reload());
           ? `<div class="cd-hmi-warn">警示：${h.warnings.map(w=>esc(w)).join("；")}</div>`
           : "") +
       `</section>` +
-      `<div class="cd-info-row">` +
-      h.info.map(it=>`<span class="cd-info"><span class="k">${esc(it.k)}</span><span class="v">${esc(it.v)}</span></span>`).join("") +
-      `</div>`;
+      ``;
     return (
       `<div class="cd-head">` +
         `<div><h2>${esc(card.mold_disp)} · ${esc(card.series_disp)}</h2>` +
-        `<div class="cd-sub">${esc(card.cat_label)}（${esc(valOrDash(card.part_label))}） · ${esc(card.fac_disp)} · ${esc(dateDisp)}</div></div>` +
+        `<div class="cd-sub">${esc(card.cat_label)}（${esc(valOrDash(card.part_label))}） · ${esc(card.fac_disp)} · ${esc(dateDisp)}${card.surface_finish_label?` · <span class="finish-badge finish-${esc(card.surface_finish)}">${esc(card.surface_finish_label)}</span>`:""}</div></div>` +
       `</div>` +
       swHtml +
       `<div class="cd-sec"><h3>基本識別</h3><div class="cd-kv">` +
@@ -5432,8 +5421,7 @@ $("resetBtn").addEventListener("click",()=>location.reload());
         `<div class="cd-box"><div class="k">件別</div><div class="v">${esc(card.cat_label)} · ${esc(valOrDash(card.part))}</div></div>` +
         `<div class="cd-box"><div class="k">廠區／機台</div><div class="v">${esc(card.fac_disp)}<br>${esc(machTxt)}</div></div>` +
         `<div class="cd-box"><div class="k">材料</div><div class="v">${esc(valOrDash(card.mat))}</div></div>` +
-        `<div class="cd-box"><div class="k">階段／尺寸</div><div class="v">${esc(valOrDash(card.stage))} ／ ${esc(valOrDash(card.size))}</div></div>` +
-        `<div class="cd-box"><div class="k">來源／工作表</div><div class="v">${esc(valOrDash(card.src))} ／ ${esc(valOrDash(card.sheet))}</div></div>` +
+        `<div class="cd-box"><div class="k">表面處理</div><div class="v">${card.surface_finish_label?`<span class="finish-badge finish-${esc(card.surface_finish)}">${esc(card.surface_finish_label)}</span>${card.surface_finish==="UNMARKED"?"（正本未標示，不推測）":""}`:"—"}</div></div>` +
       `</div></div>` +
       hmiHtml
     );
@@ -5460,7 +5448,7 @@ $("resetBtn").addEventListener("click",()=>location.reload());
           cObj.cards.map(c=>
             `<button type="button" class="cd-item" data-list-idx="${c._idx}">` +
               `<div class="cd-item-top"><span>${esc(c.mold_disp)}</span></div>` +
-              `<div class="cd-item-meta">${esc(c.fac_disp)} · ${esc(c.brand_disp)} ${esc(c.ton?c.ton+"T":"")} · ${esc(valOrDash(c.mat))} · ${esc(c.date_norm||"—")} · ${esc(valOrDash(c.stage))}</div>` +
+              `<div class="cd-item-meta">${esc(c.fac_disp)}${c.surface_finish_label?` · <span class="finish-badge finish-${esc(c.surface_finish)}">${esc(c.surface_finish_label)}</span>`:""} · ${esc(c.brand_disp)} ${esc(c.ton?c.ton+"T":"")} · ${esc(valOrDash(c.mat))} · ${esc(c.date_norm||"—")} · ${esc(valOrDash(c.stage))}</div>` +
             `</button>`
           ).join("") +
           `</div>`;
@@ -5518,8 +5506,10 @@ $("resetBtn").addEventListener("click",()=>location.reload());
     clearTimeout(searchTimer);
     searchTimer=setTimeout(()=>applyFilters(true), 120);
   });
+  $("cardFinishSel").addEventListener("change", ()=>applyFilters(true));
   $("cardFilterClear").addEventListener("click", ()=>{
     $("cardSearch").value="";
+    $("cardFinishSel").value="";
     expandedSeries.clear(); expandedParts.clear();
     selSeries=null; selCat=null; selCardIdx=null;
     applyFilters(false);
