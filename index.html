@@ -122,7 +122,7 @@
       .input-val-bar.bad{ background:var(--bad-soft); border-color:var(--bad); color:var(--bad); font-weight:700; }
       .input-val-bar.warn{ background:var(--warn-soft); border-color:var(--warn); color:var(--warn); font-weight:600; }
       .input-val-bar ul{ margin:4px 0 0; padding-left:1.25em; font-weight:500; }
-      .finish-row{ display:grid; grid-template-columns:minmax(0,1.55fr) minmax(104px,.75fr); gap:10px; align-items:end; margin-bottom:11px; }
+      .finish-row{ display:grid; grid-template-columns:minmax(0,1fr); gap:10px; align-items:end; margin-bottom:11px; }
       .finish-row fieldset{ border:0; padding:0; margin:0; min-width:0; }
       .finish-row legend{ font-size:var(--fs-body); line-height:var(--lh-body); font-weight:500; margin-bottom:4px; padding:0; }
       .finish-seg{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
@@ -349,7 +349,6 @@
       .cards-side-body{ display:flex; flex-direction:column; gap:8px; min-height:0; flex:1; }
       .cards-filter-bar{ display:flex; align-items:center; gap:6px; }
       .cards-filter-bar input{ flex:1; min-width:0; min-height:2.3rem; padding:6px 9px; font-size:var(--fs-body); }
-      .cards-finish-filter{ width:100%; min-height:2.3rem; padding:6px 9px; font-size:var(--fs-body); }
       .finish-badge{ display:inline-block; border-radius:999px; padding:1px 7px; font-size:12px; font-weight:700; border:1px solid var(--line); }
       .finish-PAINT{ background:#fff7ed; color:#9a3412; border-color:#fdba74; }
       .finish-TEXTURE{ background:#eff6ff; color:#1d4ed8; border-color:#93c5fd; }
@@ -507,8 +506,7 @@
                       <label><input type="radio" name="surfaceFinish" value="PAINT" />噴漆</label>
                     </div>
                   </fieldset>
-                  <label class="f" style="margin-bottom:0"><span>產品尺寸 <span class="u">吋</span></span><input type="number" id="inSizeInch" min="1" max="30" step="0.1" inputmode="decimal" placeholder="選填" /></label>
-                  <div class="note finish-note" id="finishMoldNote">咬花・尺寸未填：母模 80–90℃、起始 85℃；公模 50–60℃、起始 55℃</div>
+                  <div class="note finish-note" id="finishMoldNote">咬花：母模 80–90℃、起始 85℃；公模 50–60℃、起始 55℃</div>
                 </div>
                 <div class="row2">
                   <label class="f"><span>產品體積 <span class="u">cm³／穴</span><span class="srctag" id="tag-inVol"></span></span><input type="number" id="inVol" min="0" step="any" inputmode="decimal" placeholder="—" /></label>
@@ -652,7 +650,6 @@
                 <input type="text" id="cardSearch" placeholder="搜尋模號／系列／材料／表面處理" autocomplete="off" />
                 <button type="button" class="mini" id="cardFilterClear">清除</button>
               </div>
-              <select id="cardFinishSel" class="cards-finish-filter" aria-label="表面處理篩選"><option value="">全部表面處理</option></select>
               <div class="cards-tree" id="cardsTree" role="tree" aria-label="產品系列分類樹"></div>
             </div>
           </aside>
@@ -5528,7 +5525,7 @@ function buildCurrentContractV1(){
 }
 
 function clearInputValidationUi(){
-  ["inL","inW","inH","inT","inSizeInch","inVol","inRunnerVol","inSurfArea","inFlow","inGateCnt","inCav","inRunnerProj"].forEach(id=>{
+  ["inL","inW","inH","inT","inVol","inRunnerVol","inSurfArea","inFlow","inGateCnt","inCav","inRunnerProj"].forEach(id=>{
     const el=$(id); if(el){ el.classList.remove("field-invalid"); el.removeAttribute("aria-invalid"); }
   });
   const vb=$("inputValBar"); if(vb){ vb.hidden=true; vb.className="input-val-bar"; vb.innerHTML=""; }
@@ -5539,29 +5536,20 @@ function showInputValidationBar(level, title, items){
   vb.className="input-val-bar "+level;
   vb.innerHTML=`<div>${esc(title)}</div>`+(items.length?`<ul>${items.map(it=>`<li>${esc(it)}</li>`).join("")}</ul>`:"");
 }
-/* 表面處理勾選連動模溫定級（2026-12-29 使用者定版候選）:
-   噴漆母模65-75:小<=14起始70(無樣本推估)/中15-16起始75/大>=17起始70;
-   咬花/噴漆二選一，預設咬花保守級;咬花母模80-90:小起始80/中大起始85;公模50-60起始55。
-   尺寸未填不猜大小模型:噴漆取區間上緣75、咬花取85,畫面明標。 */
+/* 表面處理勾選連動模溫定級（2026-12-29 使用者定版）:
+   寸別不顯示、無尺寸欄，模溫一律預設口徑:
+   噴漆母模65-75起始75;咬花母模80-90起始85;公模50-60起始55。 */
 function getSurfaceFinishMoldTemp(){
   const sel=document.querySelector('input[name="surfaceFinish"]:checked');
   const finish=sel?sel.value:"TEXTURE";
-  const raw=$("inSizeInch")?$("inSizeInch").value.trim():"";
-  const inch=raw===""?null:Number(raw);
-  const validInch=(inch!=null && Number.isFinite(inch) && inch>0)?inch:null;
-  const sizeClass=validInch==null?null:(validInch<=14?"small":(validInch<17?"medium":"large"));
   let cav=85, cavRange="80–90", label="咬花", source="default_texture_conservative_80_90";
   if(finish==="PAINT"){
-    cavRange="65–75"; label="噴漆"; source="user_selected_paint";
-    cav=sizeClass==="medium"?75:(sizeClass?70:75);
+    cavRange="65–75"; label="噴漆"; source="user_selected_paint"; cav=75;
   }else if(finish==="TEXTURE"){
-    cavRange="80–90"; label="咬花"; source="user_selected_texture";
-    cav=sizeClass==="small"?80:85;
+    cavRange="80–90"; label="咬花"; source="user_selected_texture"; cav=85;
   }
-  const sizeTxt=sizeClass==="small"?"小產品模型（≤14吋）":sizeClass==="medium"?"中產品模型（15–16吋）":sizeClass==="large"?"大產品模型（≥17吋）":"尺寸未填";
-  const extra=(finish==="PAINT"&&sizeClass==="small")?"（無樣本推估）":"";
-  return {finish, inch:validInch, sizeClass, cav, core:55, cavRange, coreRange:"50–60", label, sizeTxt, source,
-    note:`${label}・${sizeTxt}：母模 ${cavRange}℃、起始 ${cav}℃${extra}；公模 50–60℃、起始 55℃`};
+  return {finish, inch:null, sizeClass:null, cav, core:55, cavRange, coreRange:"50–60", label, sizeTxt:"", source,
+    note:`${label}：母模 ${cavRange}℃、起始 ${cav}℃；公模 50–60℃、起始 55℃`};
 }
 function refreshSurfaceFinishNote(){
   const r=getSurfaceFinishMoldTemp();
@@ -5569,7 +5557,6 @@ function refreshSurfaceFinishNote(){
   return r;
 }
 document.querySelectorAll('input[name="surfaceFinish"]').forEach(el=>el.addEventListener("change",refreshSurfaceFinishNote));
-if($("inSizeInch")) $("inSizeInch").addEventListener("input",refreshSurfaceFinishNote);
 refreshSurfaceFinishNote();
 
 function runCalculation(){
@@ -5598,10 +5585,6 @@ function runCalculation(){
   const gcRaw=rawStr("inGateCnt");
   if(gcRaw!=="" && (!Number.isFinite(Number(gcRaw)) || Number(gcRaw)<0 || !Number.isInteger(Number(gcRaw)))){
     markBad("inGateCnt","進膠點數必須為大於等於 0 的整數");
-  }
-  const sizeRaw=rawStr("inSizeInch");
-  if(sizeRaw!=="" && (!Number.isFinite(Number(sizeRaw)) || Number(sizeRaw)<=0 || Number(sizeRaw)>30)){
-    markBad("inSizeInch","產品尺寸（吋）必須為大於 0 且不超過 30 的數字");
   }
   const runnerParsed=parseTotalRunnerAreaCm2($("inRunnerProj")?$("inRunnerProj").value:"");
   if(!runnerParsed.valid){
@@ -5822,7 +5805,6 @@ function resetAllInputsOnly(){
   resetStepMeasuredFields();
   if($("inRunnerProj")) $("inRunnerProj").value="";
   document.querySelectorAll('input[name="surfaceFinish"]').forEach(el=>{ el.checked=(el.value==="TEXTURE"); });
-  if($("inSizeInch")) $("inSizeInch").value="";
   refreshSurfaceFinishNote();
   if($("stepClearBtn")) $("stepClearBtn").hidden=true;
   if($("stepFileName")) $("stepFileName").textContent="—";
@@ -5910,26 +5892,17 @@ $("resetBtn").addEventListener("click", resetAllInputsOnly);
       ? `${meta.label||"子集"}（${allCards.length} 卡·子集）· ${meta.version_date||"—"}`
       : `${meta.label||"成型條件卡"}（${allCards.length.toLocaleString()} 卡）· ${meta.version_date||"—"}`;
     if($("cardsMetaBadge")) $("cardsMetaBadge").textContent=badgeTxt;
-    const finishCounts={PAINT:0,TEXTURE:0,IMR:0,UNMARKED:0};
-    allCards.forEach(c=>{ finishCounts[c.surface_finish]=(finishCounts[c.surface_finish]||0)+1; });
-    if($("cardFinishSel")) $("cardFinishSel").innerHTML =
-      `<option value="">全部表面處理（${allCards.length.toLocaleString()}）</option>` +
-      `<option value="PAINT">噴漆（${finishCounts.PAINT}）</option>` +
-      `<option value="TEXTURE">咬花（${finishCounts.TEXTURE}）</option>` +
-      `<option value="IMR">IMR（${finishCounts.IMR}）</option>` +
-      `<option value="UNMARKED">未標示（${finishCounts.UNMARKED}）</option>`;
-
     expandedSeries.clear(); expandedParts.clear(); partLimits.clear(); listLimit=LIST_CHUNK;
     selSeries=null; selCat=null; selCardIdx=null;
     applyFilters(false);
   }
 
   function hasActiveQuery(){
-    return Boolean(($("cardSearch").value||"").trim() || ($("cardFinishSel") && $("cardFinishSel").value));
+    return Boolean(($("cardSearch").value||"").trim());
   }
 
   function applyFilters(autoExpand){
-    const qObj={ q: $("cardSearch").value||"", finish: $("cardFinishSel") ? $("cardFinishSel").value : "" };
+    const qObj={ q: $("cardSearch").value||"" };
     filteredCards=filterCards(allCards, qObj);
     treeIndex=buildCardsTreeIndex(filteredCards);
     if($("cardsCount")) $("cardsCount").textContent=`顯示 ${filteredCards.length.toLocaleString()}／${allCards.length.toLocaleString()} 卡`;
@@ -6213,10 +6186,8 @@ $("resetBtn").addEventListener("click", resetAllInputsOnly);
     clearTimeout(searchTimer);
     searchTimer=setTimeout(()=>applyFilters(true), 120);
   });
-  $("cardFinishSel").addEventListener("change", ()=>applyFilters(true));
   $("cardFilterClear").addEventListener("click", ()=>{
     $("cardSearch").value="";
-    $("cardFinishSel").value="";
     expandedSeries.clear(); expandedParts.clear(); partLimits.clear(); listLimit=LIST_CHUNK;
     selSeries=null; selCat=null; selCardIdx=null;
     applyFilters(false);
