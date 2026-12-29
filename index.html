@@ -408,6 +408,29 @@
       @media (max-width:480px){
         .cd-kv{ grid-template-columns:minmax(0,1fr); }
       }
+
+      /* 2026-12-29 防卡頓版面優化 */
+      html{ scrollbar-gutter:stable; }
+      .wrap{ max-width:1440px; padding:12px clamp(10px,2vw,24px) 32px; }
+      header.top{ position:sticky; top:0; z-index:20; margin:0 -4px 12px; padding:8px 4px;
+        background:color-mix(in srgb, var(--bg) 92%, transparent); border-bottom:1px solid var(--line); }
+      .tabs{ flex-wrap:wrap; }
+      .cards-grid{ grid-template-columns:minmax(320px,400px) minmax(0,1fr); }
+      .ct-series,.cd-item{ content-visibility:auto; contain-intrinsic-size:auto 44px; }
+      .results .card{ content-visibility:auto; contain-intrinsic-size:auto 300px; }
+      .cards-tree,.cards-detail,.inputs{ scrollbar-gutter:stable; }
+      img,canvas,svg{ max-width:100%; }
+      @media (max-width:920px){
+        header.top{ align-items:stretch; }
+        header.top h1{ flex:1 1 100%; }
+        .tabs{ flex:1 1 100%; display:grid; grid-template-columns:1fr 1fr; }
+        button.tab{ padding:6px 8px; }
+        .cards-grid{ grid-template-columns:minmax(0,1fr); }
+      }
+      @media (prefers-reduced-motion:reduce){
+        *,*::before,*::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+      }
+      @media print{ header.top{ position:static; } }
     </style>
   </head>
   <body>
@@ -6328,6 +6351,7 @@ $("resetBtn").addEventListener("click", resetAllInputsOnly);
 
   function switchTab(which){
     const isCards=(which==="cards");
+    if(isCards) ensureCardsLoaded();
     pageCalc.hidden=isCards;
     pageCards.hidden=!isCards;
     tabCalc.classList.toggle("on", !isCards);
@@ -6351,10 +6375,12 @@ $("resetBtn").addEventListener("click", resetAllInputsOnly);
   let rawDs=null, allCards=[], filteredCards=[], treeIndex=null;
   const expandedSeries=new Set();
   const expandedParts=new Set();
-  const PART_CHUNK=60, LIST_CHUNK=60;
+  const PART_CHUNK=36, LIST_CHUNK=36; /* 防卡頓：單次渲染 DOM 減量 */
   const partLimits=new Map();
   let listLimit=LIST_CHUNK;
-  let selSeries=null, selCat=null, selCardIdx=null, searchTimer=null;
+  let selSeries=null, selCat=null, selCardIdx=null, searchTimer=null, lastQuery=null;
+  let cardsLoaded=false, cardByIdx=new Map(), siblingsByMold=new Map(), filteredIdx=new Set();
+  const groupCache=new WeakMap();
 
   const valOrDash = v => (v!=null && String(v).trim()!=="") ? String(v).trim() : "—";
   const partKey = (s, c) => s + "||" + c;
@@ -6362,6 +6388,15 @@ $("resetBtn").addEventListener("click", resetAllInputsOnly);
   function loadDataset(){
     rawDs = window.MOLDING_CARDS_DATASET_OVERRIDE || (typeof MOLDING_CARDS_DATASET!=="undefined"?MOLDING_CARDS_DATASET:null);
     allCards = expandCardsDataset(rawDs);
+    cardByIdx=new Map(allCards.map(c=>[c._idx,c]));
+    siblingsByMold=new Map();
+    for(const c of allCards){
+      if(!c.mold_disp||c.mold_disp==="—") continue;
+      if(!siblingsByMold.has(c.mold_disp)) siblingsByMold.set(c.mold_disp,[]);
+      siblingsByMold.get(c.mold_disp).push(c);
+    }
+    for(const [k,list] of siblingsByMold) siblingsByMold.set(k,sortSameMoldCards(list));
+    cardsLoaded=true;
     const meta = (rawDs && rawDs.meta) ? rawDs.meta : {};
     const badgeTxt = meta.is_subset
       ? `${meta.label||"子集"}（${allCards.length} 卡·子集）· ${meta.version_date||"—"}`
@@ -6379,6 +6414,7 @@ $("resetBtn").addEventListener("click", resetAllInputsOnly);
   function applyFilters(autoExpand){
     const qObj={ q: $("cardSearch").value||"" };
     filteredCards=filterCards(allCards, qObj);
+    filteredIdx=new Set(filteredCards.map(c=>c._idx));
     treeIndex=buildCardsTreeIndex(filteredCards);
     if($("cardsCount")) $("cardsCount").textContent=`顯示 ${filteredCards.length.toLocaleString()}／${allCards.length.toLocaleString()} 卡`;
 
@@ -6392,27 +6428,34 @@ $("resetBtn").addEventListener("click", resetAllInputsOnly);
         }
       }
     }
-    if(selCardIdx!=null && !filteredCards.some(c=>c._idx===selCardIdx)) selCardIdx=null;
+    if(selCardIdx!=null && !filteredIdx.has(selCardIdx)) selCardIdx=null;
     if(selSeries!=null && !treeIndex.series.some(s=>s.name===selSeries)){ selSeries=null; selCat=null; }
     else if(selSeries!=null && selCat!=null){
       const sObj=treeIndex.series.find(s=>s.name===selSeries);
       if(!sObj || !sObj.cats.some(ct=>ct.key===selCat)) selCat=null;
     }
-    renderTree();
-    renderDetail();
+    try{ renderTree(); renderDetail(); }
+    catch(err){
+      const box=$("cardsDetail");
+      if(box) box.innerHTML='<div class="cd-empty">條件卡顯示發生錯誤，請清除搜尋後重試。</div>';
+    }
   }
 
   function groupCardsByMold(cards){
+    const cached=groupCache.get(cards);
+    if(cached) return cached;
     const map=new Map();
     for(const c of cards){
       const key=(c.mold_disp && c.mold_disp!=="—") ? c.mold_disp : ("__idx_"+c._idx);
       if(!map.has(key)) map.set(key,[]);
       map.get(key).push(c);
     }
-    return [...map.values()].map(list=>{
+    const grouped=[...map.values()].map(list=>{
       const sorted=sortSameMoldCards(list);
       return { mold:sorted[0].mold_disp, cards:sorted, rep:sorted[sorted.length-1] };
     });
+    groupCache.set(cards,grouped);
+    return grouped;
   }
 
   function renderTree(){
@@ -6478,7 +6521,7 @@ $("resetBtn").addEventListener("click", resetAllInputsOnly);
 
   function renderCardDetail(card){
     // All cards sharing exact same mold (never hide duplicates/other plants/dates)
-    const siblings=sortSameMoldCards(allCards.filter(c=>c.mold_disp===card.mold_disp && card.mold_disp!=="—"));
+    const siblings=(card.mold_disp!=="—" && siblingsByMold.get(card.mold_disp)) || [card];
     const swHtml=siblings.length>1
       ? `<div class="cd-switcher"><label class="sw-lbl" for="cdTimeSel">同模 ${siblings.length} 張卡 · 時間點／階段</label>` +
         `<select id="cdTimeSel" class="cd-sw-sel" data-sw-sel="1" aria-label="同模不同時間點階段選擇">` +
@@ -6576,22 +6619,23 @@ $("resetBtn").addEventListener("click", resetAllInputsOnly);
       return;
     }
     if(selCardIdx!=null){
-      const card=allCards.find(c=>c._idx===selCardIdx);
+      const card=cardByIdx.get(selCardIdx);
       if(card){ box.innerHTML=renderCardDetail(card); return; }
     }
     if(selSeries!=null && selCat!=null){
       const sObj=treeIndex.series.find(s=>s.name===selSeries);
       const cObj=sObj?sObj.cats.find(ct=>ct.key===selCat):null;
       if(cObj){
+        const groups=groupCardsByMold(cObj.cards);
         box.innerHTML=
           `<div class="cd-head"><div><h2>${esc(selSeries)} · ${esc(cObj.label)}</h2><div class="cd-sub">${cObj.count} 張卡</div></div></div>` +
           `<div class="cd-list">` +
-          groupCardsByMold(cObj.cards).slice(0,listLimit).map(g=>{ const c=g.rep; return (
+          groups.slice(0,listLimit).map(g=>{ const c=g.rep; return (
             `<button type="button" class="cd-item" data-list-idx="${c._idx}">` +
               `<div class="cd-item-top"><span>${esc(g.mold)}${g.cards.length>1?` · ${g.cards.length} 張`:""}</span></div>` +
               `<div class="cd-item-meta">${esc(c.fac_disp)}${c.surface_finish_label?` · <span class="finish-badge finish-${esc(c.surface_finish)}">${esc(c.surface_finish_label)}</span>`:""} · ${esc(c.brand_disp)} ${esc(c.ton?c.ton+"T":"")} · ${esc(valOrDash(c.mat))} · ${esc(c.date_norm||"—")}</div>` +
             `</button>`); }).join("") +
-          (groupCardsByMold(cObj.cards).length>listLimit?`<button type="button" class="ct-more" data-list-more="1">顯示更多（尚餘 ${groupCardsByMold(cObj.cards).length-listLimit} 副模）</button>`:"") +
+          (groups.length>listLimit?`<button type="button" class="ct-more" data-list-more="1">顯示更多（尚餘 ${groups.length-listLimit} 副模）</button>`:"") +
           `</div>`;
         return;
       }
@@ -6623,7 +6667,7 @@ $("resetBtn").addEventListener("click", resetAllInputsOnly);
       renderTree(); return;
     } else if(act==="card"){
       const idx=Number(btn.dataset.idx);
-      const c=allCards.find(x=>x._idx===idx);
+      const c=cardByIdx.get(idx);
       if(!c) return;
       selSeries=c.form_disp; selCat=c.cat; selCardIdx=idx;
       expandedSeries.add(selSeries); expandedParts.add(partKey(selSeries, selCat));
@@ -6635,7 +6679,7 @@ $("resetBtn").addEventListener("click", resetAllInputsOnly);
     const sel=e.target.closest("select[data-sw-sel]");
     if(!sel) return;
     const idx=Number(sel.value);
-    const c=allCards.find(x=>x._idx===idx);
+    const c=cardByIdx.get(idx);
     if(c){ selSeries=c.form_disp; selCat=c.cat; selCardIdx=idx; expandedSeries.add(selSeries); expandedParts.add(partKey(selSeries, selCat)); renderTree(); renderDetail(); }
   });
 
@@ -6643,7 +6687,7 @@ $("resetBtn").addEventListener("click", resetAllInputsOnly);
     const sw=e.target.closest("button[data-sw-idx]");
     if(sw){
       const idx=Number(sw.dataset.swIdx);
-      const c=allCards.find(x=>x._idx===idx);
+      const c=cardByIdx.get(idx);
       if(c){ selSeries=c.form_disp; selCat=c.cat; selCardIdx=idx; expandedSeries.add(selSeries); expandedParts.add(partKey(selSeries, selCat)); renderTree(); renderDetail(); }
       return;
     }
@@ -6652,24 +6696,41 @@ $("resetBtn").addEventListener("click", resetAllInputsOnly);
     const li=e.target.closest("button[data-list-idx]");
     if(li){
       const idx=Number(li.dataset.listIdx);
-      const c=allCards.find(x=>x._idx===idx);
+      const c=cardByIdx.get(idx);
       if(c){ selSeries=c.form_disp; selCat=c.cat; selCardIdx=idx; expandedSeries.add(selSeries); expandedParts.add(partKey(selSeries, selCat)); renderTree(); renderDetail(); }
     }
   });
 
-  $("cardSearch").addEventListener("input", ()=>{
+  $("cardSearch").addEventListener("input", (e)=>{
+    if(e.isComposing) return;
     clearTimeout(searchTimer);
-    searchTimer=setTimeout(()=>applyFilters(true), 120);
+    searchTimer=setTimeout(()=>{
+      const q=$("cardSearch").value||"";
+      if(q===lastQuery) return;
+      lastQuery=q;
+      ensureCardsLoaded();
+      applyFilters(true);
+    }, 160);
   });
   $("cardFilterClear").addEventListener("click", ()=>{
-    $("cardSearch").value="";
+    $("cardSearch").value=""; lastQuery=""; ensureCardsLoaded();
     expandedSeries.clear(); expandedParts.clear(); partLimits.clear(); listLimit=LIST_CHUNK;
     selSeries=null; selCat=null; selCardIdx=null;
     applyFilters(false);
   });
 
-  window.__reloadCardsDataset = loadDataset;
-  loadDataset();
+  function ensureCardsLoaded(){
+    if(cardsLoaded) return;
+    try{ loadDataset(); }
+    catch(err){
+      cardsLoaded=false;
+      const box=$("cardsDetail");
+      if(box) box.innerHTML='<div class="cd-empty">條件卡資料載入失敗，請重新整理後重試。</div>';
+    }
+  }
+  window.__reloadCardsDataset = ()=>{ cardsLoaded=false; ensureCardsLoaded(); };
+  if("requestIdleCallback" in window) requestIdleCallback(()=>ensureCardsLoaded(),{timeout:1500});
+  else setTimeout(()=>ensureCardsLoaded(),600);
 })();
 
 </script>
