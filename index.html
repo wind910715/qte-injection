@@ -354,6 +354,7 @@
       .finish-PAINT{ background:#fff7ed; color:#9a3412; border-color:#fdba74; }
       .finish-TEXTURE{ background:#eff6ff; color:#1d4ed8; border-color:#93c5fd; }
       .finish-UNMARKED{ background:#f3f4f6; color:#4b5563; }
+      .finish-IMR{ background:#f5f3ff; color:#6d28d9; border-color:#c4b5fd; }
       .cards-tree{ overflow-y:auto; overscroll-behavior:contain; border:1px solid var(--line); border-radius:8px; background:var(--panel2); padding:6px; flex:1; min-height:180px; scrollbar-width:thin; scrollbar-color:var(--line) transparent; }
       .ct-series{ margin-bottom:3px; }
       .ct-btn{ width:100%; display:flex; align-items:center; gap:6px; text-align:left; background:transparent; border:1px solid transparent; border-radius:6px;
@@ -2648,6 +2649,10 @@ const CARD_FINISH_PAINT_INF_SEQ = new Set([472, 473, 474, 475, 476, 477, 478, 47
   const CARD_FINISH_TEXTURE_DIRECT2_SEQ = new Set([31, 489, 490, 491, 492, 497, 498, 499, 500, 501, 626, 627, 628, 629, 630, 631, 632, 633, 634, 992]);
   const CARD_FINISH_TEXTURE_CODE_SEQ = new Set([1009, 1010, 1011, 1012, 1013, 1014, 1015]);
   const CARD_FINISH_PAINT_CODE_SEQ = new Set([20, 21, 29, 32, 33, 336, 338, 1016, 1017, 1018, 1019]);
+  // 使用者截圖清單(2026-12-29):82副模逐模標示,列序與seq核對;NLT TOP 6筆已在現行噴漆口徑,其餘358筆由此補齊
+  const CARD_FINISH_SCREENSHOT_PAINT_SEQ = new Set([1, 2, 3, 4, 5, 6, 19, 22, 23, 27, 28, 39, 167, 169, 171, 173, 176, 179, 180, 182, 183, 185, 187, 188, 191, 192, 193, 194, 195, 201, 202, 203, 204, 205, 206, 207, 335, 342, 454, 455, 456, 457, 458, 459, 460, 461, 462, 493, 494, 495, 496, 502, 503, 504, 589, 590, 591, 592, 593, 594, 595, 596, 597, 598, 599, 600, 601, 602, 603, 604, 605, 606, 607, 608, 609, 610, 611, 612, 613, 614, 623, 624, 625, 724, 725, 726, 727, 728, 729, 730, 731, 732, 733, 734, 735, 736, 748, 749, 750, 751, 752, 753, 754, 755, 756, 757, 758, 759, 760, 761, 762, 763, 764, 765, 766, 767, 768, 769, 770, 771, 772, 773, 774, 775, 776, 777, 778, 779, 780, 781, 782, 792, 793, 794, 795, 796, 797, 798, 799, 800, 801, 802, 803, 804, 805, 806, 807, 808, 809, 810, 811, 812, 813, 814, 815, 819, 820, 821, 822, 823, 824, 825, 826, 827, 839, 840, 841, 842, 843, 844, 845, 846, 847, 848, 849, 850, 851, 852, 853, 854, 855, 856, 913, 914, 915, 916, 917, 918, 919, 920, 921, 922, 923, 924, 935, 936, 937, 938, 939, 940, 941, 942, 943, 944, 945, 946, 947, 948, 949, 950, 951, 984, 1024, 1026, 1038, 1039, 1040, 1041, 1042, 1043, 1051, 1052, 1053, 1054, 1055, 1056]);
+  const CARD_FINISH_SCREENSHOT_TEXTURE_SEQ = new Set([7, 9, 17, 26, 166, 170, 172, 175, 181, 196, 197, 198, 199, 200, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 351, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 438, 439, 440, 441, 442, 443, 444, 445, 446, 447, 448, 449, 450, 451, 452, 453, 569, 570, 571, 572, 573, 574, 575, 576, 577, 578, 579, 580, 581, 582, 583, 584, 585, 586, 587, 588, 816, 817, 818, 861, 862, 863, 864, 866, 867, 869, 870, 871, 872, 873, 874, 875, 876, 877, 880, 881, 882, 883, 886, 887, 888, 889, 890, 891, 892, 893, 894, 895, 896, 897, 898, 986, 993, 994, 995, 996, 997, 998, 999, 1000, 1001, 1002, 1006, 1007, 1008, 1020, 1021, 1022, 1023, 1027, 1057, 1058, 1059, 1060, 1061, 1062, 1063]);
+  const CARD_FINISH_SCREENSHOT_IMR_SEQ = new Set([885]);
 function expandCardsDataset(dataset) {
   if (!dataset || !Array.isArray(dataset.cols) || !Array.isArray(dataset.rows)) return [];
   const cols = dataset.cols;
@@ -2682,8 +2687,8 @@ function expandCardsDataset(dataset) {
     const finishIs0PDBD = finishIsABCD && ["B","D"].includes(o.cat) && String(o.series_disp||"").trim().toUpperCase().includes("0PD");
     // 使用者定版(2026-12-29):NLT/NLE的TOP都是噴漆(現行卡NLT TOP 6筆,NLE TOP 0筆,規則照寫)
     const finishIsNLTop = finishIsABCD && /^(NLT|NLE)\b/.test(String(o.series_disp||"").trim().toUpperCase()) && String(o.part||"").trim().toUpperCase() === "TOP";
-    o.surface_finish = !finishIsABCD ? "NA" : ((finishIsX8X6Base||finishIsNLTop) ? "PAINT" : ((finishIsB||finishIs0PDBD||finishIsX8||finishIsX6||finishIs0PE0PFBase) ? "TEXTURE" : ((CARD_FINISH_PAINT_SEQ.has(finishSeq)||CARD_FINISH_PAINT_INF_SEQ.has(finishSeq)||CARD_FINISH_PAINT_CODE_SEQ.has(finishSeq)) ? "PAINT" : ((CARD_FINISH_TEXTURE_SEQ.has(finishSeq)||CARD_FINISH_TEXTURE_INF_SEQ.has(finishSeq)||CARD_FINISH_TEXTURE_DIRECT2_SEQ.has(finishSeq)||CARD_FINISH_TEXTURE_CODE_SEQ.has(finishSeq)) ? "TEXTURE" : "UNMARKED"))));
-    o.surface_finish_label = !finishIsABCD ? "" : ((finishIsX8X6Base||finishIsNLTop) ? "噴漆" : ((finishIsB||finishIs0PDBD||finishIsX8||finishIsX6||finishIs0PE0PFBase) ? "咬花" : (CARD_FINISH_PAINT_SEQ.has(finishSeq) ? "噴漆" : ((CARD_FINISH_TEXTURE_SEQ.has(finishSeq)||CARD_FINISH_TEXTURE_DIRECT2_SEQ.has(finishSeq)) ? "咬花" : (CARD_FINISH_PAINT_CODE_SEQ.has(finishSeq) ? "噴漆" : (CARD_FINISH_TEXTURE_CODE_SEQ.has(finishSeq) ? "咬花" : (CARD_FINISH_PAINT_INF_SEQ.has(finishSeq) ? "噴漆" : (CARD_FINISH_TEXTURE_INF_SEQ.has(finishSeq) ? "咬花" : "未標示"))))))));
+    o.surface_finish = !finishIsABCD ? "NA" : ((finishIsX8X6Base||finishIsNLTop) ? "PAINT" : ((finishIsB||finishIs0PDBD||finishIsX8||finishIsX6||finishIs0PE0PFBase) ? "TEXTURE" : ((CARD_FINISH_PAINT_SEQ.has(finishSeq)||CARD_FINISH_PAINT_INF_SEQ.has(finishSeq)||CARD_FINISH_PAINT_CODE_SEQ.has(finishSeq)) ? "PAINT" : ((CARD_FINISH_TEXTURE_SEQ.has(finishSeq)||CARD_FINISH_TEXTURE_INF_SEQ.has(finishSeq)||CARD_FINISH_TEXTURE_DIRECT2_SEQ.has(finishSeq)||CARD_FINISH_TEXTURE_CODE_SEQ.has(finishSeq)||CARD_FINISH_SCREENSHOT_TEXTURE_SEQ.has(finishSeq)) ? "TEXTURE" : (CARD_FINISH_SCREENSHOT_IMR_SEQ.has(finishSeq) ? "IMR" : (CARD_FINISH_SCREENSHOT_PAINT_SEQ.has(finishSeq) ? "PAINT" : "UNMARKED"))))));
+    o.surface_finish_label = !finishIsABCD ? "" : ((finishIsX8X6Base||finishIsNLTop) ? "噴漆" : ((finishIsB||finishIs0PDBD||finishIsX8||finishIsX6||finishIs0PE0PFBase) ? "咬花" : (CARD_FINISH_PAINT_SEQ.has(finishSeq) ? "噴漆" : ((CARD_FINISH_TEXTURE_SEQ.has(finishSeq)||CARD_FINISH_TEXTURE_DIRECT2_SEQ.has(finishSeq)) ? "咬花" : (CARD_FINISH_PAINT_CODE_SEQ.has(finishSeq) ? "噴漆" : (CARD_FINISH_TEXTURE_CODE_SEQ.has(finishSeq) ? "咬花" : (CARD_FINISH_PAINT_INF_SEQ.has(finishSeq) ? "噴漆" : (CARD_FINISH_TEXTURE_INF_SEQ.has(finishSeq) ? "咬花" : (CARD_FINISH_SCREENSHOT_IMR_SEQ.has(finishSeq) ? "IMR" : (CARD_FINISH_SCREENSHOT_PAINT_SEQ.has(finishSeq) ? "噴漆" : (CARD_FINISH_SCREENSHOT_TEXTURE_SEQ.has(finishSeq) ? "咬花" : "未標示")))))))))));
     o.brand_disp = displayCardName(o.brand);
     const dispUnits = displayCardUnits(o);
     o.p_unit_disp = dispUnits.pUnit;
@@ -5905,12 +5910,13 @@ $("resetBtn").addEventListener("click", resetAllInputsOnly);
       ? `${meta.label||"子集"}（${allCards.length} 卡·子集）· ${meta.version_date||"—"}`
       : `${meta.label||"成型條件卡"}（${allCards.length.toLocaleString()} 卡）· ${meta.version_date||"—"}`;
     if($("cardsMetaBadge")) $("cardsMetaBadge").textContent=badgeTxt;
-    const finishCounts={PAINT:0,TEXTURE:0,UNMARKED:0};
+    const finishCounts={PAINT:0,TEXTURE:0,IMR:0,UNMARKED:0};
     allCards.forEach(c=>{ finishCounts[c.surface_finish]=(finishCounts[c.surface_finish]||0)+1; });
     if($("cardFinishSel")) $("cardFinishSel").innerHTML =
       `<option value="">全部表面處理（${allCards.length.toLocaleString()}）</option>` +
       `<option value="PAINT">噴漆（${finishCounts.PAINT}）</option>` +
       `<option value="TEXTURE">咬花（${finishCounts.TEXTURE}）</option>` +
+      `<option value="IMR">IMR（${finishCounts.IMR}）</option>` +
       `<option value="UNMARKED">未標示（${finishCounts.UNMARKED}）</option>`;
 
     expandedSeries.clear(); expandedParts.clear(); partLimits.clear(); listLimit=LIST_CHUNK;
