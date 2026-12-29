@@ -117,6 +117,34 @@
       .clamp-warn[hidden]{ display:none !important; }
       .clamp-warn.bad{ background:var(--bad-soft); border-color:var(--bad); color:var(--bad); }
       .clamp-warn.warn{ background:var(--warn-soft); border-color:var(--warn); color:var(--warn); }
+      .input-val-bar{ margin:0 0 10px; padding:9px 12px; border-radius:8px; font-size:var(--fs-body); line-height:var(--lh-body); border:1px solid transparent; overflow-wrap:anywhere; }
+      .input-val-bar[hidden]{ display:none !important; }
+      .input-val-bar.bad{ background:var(--bad-soft); border-color:var(--bad); color:var(--bad); font-weight:700; }
+      .input-val-bar.warn{ background:var(--warn-soft); border-color:var(--warn); color:var(--warn); font-weight:600; }
+      .input-val-bar ul{ margin:4px 0 0; padding-left:1.25em; font-weight:500; }
+      .runner-proj-wrap{ margin-top:10px; padding-top:10px; border-top:1px dashed var(--line); }
+      .field-err{ margin-top:4px; font-size:var(--fs-note); line-height:var(--lh-body); color:var(--bad); font-weight:700; overflow-wrap:anywhere; }
+      .field-err[hidden]{ display:none !important; }
+      input.field-invalid{ border-color:var(--bad) !important; background:var(--bad-soft) !important; }
+      .clamp-dual{ margin:0 0 10px; padding:11px 12px; border-radius:10px; border:1px solid var(--line); background:var(--panel); }
+      .clamp-dual[hidden]{ display:none !important; }
+      .clamp-dual.bad{ border-color:var(--bad); background:var(--bad-soft); }
+      .clamp-dual-head{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+      .clamp-dual-title{ font-size:var(--fs-body); font-weight:700; color:var(--ink); }
+      .clamp-dual-tag{ font-size:var(--fs-note); font-weight:700; padding:1px 7px; border-radius:999px; border:1px solid var(--warn); background:var(--warn-soft); color:var(--warn); white-space:nowrap; }
+      .clamp-dual-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+      .clamp-dual-box{ border:1px solid var(--line); border-radius:8px; background:var(--panel2); padding:8px 10px; min-width:0; }
+      .clamp-dual-box .k{ font-size:var(--fs-note); color:var(--muted); line-height:1.4; }
+      .clamp-dual-box .v{ font-size:var(--fs-body); font-weight:700; color:var(--ink); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; margin-top:2px; }
+      .clamp-dual-box .sub{ font-size:var(--fs-note); color:var(--muted); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; margin-top:2px; }
+      .clamp-div{ margin:0 0 10px; padding:9px 12px; border-radius:8px; font-size:var(--fs-note); line-height:var(--lh-body); font-weight:600;
+        border:1px solid var(--warn); background:var(--warn-soft); color:var(--warn); overflow-wrap:anywhere; }
+      .clamp-div[hidden]{ display:none !important; }
+      .srch-meta{ font-size:var(--fs-note); color:var(--muted); }
+      button.gsr.kbd-on, button.msr.kbd-on{ border-color:var(--accent); background:var(--accent-soft); color:var(--accent-ink); outline:2px solid var(--accent); outline-offset:1px; }
+      button.ct-more{ width:100%; margin-top:4px; font:inherit; font-size:var(--fs-note); font-weight:700; color:var(--accent-ink); background:var(--panel); border:1px dashed var(--accent); border-radius:6px; padding:6px 8px; min-height:2.2rem; cursor:pointer; }
+      .ct-btn:focus-visible, .cd-sw-btn:focus-visible, button.upbtn:focus-visible, button.act:focus-visible, button.ct-more:focus-visible, .cd-item:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
+      @media (max-width:560px){ .clamp-dual-grid{ grid-template-columns:minmax(0,1fr); } }
       .meters{ display:grid; gap:12px; }
       .meter .mhead{ display:flex; justify-content:space-between; font-size:var(--fs-body); line-height:var(--lh-body); margin-bottom:5px; }
       .meter .mhead b{ font-weight:600; }
@@ -396,6 +424,10 @@
             </button>
             <div class="foldbody" id="matBody" hidden>
             <div id="gradeBox">
+              <label class="f"><span>快速搜尋</span>
+                <input type="text" id="gradeSearch" placeholder="廠牌 牌號 家族" autocomplete="off" aria-controls="gradeSearchRes" />
+              </label>
+              <div id="gradeSearchRes" role="listbox" aria-label="塑料搜尋結果"></div>
               <div class="row2">
                 <label class="f"><span>廠牌</span>
                   <select id="venSel"></select>
@@ -474,6 +506,12 @@
                   </label>
                   <label class="f"><span>模穴數<span class="srctag" id="tag-inCav"></span></span><input type="number" id="inCav" min="1" step="1" inputmode="numeric" placeholder="—" /></label>
                 </div>
+                <div class="runner-proj-wrap">
+                  <label class="f" style="margin-bottom:0"><span>冷流道投影面積 <span class="u">（全部模穴合計，cm²，選填）</span><span class="srctag" id="tag-inRunnerProj"></span></span>
+                    <input type="text" id="inRunnerProj" inputmode="decimal" placeholder="留空＝0（熱流道／未量測）" autocomplete="off" aria-describedby="runnerProjErr" />
+                  </label>
+                  <div id="runnerProjErr" class="field-err" role="alert" hidden></div>
+                </div>
               </div>
             </div>
           </section>
@@ -489,7 +527,7 @@
             <label class="f"><span>快速搜尋</span>
               <input type="text" id="machSearch" placeholder="廠區 品牌 噸位" autocomplete="off" />
             </label>
-            <div id="machSearchRes"></div>
+            <div id="machSearchRes" role="listbox" aria-label="機台搜尋結果"></div>
             <label class="f"><span>廠區</span>
               <select id="facSel"></select>
             </label>
@@ -513,7 +551,10 @@
 
         <!-- ============ RESULTS ============ -->
         <div class="results">
+          <div id="inputValBar" class="input-val-bar" role="alert" hidden></div>
           <div id="clampWarnBar" class="clamp-warn" role="alert" hidden></div>
+          <section id="clampPhysicsCard" class="clamp-dual" aria-label="層級 2 物理估算鎖模力" hidden></section>
+          <div id="clampDivergenceBar" class="clamp-div" role="note" hidden></div>
           <section class="card cond-card">
             <div class="cond-head">
               <h2>起始參數表</h2>
@@ -585,7 +626,7 @@
             </div>
             <div class="cards-side-body" id="cardsSideBody">
               <div class="cards-filter-bar">
-                <input type="text" id="cardSearch" placeholder="搜尋模號／產品／系列" autocomplete="off" />
+                <input type="text" id="cardSearch" placeholder="搜尋模號／系列／材料／表面處理" autocomplete="off" />
                 <button type="button" class="mini" id="cardFilterClear">清除</button>
               </div>
               <select id="cardFinishSel" class="cards-finish-filter" aria-label="表面處理篩選"><option value="">全部表面處理</option></select>
@@ -1779,6 +1820,10 @@ function buildCadToEngineContractV1(meas) {
     n_cavities,
     n_gates,
     gate_dia,
+    A_runner_total_cm2: Object.prototype.hasOwnProperty.call(m, "A_runner_total_cm2")
+      ? (m.A_runner_total_cm2 === null || m.A_runner_total_cm2 === undefined ? "" : m.A_runner_total_cm2)
+      : "",
+    L_gate_mm: fpos(m.L_gate_mm),
     part_code_internal: pMap.part_std,
     sources: {
       V_part: src(V_part, m.V_part_source || "量測"),
@@ -1912,7 +1957,39 @@ function runMoldingEngineV1(contract, machine, gradeCtx, opts) {
     back_press_MPa: backPressMPa,
     inj_stages,
     gates,
-    clamp_warning: evaluateClampingForceWarning({ A_proj_cm2: c.A_proj, n_cavities: c.n_cavities, tonnage_T })
+    ...(() => {
+      const cw = evaluateClampingForceWarning({ A_proj_cm2: c.A_proj, n_cavities: c.n_cavities, tonnage_T });
+      const runnerRaw = (opts && Object.prototype.hasOwnProperty.call(opts, "A_runner_total_cm2"))
+        ? opts.A_runner_total_cm2
+        : (Object.prototype.hasOwnProperty.call(c, "A_runner_total_cm2") ? c.A_runner_total_cm2 : "");
+      const lGateOpt = (opts && opts.L_gate_mm != null)
+        ? opts.L_gate_mm
+        : (c.L_gate_mm != null ? c.L_gate_mm : null);
+      const machId = machine
+        ? (machine.id || machine.machine_id || [machine.factory, machine.vendor, machine.tonnage_T ? machine.tonnage_T + "T" : ""].filter(Boolean).join("_") || null)
+        : null;
+      const cp = evaluateClampingForcePhysicsV634({
+        A_proj_cm2: c.A_proj,
+        n_cavities: c.n_cavities,
+        A_runner_total_cm2: runnerRaw,
+        L_mm: c.bbox_L_mm,
+        W_mm: c.bbox_W_mm,
+        t_mm: c.t_vs,
+        L_gate_mm: lGateOpt,
+        resin_family: g.family || null,
+        gf_pct: (typeof g.gf_pct === "number" && Number.isFinite(g.gf_pct)) ? g.gf_pct : 0,
+        k_visc: (typeof g.k_visc === "number" && Number.isFinite(g.k_visc) && g.k_visc > 0) ? g.k_visc : 1.0,
+        machine_id: machId,
+        tonnage_T
+      });
+      const div = evaluateDualTierDivergenceNote(cw, cp);
+      return {
+        clamp_warning: cw,
+        clamp_physics_v634: cp,
+        clamp_divergence_note: div,
+        calibration_snapshot: (cp && cp.calibration_snapshot) ? cp.calibration_snapshot : null
+      };
+    })()
   };
 }
 
@@ -1935,9 +2012,11 @@ function evaluateClampingForceWarning(inp) {
   const ton = pos(x.tonnage_T);
   if (aProj === null || nCav === null || ton === null) {
     return {
+      tier: "TIER_1_SCREENING_WARNING",
       level: "none", show: false, status: "UNAVAILABLE", internal_tag: "無法判定",
       tonnage_T: ton, A_proj_cm2: aProj, n_cavities: nCav,
       A_proj_total_cm2: null, required_T: null, ratio: null, text: "",
+      runner_included: false,
       config_status: CLAMP_FORCE_SCREENING_CONFIG.STATUS_TAG
     };
   }
@@ -1948,32 +2027,240 @@ function evaluateClampingForceWarning(inp) {
   const dispReq = reqT.toFixed(1);
   const dispProj = aTotal.toFixed(1);
   const coef = CLAMP_FORCE_SCREENING_CONFIG.CLAMP_T_PER_CM2.toFixed(2);
-  /* 係數為暫定篩選值,2026-12-28 使用者令寬鬆一點:係數 0.50->0.45 ton/cm²,
-     紅色門檻 ratio<0.95(需求高出約 5% 以上),黃色接近不足 ratio<1.10(餘裕不到 10%) */
+  const tag = "［層級1 暫定篩選 PROVISIONAL_UNVERIFIED｜不含流道］";
+  /* 係數為暫定篩選值:0.45 ton/cm²(PROVISIONAL_UNVERIFIED),不含流道,
+     紅色門檻 ratio<0.95,黃色接近不足 ratio<1.10;僅供 UI 警示不阻擋不改參數 */
   if (ratio < CLAMP_FORCE_SCREENING_CONFIG.RATIO_INSUFFICIENT) {
     return {
+      tier: "TIER_1_SCREENING_WARNING",
       level: "bad", show: true, status: "INSUFFICIENT", internal_tag: "鎖模力不足",
       tonnage_T: ton, A_proj_cm2: aProj, n_cavities: nCav,
       A_proj_total_cm2: aTotal, required_T: reqT, ratio,
-      text: `鎖模力不足 ${dispTon}／需求約 ${dispReq} ton（投影 ${dispProj} cm² × ${coef} ton/cm²）`,
+      text: `${tag} 機台 ${dispTon}T／篩選需求約 ${dispReq} ton（投影 ${dispProj} cm² × ${coef} ton/cm²，僅供 UI 警示不阻擋）`,
+      runner_included: false,
       config_status: CLAMP_FORCE_SCREENING_CONFIG.STATUS_TAG
     };
   }
   if (ratio < CLAMP_FORCE_SCREENING_CONFIG.RATIO_MARGINAL) {
     return {
+      tier: "TIER_1_SCREENING_WARNING",
       level: "warn", show: true, status: "MARGINAL", internal_tag: "鎖模力接近不足",
       tonnage_T: ton, A_proj_cm2: aProj, n_cavities: nCav,
       A_proj_total_cm2: aTotal, required_T: reqT, ratio,
-      text: `鎖模力接近不足 ${dispTon}／需求約 ${dispReq} ton（投影 ${dispProj} cm² × ${coef} ton/cm²）`,
+      text: `${tag} 機台 ${dispTon}T／篩選需求約 ${dispReq} ton（投影 ${dispProj} cm² × ${coef} ton/cm²，僅供 UI 警示不阻擋）`,
+      runner_included: false,
       config_status: CLAMP_FORCE_SCREENING_CONFIG.STATUS_TAG
     };
   }
   return {
+    tier: "TIER_1_SCREENING_WARNING",
     level: "ok", show: false, status: "SUFFICIENT", internal_tag: "",
     tonnage_T: ton, A_proj_cm2: aProj, n_cavities: nCav,
     A_proj_total_cm2: aTotal, required_T: reqT, ratio, text: "",
+    runner_included: false,
     config_status: CLAMP_FORCE_SCREENING_CONFIG.STATUS_TAG
   };
+}
+
+/* =====================================================================
+ * v351 Tier 2: Physics Clamping Force Estimate (formal engine v6.34 formula)
+ * Separate from Tier 1 screening; 0.65 coeff is provisional (uncalibrated).
+ * calibration_snapshot preserves IEEE-754 full-precision intermediates (34 fields).
+ * ===================================================================== */
+const V351_CLAMP_PHYSICS_CONFIG = Object.freeze({
+  FORMULA_VERSION: "v6.34_composite_v52",
+  GRAVITY_TON_DIVISOR: 9806.65,
+  AVG_PRESSURE_COEFF: 0.65
+});
+
+const P_BASE_FAMILY_MPA = Object.freeze({
+  PP: 25.0, PPGF: 25.0, HDPE: 25.0, LDPE: 25.0, PE: 25.0,
+  GPPS: 30.0, HIPS: 30.0, PS: 30.0,
+  ABS: 35.0, ABSGF: 35.0,
+  PCABS: 40.0, PCABSGF: 40.0,
+  PC: 47.5, PCGF: 47.5
+});
+
+function parseTotalRunnerAreaCm2(rawVal) {
+  if (rawVal === null || rawVal === undefined || (typeof rawVal === "string" && rawVal.trim() === "")) {
+    return { valid: true, value_cm2: 0.0, source: "explicit_zero_hot_or_unmeasured", error: null };
+  }
+  const normalized = (typeof rawVal === "string") ? rawVal.trim() : rawVal;
+  const num = Number(normalized);
+  if (!Number.isFinite(num) || num < 0) {
+    return {
+      valid: false,
+      value_cm2: null,
+      source: "INVALID_NEGATIVE_OR_NAN",
+      error: "冷流道投影面積（全部模穴合計，cm²）不得為負值或非數字"
+    };
+  }
+  if (num === 0) {
+    return { valid: true, value_cm2: 0.0, source: "user_input_explicit_zero", error: null };
+  }
+  return { valid: true, value_cm2: num, source: "user_input_total_cold_runner", error: null };
+}
+
+function estimatePCavMPaV634(resinFamily, lOverT, gfPct = 0, kVisc = 1.0) {
+  const famNorm = String(resinFamily || "").trim().toUpperCase().replace(/[\s\-/+]/g, "");
+  let pBase = P_BASE_FAMILY_MPA[famNorm];
+  if (pBase === undefined && famNorm.endsWith("GF")) pBase = P_BASE_FAMILY_MPA[famNorm.slice(0, -2)];
+  if (pBase === undefined) {
+    const fk = famNorm.startsWith("PC") ? 1.70 : (famNorm.includes("ABS") ? 1.30 : 1.45);
+    pBase = 22.0 * fk;
+  }
+  const kLtRaw = Math.max(0.85, Math.min(1.45, 1.0 + 0.004 * (lOverT - 80.0)));
+  const gfFactorRaw = 1.0 + (gfPct || 0) * 0.008;
+  const kViscClampedRaw = Math.max(0.7, Math.min(1.4, kVisc));
+  const pCavRaw = pBase * kLtRaw * gfFactorRaw * kViscClampedRaw;
+  return {
+    pBaseRaw: pBase,
+    kLtRaw,
+    gfFactorRaw,
+    kViscClampedRaw,
+    pCavRaw,
+    pCavRounded: Number(pCavRaw.toFixed(2))
+  };
+}
+
+function evaluateClampingForcePhysicsV634(inp) {
+  const x = inp || {};
+  const runnerParsed = parseTotalRunnerAreaCm2(x.A_runner_total_cm2);
+  if (!runnerParsed.valid) {
+    return {
+      tier: "TIER_2_PHYSICS_V634",
+      status: "INVALID_RUNNER_INPUT",
+      error: runnerParsed.error,
+      A_runner_source: runnerParsed.source
+    };
+  }
+  const aPartSingleCm2 = pos(x.A_proj_cm2);
+  const nCav = (Number.isInteger(x.n_cavities) && x.n_cavities >= 1) ? x.n_cavities : null;
+  const lMm = pos(x.L_mm);
+  const wMm = pos(x.W_mm);
+  const tMm = pos(x.t_mm);
+  const ton = pos(x.tonnage_T);
+  const gfPct = (typeof x.gf_pct === "number" && Number.isFinite(x.gf_pct) && x.gf_pct >= 0) ? x.gf_pct : 0.0;
+  const kVisc = (typeof x.k_visc === "number" && Number.isFinite(x.k_visc) && x.k_visc > 0) ? x.k_visc : 1.0;
+
+  if (aPartSingleCm2 === null || nCav === null || lMm === null || tMm === null) {
+    return {
+      tier: "TIER_2_PHYSICS_V634",
+      status: "UNAVAILABLE",
+      A_runner_total_cm2: runnerParsed.value_cm2,
+      A_runner_source: runnerParsed.source
+    };
+  }
+
+  // Cold runner input is TOTAL projected area across ALL cavities (NOT multiplied by n_cavities)
+  const aPartSingleMm2 = aPartSingleCm2 * 100.0;
+  const aPartTotalMm2 = aPartSingleMm2 * nCav;
+  const aRunnerTotalMm2 = runnerParsed.value_cm2 * 100.0;
+  const aTotalMm2 = aPartTotalMm2 + aRunnerTotalMm2;
+
+  const lGateMeasured = pos(x.L_gate_mm);
+  const lGateUpper = lGateMeasured !== null ? lGateMeasured : (wMm !== null ? Math.max(lMm, wMm) : lMm);
+  const lGateSource = lGateMeasured !== null ? "measured" : "upper_bound_max(L,W)_provisional";
+  const lGateCenter = lMm / 2.0;
+
+  const lOverTUpperRaw = lGateUpper / tMm;
+  const lOverTCenterRaw = lGateCenter / tMm;
+
+  const pUpper = estimatePCavMPaV634(x.resin_family, lOverTUpperRaw, gfPct, kVisc);
+  const pCenter = estimatePCavMPaV634(x.resin_family, lOverTCenterRaw, gfPct, kVisc);
+
+  const pAvgUpperRaw = pUpper.pCavRaw * V351_CLAMP_PHYSICS_CONFIG.AVG_PRESSURE_COEFF;
+  const pAvgCenterRaw = pCenter.pCavRaw * V351_CLAMP_PHYSICS_CONFIG.AVG_PRESSURE_COEFF;
+
+  const fReqUpperRaw = aTotalMm2 * pAvgUpperRaw / V351_CLAMP_PHYSICS_CONFIG.GRAVITY_TON_DIVISOR;
+  const fReqCenterRaw = aTotalMm2 * pAvgCenterRaw / V351_CLAMP_PHYSICS_CONFIG.GRAVITY_TON_DIVISOR;
+  const legacyRaw = aTotalMm2 * pUpper.pCavRaw / V351_CLAMP_PHYSICS_CONFIG.GRAVITY_TON_DIVISOR;
+
+  const within80 = ton !== null ? (fReqUpperRaw <= 0.80 * ton) : null;
+  const utilPct = ton !== null ? Number(((fReqUpperRaw / ton) * 100.0).toFixed(1)) : null;
+
+  return {
+    tier: "TIER_2_PHYSICS_V634",
+    status: "OK_PROVISIONAL_COEFF",
+    formula_version: V351_CLAMP_PHYSICS_CONFIG.FORMULA_VERSION,
+    formula: "v5.2 composite: F_req = A(mm^2) * P_cav(L_gate) * 0.65 / 9806.65",
+    avg_pressure_coeff: V351_CLAMP_PHYSICS_CONFIG.AVG_PRESSURE_COEFF,
+    avg_pressure_coeff_status: "provisional (range 0.6-0.7, uncalibrated)",
+    A_part_single_mm2: aPartSingleMm2,
+    n_cavities: nCav,
+    A_part_total_mm2: aPartTotalMm2,
+    A_runner_total_mm2: aRunnerTotalMm2,
+    A_total_mm2: aTotalMm2,
+    A_runner_source: runnerParsed.source,
+    L_gate_mm: Number(lGateUpper.toFixed(2)),
+    L_gate_source: lGateSource,
+    L_over_t_gate: Number(lOverTUpperRaw.toFixed(2)),
+    P_cav_MPa: pUpper.pCavRounded,
+    P_avg_MPa: Number(pAvgUpperRaw.toFixed(2)),
+    F_req_t: Number(fReqUpperRaw.toFixed(2)),
+    F_req_exact_t: Number(fReqUpperRaw.toFixed(6)),
+    L_gate_center_mm: Number(lGateCenter.toFixed(2)),
+    L_over_t_center: Number(lOverTCenterRaw.toFixed(2)),
+    P_cav_center_MPa: pCenter.pCavRounded,
+    F_req_center_gate_t: Number(fReqCenterRaw.toFixed(2)),
+    F_req_center_gate_exact_t: Number(fReqCenterRaw.toFixed(6)),
+    legacy_F_req_t: Number(legacyRaw.toFixed(2)),
+    legacy_F_req_exact_t: Number(legacyRaw.toFixed(6)),
+    machine_id: x.machine_id || null,
+    machine_tonnage_T: ton,
+    utilization_pct: utilPct,
+    within_80pct_selection_rule: within80,
+    calibration_snapshot: {
+      formula_version: V351_CLAMP_PHYSICS_CONFIG.FORMULA_VERSION,
+      resin_family: x.resin_family || null,
+      gf_pct: gfPct,
+      k_visc_input: kVisc,
+      k_visc_clamped_raw: pUpper.kViscClampedRaw,
+      n_cavities: nCav,
+      gate_assumption: lGateSource,
+      machine_id: x.machine_id || null,
+      machine_tonnage_T: ton,
+      A_part_single_mm2: aPartSingleMm2,
+      A_part_total_mm2: aPartTotalMm2,
+      A_runner_total_mm2: aRunnerTotalMm2,
+      A_runner_source: runnerParsed.source,
+      A_total_mm2: aTotalMm2,
+      L_mm: lMm,
+      W_mm: wMm,
+      L_gate_mm: lGateUpper,
+      t_mm: tMm,
+      L_over_t_raw: lOverTUpperRaw,
+      P_base_MPa_raw: pUpper.pBaseRaw,
+      k_Lt_raw: pUpper.kLtRaw,
+      gf_factor_raw: pUpper.gfFactorRaw,
+      P_cav_MPa_raw: pUpper.pCavRaw,
+      P_avg_MPa_raw: pAvgUpperRaw,
+      F_req_t_raw: fReqUpperRaw,
+      L_gate_center_mm: lGateCenter,
+      L_over_t_center_raw: lOverTCenterRaw,
+      k_Lt_center_raw: pCenter.kLtRaw,
+      P_cav_center_MPa_raw: pCenter.pCavRaw,
+      F_req_center_gate_t_raw: fReqCenterRaw,
+      legacy_F_req_t_raw: legacyRaw,
+      avg_pressure_coeff: V351_CLAMP_PHYSICS_CONFIG.AVG_PRESSURE_COEFF,
+      screening_coef_t_per_cm2: CLAMP_FORCE_SCREENING_CONFIG.CLAMP_T_PER_CM2,
+      gravity_ton_divisor: V351_CLAMP_PHYSICS_CONFIG.GRAVITY_TON_DIVISOR
+    }
+  };
+}
+
+function evaluateDualTierDivergenceNote(tier1, tier2) {
+  if (!tier1 || !tier2 || tier2.status !== "OK_PROVISIONAL_COEFF") return null;
+  const lOverT = tier2.calibration_snapshot.L_over_t_raw;
+  // v351 correction #5: require L/t < 80 to avoid false thick-wall labels on low-pressure resins with L/t >= 80
+  if (tier1.show && tier2.within_80pct_selection_rule === true && lOverT < 80.0) {
+    return {
+      code: "THICKWALL_SCREENING_CONSERVATIVE_DIVERGENCE",
+      trigger_conditions: { tier1_show: true, tier2_within_80pct: true, L_over_t_lt_80: true, L_over_t_raw: lOverT },
+      message: `層級1 暫定篩選提示不足/接近不足（${tier1.required_T.toFixed(1)}t），但本件屬低流長比厚壁（L/t=${lOverT.toFixed(2)} < 80），層級2 物理估算為 ${tier2.F_req_t.toFixed(2)}t（佔機台 ${tier2.utilization_pct}% ≤ 80% 選機線，A_runner=${tier2.A_runner_total_mm2} mm²，來源=${tier2.A_runner_source}）；此屬已知偏保守現象，請以層級2 物理估算與試模驗證為準。`
+    };
+  }
+  return null;
 }
 
 /* =====================================================================
@@ -2443,6 +2730,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = {
   formatPanelPressInt, formatPanelSpeedInt, formatPanelBackPress, formatPanelTime1,
   evaluateGatesG1G8, buildCadToEngineContractV1, runMoldingEngineV1,
   CLAMP_FORCE_SCREENING_CONFIG, evaluateClampingForceWarning,
+  V351_CLAMP_PHYSICS_CONFIG, P_BASE_FAMILY_MPA, parseTotalRunnerAreaCm2,
+  estimatePCavMPaV634, evaluateClampingForcePhysicsV634, evaluateDualTierDivergenceNote,
   CARD_PART_CATEGORIES, CARD_PART_LABELS, classifyCardPartCategory,
   parseCardDate, expandCardsDataset, filterCards, buildCardsTreeIndex,
   cardFormType, displayCardUnit, cardUnitNote, inferredCardUnits, displayCardUnits,
@@ -2780,6 +3069,54 @@ $("venSel").insertAdjacentHTML("afterbegin",'<option value="">—</option>');
 $("venSel").value="";
 buildGradeOptions();
 $("venSel").addEventListener("change",buildGradeOptions);
+let gradeSrchIdx=-1, gradeSrchItems=[];
+function renderGradeSearchResults(){
+  const box=$("gradeSearchRes"); if(!box) return;
+  const q=($("gradeSearch")?$("gradeSearch").value:"").trim().toUpperCase();
+  if(!q){ box.innerHTML=""; gradeSrchItems=[]; gradeSrchIdx=-1; return; }
+  const toks=q.split(/\s+/).filter(Boolean);
+  const hits=[];
+  DATA.tds.forEach((t,i)=>{
+    const hay=`${t.supplier||""} ${VEN_LABEL[t.supplier]||""} ${t.grade||""} ${t.family||""}`.toUpperCase();
+    if(toks.every(tok=>hay.includes(tok))) hits.push({val:String(i), ven:t.supplier||"", label:`${t.grade} ${VEN_LABEL[t.supplier]||t.supplier||""} · ${t.family||"—"}`});
+  });
+  V328_EXTRA_UI_GRADES.forEach(ex=>{
+    const hay=`${ex.supplier||""} ${VEN_LABEL[ex.supplier]||""} ${ex.grade||""} ${ex.family||""}`.toUpperCase();
+    if(toks.every(tok=>hay.includes(tok))) hits.push({val:"v328:"+ex.grade, ven:ex.supplier||"", label:`${ex.grade} ${VEN_LABEL[ex.supplier]||ex.supplier||""} · ${ex.family||"—"} · ${ex.ui_tag}`});
+  });
+  gradeSrchItems=hits.slice(0,8);
+  gradeSrchIdx=gradeSrchItems.length?0:-1;
+  if(!hits.length){ box.innerHTML='<span class="srch-meta" style="color:var(--warn)">無符合塑料</span>'; return; }
+  box.innerHTML=`<span class="srch-meta">共 ${hits.length} 筆${hits.length>8?"（顯示前 8 筆）":""}</span>`+
+    gradeSrchItems.map((h,i)=>`<button type="button" role="option" class="gsr${i===gradeSrchIdx?" kbd-on":""}" aria-selected="${i===gradeSrchIdx}" data-gval="${esc(h.val)}" data-gven="${esc(h.ven)}">${esc(h.label)}</button>`).join("");
+}
+function pickGradeSearchItem(val, ven){
+  if($("venSel")) $("venSel").value="";
+  buildGradeOptions();
+  gradeIdx=String(val);
+  $("gradeSel").value=String(val);
+  if($("gradeSearchRes")) $("gradeSearchRes").innerHTML="";
+  gradeSrchItems=[]; gradeSrchIdx=-1;
+  $("gradeSel").dispatchEvent(new Event("change"));
+}
+if($("gradeSearch")){
+  $("gradeSearch").addEventListener("input", renderGradeSearchResults);
+  $("gradeSearch").addEventListener("keydown", e=>{
+    if(!gradeSrchItems.length) return;
+    if(e.key==="ArrowDown"){ e.preventDefault(); gradeSrchIdx=(gradeSrchIdx+1)%gradeSrchItems.length; }
+    else if(e.key==="ArrowUp"){ e.preventDefault(); gradeSrchIdx=(gradeSrchIdx-1+gradeSrchItems.length)%gradeSrchItems.length; }
+    else if(e.key==="Enter"){ e.preventDefault(); const h=gradeSrchItems[Math.max(0,gradeSrchIdx)]; if(h) pickGradeSearchItem(h.val,h.ven); return; }
+    else if(e.key==="Escape"){ $("gradeSearchRes").innerHTML=""; gradeSrchItems=[]; gradeSrchIdx=-1; return; }
+    else return;
+    [...$("gradeSearchRes").querySelectorAll("button.gsr")].forEach((b,i)=>{ b.classList.toggle("kbd-on",i===gradeSrchIdx); b.setAttribute("aria-selected",String(i===gradeSrchIdx)); });
+  });
+}
+if($("gradeSearchRes")){
+  $("gradeSearchRes").addEventListener("click", e=>{
+    const b=e.target.closest("button.gsr");
+    if(b) pickGradeSearchItem(b.dataset.gval, b.dataset.gven);
+  });
+}
 $("gradeSel").addEventListener("change",()=>{
   if(!ocpExplicitWeight){ setV("part_g",""); setV("runner_g",""); }
   gradeIdx=$("gradeSel").value;
@@ -2800,6 +3137,7 @@ $("gradeSel").addEventListener("change",()=>{
     `<dt>固態密度</dt><dd class="num">${rhoSolidDisp}${rhoSolidDisp!=="—"?" g/cm³":""}</dd>`;
   setV("mat_fam", deriveMatFam(eff));
   setV("rho_melt", eff.rho_melt!=null ? eff.rho_melt : "");
+  try{ if(typeof updateClampWarning==="function") updateClampWarning(); }catch(e){}
   if(lastHasRunCalc) runCalculation();
 });
 
@@ -2863,10 +3201,22 @@ function buildMachOptions(fromUser){
     sel.appendChild(o);
   });
   if(q){
+    const hitList=[];
+    MACHINES.forEach((m,i)=>{
+      if(fac && m.factory!==fac) return;
+      const label=machLabel(m);
+      const bn=normalizeBrand(m.vendor_norm||m.vendor)||"";
+      const hay=`${label} ${bn} ${m.vendor_norm||""}`.toUpperCase();
+      if(tokens.length && !tokens.every(tok=>hay.includes(tok))) return;
+      if(hitList.length<8) hitList.push({idx:String(i), label});
+    });
+    machSrchItems=hitList;
+    machSrchIdx=hitList.length?0:-1;
     $("machSearchRes").innerHTML=matchCount>0
-      ? `<span class="note">${matchCount} 台</span>`
-      : `<span class="note" style="color:var(--warn)">無符合</span>`;
-  } else { $("machSearchRes").innerHTML=""; }
+      ? `<span class="srch-meta">${matchCount} 台${matchCount>8?"（顯示前 8 台）":""}</span>`+
+        hitList.map((h,i)=>`<button type="button" role="option" class="msr${i===machSrchIdx?" kbd-on":""}" aria-selected="${i===machSrchIdx}" data-midx="${esc(h.idx)}">${esc(h.label)}</button>`).join("")
+      : `<span class="srch-meta" style="color:var(--warn)">無符合</span>`;
+  } else { machSrchItems=[]; machSrchIdx=-1; $("machSearchRes").innerHTML=""; }
   if(prev!=="" && found){ sel.value=String(prev); }
   else { sel.value=""; clearMachState(Boolean(fromUser)); }
 }
@@ -2875,6 +3225,30 @@ function buildMachOptions(fromUser){
 });
 $("facSel").insertAdjacentHTML("afterbegin",'<option value="">—</option>');
 $("facSel").value="";
+let machSrchItems=[], machSrchIdx=-1;
+function pickMachSearchItem(idx){
+  $("machSel").value=String(idx);
+  if($("machSearchRes")) $("machSearchRes").innerHTML="";
+  machSrchItems=[]; machSrchIdx=-1;
+  $("machSel").dispatchEvent(new Event("change"));
+}
+if($("machSearch")){
+  $("machSearch").addEventListener("keydown", e=>{
+    if(!machSrchItems.length) return;
+    if(e.key==="ArrowDown"){ e.preventDefault(); machSrchIdx=(machSrchIdx+1)%machSrchItems.length; }
+    else if(e.key==="ArrowUp"){ e.preventDefault(); machSrchIdx=(machSrchIdx-1+machSrchItems.length)%machSrchItems.length; }
+    else if(e.key==="Enter"){ e.preventDefault(); const h=machSrchItems[Math.max(0,machSrchIdx)]; if(h) pickMachSearchItem(h.idx); return; }
+    else if(e.key==="Escape"){ $("machSearchRes").innerHTML=""; machSrchItems=[]; machSrchIdx=-1; return; }
+    else return;
+    [...$("machSearchRes").querySelectorAll("button.msr")].forEach((b,i)=>{ b.classList.toggle("kbd-on",i===machSrchIdx); b.setAttribute("aria-selected",String(i===machSrchIdx)); });
+  });
+}
+if($("machSearchRes")){
+  $("machSearchRes").addEventListener("click", e=>{
+    const b=e.target.closest("button.msr");
+    if(b) pickMachSearchItem(b.dataset.midx);
+  });
+}
 buildMachOptions(false);
 updateReadOnlyPanelUnits(null);
 $("facSel").addEventListener("change",()=>buildMachOptions(true));
@@ -2946,21 +3320,29 @@ function loadOcctWasm(){
   if(occtInstPromise) return occtInstPromise;
   occtInstPromise = new Promise((resolve, reject)=>{
     const startOcct=()=>{
-      if(typeof window.occtimportjs !== "function"){ reject(new Error("occt-import-js 未匯出建構函式")); return; }
+      if(typeof window.occtimportjs !== "function"){ return Promise.reject(new Error("occt-import-js 未匯出建構函式")); }
       const opts={ locateFile: f => `./occt-import-js/${f}` };
       if(window.__OCCT_WASM_B64_PARTS && window.__OCCT_WASM_B64_PARTS.length===6){
         const bin=atob(window.__OCCT_WASM_B64_PARTS.join("")); const bytes=new Uint8Array(bin.length);
         for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
         opts.wasmBinary=bytes;
       }
-      window.occtimportjs(opts).then(resolve).catch(reject);
+      return window.occtimportjs(opts);
     };
-    if(typeof window.occtimportjs === "function" && window.__OCCT_WASM_B64_PARTS && window.__OCCT_WASM_B64_PARTS.length===6){ startOcct(); return; }
+    if(typeof window.occtimportjs === "function" && window.__OCCT_WASM_B64_PARTS && window.__OCCT_WASM_B64_PARTS.length===6){ startOcct().then(resolve).catch(reject); return; }
     const loadScript=src=>new Promise((res,rej)=>{ const sc=document.createElement("script"); sc.src=src; sc.onload=res; sc.onerror=rej; document.head.appendChild(sc); });
-    [1,2,3,4,5,6].reduce((pr,i)=>pr.then(()=>loadScript(`./occt-import-js/occt-wasm-data-${i}.js`)).catch(()=>null),Promise.resolve())
+    let loadedParts=0;
+    [1,2,3,4,5,6].reduce((pr,i)=>pr.then(()=>loadScript(`./occt-import-js/occt-wasm-data-${i}.js`).then(()=>{ loadedParts++; }).catch(()=>null)),Promise.resolve())
       .then(()=> typeof window.occtimportjs === "function" ? null : loadScript("./occt-import-js/occt-import-js.js"))
       .then(startOcct)
-      .catch(()=>reject(new Error("無法載入 ./occt-import-js/occt-import-js.js（請透過 HTTP 伺服器開啟或確認 WASM 目錄）")));
+      .then(resolve)
+      .catch(()=>{
+        if(loadedParts<6){
+          reject(new Error(`WASM 分片載入失敗（已載入 ${loadedParts}/6 片；若於 Hugging Face Space 環境受限，請改用 GitHub Pages 版開啟：https://wind910715.github.io/qte-injection/），頁面仍可手動輸入規格計算`));
+        } else {
+          reject(new Error("無法載入 ./occt-import-js/occt-import-js.js（請透過 HTTP 伺服器開啟或確認 WASM 目錄）"));
+        }
+      });
   }).catch(err=>{ occtInstPromise=null; throw err; });
   return occtInstPromise;
 }
@@ -3043,11 +3425,12 @@ function parseStepOcctWorker(buf, deflection, timeoutMs){
       "  var d=e.data;",
       "  try{",
       "    self.window=self;",
-      "    for(var i=1;i<=6;i++){ try{ importScripts(d.wasmBase+'occt-wasm-data-'+i+'.js'); }catch(e){} }",
+      "    var loadedParts=0;",
+      "    for(var i=1;i<=6;i++){ try{ importScripts(d.wasmBase+'occt-wasm-data-'+i+'.js'); loadedParts++; }catch(e){} }",
       "    importScripts(d.jsUrl);",
       "    var opts={locateFile:function(f){return d.wasmBase+f;}};",
       "    if(self.__OCCT_WASM_B64_PARTS && self.__OCCT_WASM_B64_PARTS.length===6){ var bin=atob(self.__OCCT_WASM_B64_PARTS.join('')); var wb=new Uint8Array(bin.length); for(var j=0;j<bin.length;j++) wb[j]=bin.charCodeAt(j); opts.wasmBinary=wb; }",
-      "    var occt=await self.occtimportjs(opts);",
+      "    var occt; try{ occt=await self.occtimportjs(opts); }catch(initErr){ if(loadedParts<6){ throw new Error('WASM 分片載入失敗（已載入 '+loadedParts+'/6 片；若於 Hugging Face Space 環境受限，請改用 GitHub Pages 版開啟：https://wind910715.github.io/qte-injection/），頁面仍可手動輸入規格計算'); } throw initErr; }",
       "    self.postMessage({type:'ready'});",
       "    var t0=Date.now();",
       "    var parsed=occt.ReadStepFile(d.buf,{linearUnit:'millimeter',linearDeflectionType:'bounding_box_ratio',linearDeflection:d.deflection,angularDeflection:0.5});",
@@ -4576,6 +4959,7 @@ function identifyRunnerGate(text,name,solids){
 function setTag(id,txt,cls){ const el=$(id); if(el){ el.textContent=txt||""; el.className="srctag"+(cls?" "+cls:""); } }
 $("stepFile").addEventListener("change",async()=>{
   const f=$("stepFile").files[0]; if(!f) return;
+  $("stepFile").value="";
   const gen=++occtParseGen;
   cancelActiveOcctParse();
   ocpExplicitWeight=false;
@@ -4679,7 +5063,7 @@ $("stepFile").addEventListener("change",async()=>{
       // 流動長度（嚴禁填長邊，改產品遮罩 BFS 測地距離）
       const fl=wasmRes.flowInfo;
       if(fl && fl.flowMm!=null){
-        setV("inFlow",fmt(fl.flowMm,1));
+        setV("inFlow",fmt(fl.flowMm,2));
         setTag("tag-inFlow",fl.mode==="geodesic_dijkstra_p95"?"BFS實測":"BFS估算",fl.mode==="geodesic_dijkstra_p95"?"meas":"");
       } else {
         setV("inFlow",""); setTag("tag-inFlow","無法判定","warn");
@@ -4895,10 +5279,10 @@ $("ocpGateJsonFile").addEventListener("change",async()=>{
 });
 
 /* ---- 計算與 HMI 欄位對映（v332：移除紅圈 KPI/檢查結果與複製/匯出按鈕；保留底層判定與鎖模力不足預警） ---- */
-let lastResult=null, lastEngineOut=null, lastContract=null, lastClampWarning=null, lastHasRunCalc=false;
+let lastResult=null, lastEngineOut=null, lastContract=null, lastClampWarning=null, lastClampPhysics=null, lastClampDivergence=null, lastHasRunCalc=false;
 /* 新產品/清除後舊參數失效:HMI 清空、badge 明示、last* 歸零,不得新舊混顯 */
 function invalidateCalcResults(badgeTxt){
-  lastResult=null; lastEngineOut=null; lastContract=null; lastHasRunCalc=false;
+  lastResult=null; lastEngineOut=null; lastContract=null; lastClampPhysics=null; lastClampDivergence=null; lastHasRunCalc=false;
   if(typeof clearHmiCells==="function") clearHmiCells();
   const b=$("fitBadge");
   if(b){ b.textContent=badgeTxt||"尚未計算"; b.className="fitbadge"; }
@@ -4925,29 +5309,136 @@ function clearHmiCells(){
   if($("holdPanelZh")) $("holdPanelZh").textContent="保壓控制";
 }
 
+const RUNNER_SRC_ZH = Object.freeze({
+  explicit_zero_hot_or_unmeasured: "熱流道或未量測（0）",
+  user_input_explicit_zero: "使用者輸入（0）",
+  user_input_total_cold_runner: "使用者輸入（冷流道全部模穴合計）",
+  INVALID_NEGATIVE_OR_NAN: "輸入無效（負值或非數字）"
+});
+
+function renderRunnerProjFieldState(parsed){
+  const inp=$("inRunnerProj"), errEl=$("runnerProjErr"), tag=$("tag-inRunnerProj");
+  if(!parsed.valid){
+    if(inp){ inp.classList.add("field-invalid"); inp.setAttribute("aria-invalid","true"); }
+    if(errEl){ errEl.hidden=false; errEl.textContent=`INVALID_RUNNER_INPUT：${parsed.error}`; }
+    if(tag){ tag.textContent="輸入錯誤"; tag.className="srctag man"; }
+  } else {
+    if(inp){ inp.classList.remove("field-invalid"); inp.removeAttribute("aria-invalid"); }
+    if(errEl){ errEl.hidden=true; errEl.textContent=""; }
+    if(tag){
+      if(parsed.source==="user_input_total_cold_runner"){ tag.textContent="使用者輸入"; tag.className="srctag man"; }
+      else if(parsed.source==="user_input_explicit_zero"){ tag.textContent="明確為 0"; tag.className="srctag meas"; }
+      else { tag.textContent=""; tag.className="srctag"; }
+    }
+  }
+}
+
 function updateClampWarning(){
-  const bar=$("clampWarnBar");
+  const bar=$("clampWarnBar"), physCard=$("clampPhysicsCard"), divBar=$("clampDivergenceBar");
   const machRaw=MACHINES[$("machSel").value]||null;
   const ton=machRaw?parsePos(machRaw.tonnage_T):null;
   const aProj=parsePos($("inProj").value); /* UI 空值就是空值,不復活舊 CAD 投影 */
   const cavRaw=$("inCav").value.trim();
   const nCav=(cavRaw!=="" && Number.isInteger(Number(cavRaw)) && Number(cavRaw)>=1)?Number(cavRaw):null;
+  const runnerRaw=$("inRunnerProj")?$("inRunnerProj").value:"";
+  const runnerParsed=parseTotalRunnerAreaCm2(runnerRaw);
+  renderRunnerProjFieldState(runnerParsed);
+
   const res=evaluateClampingForceWarning({ A_proj_cm2:aProj, n_cavities:nCav, tonnage_T:ton });
   lastClampWarning=res;
-  if(!bar) return res;
-  if(res.show){
-    bar.hidden=false;
-    bar.className="clamp-warn "+res.level;
-    bar.textContent=res.text;
-  } else {
-    bar.hidden=true;
-    bar.className="clamp-warn";
-    bar.textContent="";
+
+  // Tier 2 Physics v6.34 (strictly separated from Tier 1)
+  const rec=getSelectedGradeRecord();
+  const sim=rec.t?resolveTdsWithSim(rec.t):null;
+  const eff=sim?sim.eff:rec;
+  const lMm=parsePos($("inL").value);
+  const wMm=parsePos($("inW").value);
+  const tMm=parsePos($("inT").value);
+  const lGate=parsePos($("inFlow").value);
+  const machId=machRaw
+    ? [machRaw.factory, machRaw.vendor, machRaw.tonnage_T?machRaw.tonnage_T+"T":""].filter(Boolean).join("_")
+    : null;
+  const phys=evaluateClampingForcePhysicsV634({
+    A_proj_cm2: aProj,
+    n_cavities: nCav,
+    A_runner_total_cm2: runnerRaw,
+    L_mm: lMm,
+    W_mm: wMm,
+    t_mm: tMm,
+    L_gate_mm: lGate,
+    resin_family: eff && eff.family ? eff.family : null,
+    gf_pct: (eff && typeof eff.gf_pct==="number" && Number.isFinite(eff.gf_pct)) ? eff.gf_pct : 0,
+    k_visc: 1.0,
+    machine_id: machId,
+    tonnage_T: ton
+  });
+  lastClampPhysics=phys;
+  const div=evaluateDualTierDivergenceNote(res, phys);
+  lastClampDivergence=div;
+
+  if(bar){
+    if(res.show){
+      bar.hidden=false;
+      bar.className="clamp-warn "+res.level;
+      bar.textContent=res.text;
+    } else {
+      bar.hidden=true;
+      bar.className="clamp-warn";
+      bar.textContent="";
+    }
+  }
+  if(physCard){
+    if(phys.status==="INVALID_RUNNER_INPUT"){
+      physCard.hidden=false;
+      physCard.className="clamp-dual bad";
+      physCard.innerHTML=
+        `<div class="clamp-dual-head"><span class="clamp-dual-title">層級 2 物理估算（v6.34 公式）</span>`+
+        `<span class="clamp-dual-tag">INVALID_RUNNER_INPUT</span></div>`+
+        `<div class="field-err" style="margin-top:0">${esc(phys.error)}</div>`;
+    } else if(phys.status==="OK_PROVISIONAL_COEFF"){
+      const srcZh=RUNNER_SRC_ZH[phys.A_runner_source]||phys.A_runner_source;
+      const utilTxt=phys.utilization_pct!=null?`（佔機台 ${phys.utilization_pct.toFixed(1)}%${phys.within_80pct_selection_rule?" ≤ 80% 選機線":" > 80% 選機線"}）`:"";
+      const gateTxt=phys.L_gate_source==="measured"?"量測流長":"暫定上限 max(L,W)";
+      physCard.hidden=false;
+      physCard.className="clamp-dual";
+      physCard.innerHTML=
+        `<div class="clamp-dual-head">`+
+          `<span class="clamp-dual-title">層級 2 物理估算（v6.34 公式｜係數 0.65 待校正 provisional）</span>`+
+          `<span class="clamp-dual-tag">${esc(phys.formula_version)}</span>`+
+        `</div>`+
+        `<div class="clamp-dual-grid">`+
+          `<div class="clamp-dual-box"><div class="k">${phys.L_gate_source==="measured"?"主值（量測流長）":"上限主值"}</div>`+
+            `<div class="v">${phys.F_req_t.toFixed(2)} ton ${esc(utilTxt)}</div>`+
+            `<div class="sub">L_gate=${phys.L_gate_mm.toFixed(2)} mm（${gateTxt}）· L/t=${phys.L_over_t_gate.toFixed(2)} · P_cav=${phys.P_cav_MPa.toFixed(2)} MPa · P_avg=${phys.P_avg_MPa.toFixed(2)} MPa</div></div>`+
+          `<div class="clamp-dual-box"><div class="k">中心進膠對照（L/2）</div>`+
+            `<div class="v">${phys.F_req_center_gate_t.toFixed(2)} ton</div>`+
+            `<div class="sub">L/2=${phys.L_gate_center_mm.toFixed(2)} mm · L/t=${phys.L_over_t_center.toFixed(2)} · P_cav=${phys.P_cav_center_MPa.toFixed(2)} MPa</div></div>`+
+          `<div class="clamp-dual-box"><div class="k">投影面積與流道來源</div>`+
+            `<div class="v">${phys.A_total_mm2.toFixed(0)} mm²（${(phys.A_total_mm2/100).toFixed(2)} cm²）</div>`+
+            `<div class="sub">產品 ${phys.A_part_total_mm2.toFixed(0)} mm²（${phys.n_cavities} 穴）＋冷流道合計 ${phys.A_runner_total_mm2.toFixed(0)} mm² · ${esc(srcZh)}［${esc(phys.A_runner_source)}］</div></div>`+
+          `<div class="clamp-dual-box"><div class="k">Legacy 峰值對照（未乘 0.65）</div>`+
+            `<div class="v">${phys.legacy_F_req_t.toFixed(2)} ton</div>`+
+            `<div class="sub">Legacy：A(mm²) × P_cav / 9806.65（主值已乘 0.65）</div></div>`+
+        `</div>`;
+    } else {
+      physCard.hidden=true;
+      physCard.className="clamp-dual";
+      physCard.innerHTML="";
+    }
+  }
+  if(divBar){
+    if(div){
+      divBar.hidden=false;
+      divBar.textContent=div.message;
+    } else {
+      divBar.hidden=true;
+      divBar.textContent="";
+    }
   }
   return res;
 }
 
-["inCav","inProj"].forEach(id=>{
+["inCav","inProj","inRunnerProj","inL","inW","inT","inFlow"].forEach(id=>{
   const el=$(id);
   if(el){ el.addEventListener("input",updateClampWarning); el.addEventListener("change",updateClampWarning); }
 });
@@ -4999,16 +5490,60 @@ function buildCurrentContractV1(){
     n_cavities: nCav,
     n_gates: nGates,
     gate_dia: gateDia,
+    A_runner_total_cm2: $("inRunnerProj") ? $("inRunnerProj").value : "",
+    L_gate_mm: lEff,
     v_orig_cm3: (volPart!=null && volRun!=null && !(nCav>1) && baseContract.volume_conservation)
       ? baseContract.volume_conservation.v_orig_cm3 : null
   });
 }
 
+function clearInputValidationUi(){
+  ["inL","inW","inH","inT","inVol","inRunnerVol","inSurfArea","inFlow","inGateCnt","inCav","inRunnerProj"].forEach(id=>{
+    const el=$(id); if(el){ el.classList.remove("field-invalid"); el.removeAttribute("aria-invalid"); }
+  });
+  const vb=$("inputValBar"); if(vb){ vb.hidden=true; vb.className="input-val-bar"; vb.innerHTML=""; }
+}
+function showInputValidationBar(level, title, items){
+  const vb=$("inputValBar"); if(!vb) return;
+  vb.hidden=false;
+  vb.className="input-val-bar "+level;
+  vb.innerHTML=`<div>${esc(title)}</div>`+(items.length?`<ul>${items.map(it=>`<li>${esc(it)}</li>`).join("")}</ul>`:"");
+}
 function runCalculation(){
+  clearInputValidationUi();
   const rawStr=id=>{ const el=$(id); return el?el.value.trim():""; };
+  const markBad=(id, msg)=>{
+    const el=$(id); if(el){ el.classList.add("field-invalid"); el.setAttribute("aria-invalid","true"); }
+    invalidItems.push(msg);
+  };
+  const invalidItems=[];
+  const posChecks=[["inL","長 (mm)"],["inW","寬 (mm)"],["inT","平均肉厚 (mm)"],["inVol","產品體積 (cm³/穴)"],["inSurfArea","總面積 (cm²)"],["inFlow","流動長度 (mm)"]];
+  posChecks.forEach(([id,lbl])=>{
+    const v=rawStr(id); if(v==="") return;
+    const n=Number(v);
+    if(!Number.isFinite(n) || n<=0) markBad(id,`${lbl} 必須為大於 0 的數字`);
+  });
+  [["inH","高 (mm)"],["inRunnerVol","流道體積 (cm³/模)"]].forEach(([id,lbl])=>{
+    const v=rawStr(id); if(v==="") return;
+    const n=Number(v);
+    if(!Number.isFinite(n) || n<0) markBad(id,`${lbl} 不得為負值或非數字`);
+  });
   const cavRaw=rawStr("inCav");
-  if(cavRaw!=="" && (!isFinite(Number(cavRaw)) || Number(cavRaw)<1 || !Number.isInteger(Number(cavRaw)))){
+  if(cavRaw!=="" && (!Number.isFinite(Number(cavRaw)) || Number(cavRaw)<1 || !Number.isInteger(Number(cavRaw)))){
+    markBad("inCav","模穴數必須為大於等於 1 的整數");
+  }
+  const gcRaw=rawStr("inGateCnt");
+  if(gcRaw!=="" && (!Number.isFinite(Number(gcRaw)) || Number(gcRaw)<0 || !Number.isInteger(Number(gcRaw)))){
+    markBad("inGateCnt","進膠點數必須為大於等於 0 的整數");
+  }
+  const runnerParsed=parseTotalRunnerAreaCm2($("inRunnerProj")?$("inRunnerProj").value:"");
+  if(!runnerParsed.valid){
+    markBad("inRunnerProj",`INVALID_RUNNER_INPUT：${runnerParsed.error}`);
+  }
+  if(invalidItems.length){
     clearHmiCells();
+    $("fitBadge").textContent="輸入錯誤"; $("fitBadge").className="fitbadge fail";
+    showInputValidationBar("bad","請先修正以下無效輸入（不以預設值冒充）：",invalidItems);
     updateClampWarning();
     return;
   }
@@ -5114,10 +5649,13 @@ function runCalculation(){
   // 缺輸入不可顯示「正常」讓使用者以為按了沒反應：明示缺什麼，
   // 已能算的起始參數照出（料溫/冷卻/射壓射速/保壓），位置等產品體積補齊。
   const missingInputs=[];
-  if(!rec.grade) missingInputs.push("塑料");
-  if(!machObj) missingInputs.push("機台");
-  if(volPart==null) missingInputs.push("產品體積");
+  const missingDetails=[];
+  if(!rec.grade){ missingInputs.push("塑料"); missingDetails.push("未選塑料（請於「1 塑料」搜尋或選擇牌號）"); }
+  if(!machObj){ missingInputs.push("機台"); missingDetails.push("未選機台（請於「3 機台」搜尋或選擇機台）"); }
+  if(volPart==null){ missingInputs.push("產品體積"); missingDetails.push("缺產品體積（請上傳 3D STEP 或手動輸入產品體積 cm³/穴）"); }
+  if(spec.hasMachine && spec.missingSpec){ missingDetails.push("所選機台缺銘牌最大射壓／最大射速規格（相關壓力／射速不猜值）"); }
   if(missingInputs.length) hasWarn=true;
+  if(missingDetails.length) showInputValidationBar("warn","尚缺以下欄位（不以預設值冒充，其餘可算參數已列出）：",missingDetails);
   const priorNotes=[];
   if(!part) priorNotes.push("件別無法判定，以 COVER 先驗");
   if(cavDefaulted) priorNotes.push("模穴無法判定，以 1 穴計算");
@@ -5199,11 +5737,58 @@ function runCalculation(){
   eng.pressure_columns={inj:injCols, hold:holdCols, machine_pmax_MPa:spec.oemPmax, panel_unit:spec.pressUnit};
   eng.gates=gates;
   lastInputs={oem_pmax_MPa:spec.oemPmax, oem_vmax_mm_s:spec.oemVmax, thin_wall:Boolean(Number($("thin_wall").value)), cavDefaulted, machSpec:spec, machSelected:Boolean(machObj)};
+  if(typeof window!=="undefined" && typeof window.innerWidth==="number" && window.innerWidth<=920){
+    const resEl=document.querySelector(".results");
+    if(resEl && typeof resEl.scrollIntoView==="function") resEl.scrollIntoView({behavior:"smooth", block:"nearest"});
+  }
 }
 
-window.__getEngineState = () => ({ contract: lastContract, engine: lastEngineOut, legacy: lastResult, clampWarning: lastClampWarning });
+function resetAllInputsOnly(){
+  occtParseGen++; cancelActiveOcctParse(); occtClearParseInFlight();
+  if($("stepCancelBtn")) $("stepCancelBtn").hidden=true;
+  ocpExplicitWeight=false;
+  if($("stepFile")) $("stepFile").value="";
+  if($("ocpGateJsonFile")) $("ocpGateJsonFile").value="";
+  resetStepMeasuredFields();
+  if($("inRunnerProj")) $("inRunnerProj").value="";
+  if($("stepClearBtn")) $("stepClearBtn").hidden=true;
+  if($("stepFileName")) $("stepFileName").textContent="—";
+  if($("stepStatus")) $("stepStatus").textContent="";
+  if($("stepSum")) $("stepSum").textContent="產品：—";
+  ["part","runnerSysSel","gateSel","n_cavities"].forEach(id=>setV(id,""));
+  if($("inGateDiaText")) $("inGateDiaText").textContent="—";
+  if($("runnerSysText")) $("runnerSysText").textContent="—";
+  if($("gradeSearch")) $("gradeSearch").value="";
+  if($("gradeSearchRes")) $("gradeSearchRes").innerHTML="";
+  gradeSrchItems=[]; gradeSrchIdx=-1;
+  if($("venSel")) $("venSel").value="";
+  gradeIdx=""; if($("gradeSel")) $("gradeSel").value="";
+  buildGradeOptions();
+  clearMatState();
+  if($("machSearch")) $("machSearch").value="";
+  if($("machSearchRes")) $("machSearchRes").innerHTML="";
+  machSrchItems=[]; machSrchIdx=-1;
+  if($("facSel")) $("facSel").value="";
+  if($("machSel")) $("machSel").value="";
+  buildMachOptions(false);
+  clearMachState(true);
+  lastClampWarning=null;
+  clearInputValidationUi();
+  invalidateCalcResults("尚未計算");
+  updateClampWarning();
+}
+
+window.__getEngineState = () => ({
+  contract: lastContract,
+  engine: lastEngineOut,
+  legacy: lastResult,
+  clampWarning: lastClampWarning,
+  clampPhysics: lastClampPhysics,
+  clampDivergence: lastClampDivergence,
+  calibrationSnapshot: (lastClampPhysics && lastClampPhysics.calibration_snapshot) ? lastClampPhysics.calibration_snapshot : null
+});
 $("calcExportBtn").addEventListener("click", runCalculation);
-$("resetBtn").addEventListener("click",()=>location.reload());
+$("resetBtn").addEventListener("click", resetAllInputsOnly);
 
 /* ---- 分頁切換與第二頁：成型條件卡唯讀調閱（樹狀分類＋右欄詳情） ---- */
 (function(){
@@ -5236,6 +5821,9 @@ $("resetBtn").addEventListener("click",()=>location.reload());
   let rawDs=null, allCards=[], filteredCards=[], treeIndex=null;
   const expandedSeries=new Set();
   const expandedParts=new Set();
+  const PART_CHUNK=60, LIST_CHUNK=60;
+  const partLimits=new Map();
+  let listLimit=LIST_CHUNK;
   let selSeries=null, selCat=null, selCardIdx=null, searchTimer=null;
 
   const valOrDash = v => (v!=null && String(v).trim()!=="") ? String(v).trim() : "—";
@@ -5257,7 +5845,7 @@ $("resetBtn").addEventListener("click",()=>location.reload());
       `<option value="TEXTURE">咬花（${finishCounts.TEXTURE}）</option>` +
       `<option value="UNMARKED">未標示（${finishCounts.UNMARKED}）</option>`;
 
-    expandedSeries.clear(); expandedParts.clear();
+    expandedSeries.clear(); expandedParts.clear(); partLimits.clear(); listLimit=LIST_CHUNK;
     selSeries=null; selCat=null; selCardIdx=null;
     applyFilters(false);
   }
@@ -5273,10 +5861,13 @@ $("resetBtn").addEventListener("click",()=>location.reload());
     if($("cardsCount")) $("cardsCount").textContent=`顯示 ${filteredCards.length.toLocaleString()}／${allCards.length.toLocaleString()} 卡`;
 
     if(autoExpand && hasActiveQuery()){
-      expandedSeries.clear(); expandedParts.clear();
+      expandedSeries.clear(); expandedParts.clear(); partLimits.clear(); listLimit=LIST_CHUNK;
+      const expandLeaves=(filteredCards.length<=120);
       for(const s of treeIndex.series){
         expandedSeries.add(s.name);
-        for(const ct of s.cats) expandedParts.add(partKey(s.name, ct.key));
+        if(expandLeaves){
+          for(const ct of s.cats) expandedParts.add(partKey(s.name, ct.key));
+        }
       }
     }
     if(selCardIdx!=null && !filteredCards.some(c=>c._idx===selCardIdx)) selCardIdx=null;
@@ -5322,8 +5913,10 @@ $("resetBtn").addEventListener("click",()=>location.reload());
             `</button>`
           );
           if(pOpen){
+            const lim=partLimits.get(pk)||PART_CHUNK;
+            const shown=ct.cards.slice(0,lim);
             parts.push(`<div class="ct-cards">`);
-            for(const c of ct.cards){
+            for(const c of shown){
               const cAct=(selCardIdx===c._idx);
               const label=`${c.mold_disp} · ${c.fac_short} · ${c.date_norm||"—"}${c.surface_finish_label?` · [${c.surface_finish_label}]`:""}`;
               parts.push(
@@ -5331,6 +5924,9 @@ $("resetBtn").addEventListener("click",()=>location.reload());
                 `<span class="ct-name">${esc(label)}</span>` +
                 `</button>`
               );
+            }
+            if(ct.cards.length>lim){
+              parts.push(`<button type="button" class="ct-more" data-act="more-part" data-series="${esc(s.name)}" data-cat="${esc(ct.key)}">顯示更多（尚餘 ${ct.cards.length-lim} 張）</button>`);
             }
             parts.push(`</div>`);
           }
@@ -5451,12 +6047,13 @@ $("resetBtn").addEventListener("click",()=>location.reload());
         box.innerHTML=
           `<div class="cd-head"><div><h2>${esc(selSeries)} · ${esc(cObj.label)}</h2><div class="cd-sub">${cObj.count} 張卡</div></div></div>` +
           `<div class="cd-list">` +
-          cObj.cards.map(c=>
+          cObj.cards.slice(0,listLimit).map(c=>
             `<button type="button" class="cd-item" data-list-idx="${c._idx}">` +
               `<div class="cd-item-top"><span>${esc(c.mold_disp)}</span></div>` +
-              `<div class="cd-item-meta">${esc(c.fac_disp)}${c.surface_finish_label?` · <span class="finish-badge finish-${esc(c.surface_finish)}">${esc(c.surface_finish_label)}</span>`:""} · ${esc(c.brand_disp)} ${esc(c.ton?c.ton+"T":"")} · ${esc(valOrDash(c.mat))} · ${esc(c.date_norm||"—")} · ${esc(valOrDash(c.stage))}</div>` +
+              `<div class="cd-item-meta">${esc(c.fac_disp)}${c.surface_finish_label?` · <span class="finish-badge finish-${esc(c.surface_finish)}">${esc(c.surface_finish_label)}</span>`:""} · ${esc(c.brand_disp)} ${esc(c.ton?c.ton+"T":"")} · ${esc(valOrDash(c.mat))} · ${esc(c.date_norm||"—")}</div>` +
             `</button>`
           ).join("") +
+          (cObj.cards.length>listLimit?`<button type="button" class="ct-more" data-list-more="1">顯示更多（尚餘 ${cObj.cards.length-listLimit} 張）</button>`:"") +
           `</div>`;
         return;
       }
@@ -5481,7 +6078,11 @@ $("resetBtn").addEventListener("click",()=>location.reload());
       expandedSeries.add(s);
       if(expandedParts.has(pk) && selSeries===s && selCat===cat && selCardIdx===null) expandedParts.delete(pk);
       else expandedParts.add(pk);
-      selSeries=s; selCat=cat; selCardIdx=null;
+      selSeries=s; selCat=cat; selCardIdx=null; listLimit=LIST_CHUNK;
+    } else if(act==="more-part"){
+      const cat=btn.dataset.cat, pk=partKey(s, cat);
+      partLimits.set(pk,(partLimits.get(pk)||PART_CHUNK)+PART_CHUNK);
+      renderTree(); return;
     } else if(act==="card"){
       const idx=Number(btn.dataset.idx);
       const c=allCards.find(x=>x._idx===idx);
@@ -5500,6 +6101,8 @@ $("resetBtn").addEventListener("click",()=>location.reload());
       if(c){ selSeries=c.form_disp; selCat=c.cat; selCardIdx=idx; expandedSeries.add(selSeries); expandedParts.add(partKey(selSeries, selCat)); renderTree(); renderDetail(); }
       return;
     }
+    const lm=e.target.closest("button[data-list-more]");
+    if(lm){ listLimit+=LIST_CHUNK; renderDetail(); return; }
     const li=e.target.closest("button[data-list-idx]");
     if(li){
       const idx=Number(li.dataset.listIdx);
@@ -5516,7 +6119,7 @@ $("resetBtn").addEventListener("click",()=>location.reload());
   $("cardFilterClear").addEventListener("click", ()=>{
     $("cardSearch").value="";
     $("cardFinishSel").value="";
-    expandedSeries.clear(); expandedParts.clear();
+    expandedSeries.clear(); expandedParts.clear(); partLimits.clear(); listLimit=LIST_CHUNK;
     selSeries=null; selCat=null; selCardIdx=null;
     applyFilters(false);
   });
