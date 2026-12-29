@@ -2363,9 +2363,15 @@ function expandCardsDataset(dataset) {
     const finishIsB = o.cat === "B";
     const finishIsABCD = ["A","B","C","D"].includes(o.cat);
     // 使用者定版(2026-12-29):0PD是噴漆,僅套未標示,不覆寫B件咬花與直接標示咬花(衝突保留原標示)
+    // 使用者定版(2026-12-29更正):X8系列全都咬花,含X8V/X8W及所有X8開頭;覆寫原噴漆標示衝突(X8U D件14筆)
+    const finishIsX8 = finishIsABCD && String(o.series_disp||"").trim().toUpperCase().startsWith("X8");
+    // 使用者定版(2026-12-29):X6系列全都咬花直接寫入,含X6A/X6AA/X6BB等所有X6開頭;標籤統一「咬花」不加後綴
+    const finishIsX6 = finishIsABCD && String(o.series_disp||"").trim().toUpperCase().startsWith("X6");
+    // 使用者定版(2026-12-29):0PE/0PF的BASE(D件)也都是咬花直接寫入;標籤統一「咬花」不加後綴
+    const finishIs0PE0PFBase = finishIsABCD && ["0PE","0PF"].includes(String(o.series_disp||"").trim().toUpperCase()) && String(o.part||"").trim().toUpperCase() === "BASE";
     const finishIs0PDUnmarked = finishIsABCD && !finishIsB && String(o.series_disp||"").toUpperCase().includes("0PD") && !CARD_FINISH_PAINT_SEQ.has(finishSeq) && !CARD_FINISH_PAINT_INF_SEQ.has(finishSeq) && !CARD_FINISH_PAINT_CODE_SEQ.has(finishSeq) && !CARD_FINISH_TEXTURE_SEQ.has(finishSeq) && !CARD_FINISH_TEXTURE_INF_SEQ.has(finishSeq) && !CARD_FINISH_TEXTURE_DIRECT2_SEQ.has(finishSeq) && !CARD_FINISH_TEXTURE_CODE_SEQ.has(finishSeq);
-    o.surface_finish = !finishIsABCD ? "NA" : (finishIsB ? "TEXTURE" : ((CARD_FINISH_PAINT_SEQ.has(finishSeq)||CARD_FINISH_PAINT_INF_SEQ.has(finishSeq)||CARD_FINISH_PAINT_CODE_SEQ.has(finishSeq)) ? "PAINT" : ((CARD_FINISH_TEXTURE_SEQ.has(finishSeq)||CARD_FINISH_TEXTURE_INF_SEQ.has(finishSeq)||CARD_FINISH_TEXTURE_DIRECT2_SEQ.has(finishSeq)||CARD_FINISH_TEXTURE_CODE_SEQ.has(finishSeq)) ? "TEXTURE" : (finishIs0PDUnmarked ? "PAINT" : "UNMARKED"))));
-    o.surface_finish_label = !finishIsABCD ? "" : (finishIsB ? "咬花" : (CARD_FINISH_PAINT_SEQ.has(finishSeq) ? "噴漆" : ((CARD_FINISH_TEXTURE_SEQ.has(finishSeq)||CARD_FINISH_TEXTURE_DIRECT2_SEQ.has(finishSeq)) ? "咬花" : (CARD_FINISH_PAINT_CODE_SEQ.has(finishSeq) ? "噴漆（代碼判定）" : (CARD_FINISH_TEXTURE_CODE_SEQ.has(finishSeq) ? "咬花（代碼判定）" : (CARD_FINISH_PAINT_INF_SEQ.has(finishSeq) ? "噴漆（同模推斷）" : (CARD_FINISH_TEXTURE_INF_SEQ.has(finishSeq) ? "咬花（同模推斷）" : (finishIs0PDUnmarked ? "噴漆" : "未標示"))))))));
+    o.surface_finish = !finishIsABCD ? "NA" : ((finishIsB||finishIsX8||finishIsX6||finishIs0PE0PFBase) ? "TEXTURE" : ((CARD_FINISH_PAINT_SEQ.has(finishSeq)||CARD_FINISH_PAINT_INF_SEQ.has(finishSeq)||CARD_FINISH_PAINT_CODE_SEQ.has(finishSeq)) ? "PAINT" : ((CARD_FINISH_TEXTURE_SEQ.has(finishSeq)||CARD_FINISH_TEXTURE_INF_SEQ.has(finishSeq)||CARD_FINISH_TEXTURE_DIRECT2_SEQ.has(finishSeq)||CARD_FINISH_TEXTURE_CODE_SEQ.has(finishSeq)) ? "TEXTURE" : (finishIs0PDUnmarked ? "PAINT" : "UNMARKED"))));
+    o.surface_finish_label = !finishIsABCD ? "" : ((finishIsB||finishIsX8||finishIsX6||finishIs0PE0PFBase) ? "咬花" : (CARD_FINISH_PAINT_SEQ.has(finishSeq) ? "噴漆" : ((CARD_FINISH_TEXTURE_SEQ.has(finishSeq)||CARD_FINISH_TEXTURE_DIRECT2_SEQ.has(finishSeq)) ? "咬花" : (CARD_FINISH_PAINT_CODE_SEQ.has(finishSeq) ? "噴漆（代碼判定）" : (CARD_FINISH_TEXTURE_CODE_SEQ.has(finishSeq) ? "咬花（代碼判定）" : (CARD_FINISH_PAINT_INF_SEQ.has(finishSeq) ? "噴漆（同模推斷）" : (CARD_FINISH_TEXTURE_INF_SEQ.has(finishSeq) ? "咬花（同模推斷）" : (finishIs0PDUnmarked ? "噴漆" : "未標示"))))))));
     o.brand_disp = displayCardName(o.brand);
     const dispUnits = displayCardUnits(o);
     o.p_unit_disp = dispUnits.pUnit;
