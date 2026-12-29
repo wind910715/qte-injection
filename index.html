@@ -131,6 +131,11 @@
       .finish-seg input{ accent-color:var(--accent); margin:0; flex:none; }
       .finish-seg label:has(input:checked){ color:var(--accent-ink); background:var(--accent-soft); border-color:var(--accent); }
       .finish-note{ grid-column:1/-1; margin-top:-4px; }
+      .abs-te-note{ grid-column:1/-1; margin-top:-2px; padding:7px 9px; border-radius:7px; border:1px solid var(--warn); background:var(--warn-soft); color:var(--warn); font-weight:600; font-size:var(--fs-note); line-height:var(--lh-body); overflow-wrap:anywhere; }
+      .abs-te-note[hidden]{ display:none !important; }
+      .mold-te-bar{ margin:0 0 10px; padding:9px 12px; border-radius:8px; font-size:var(--fs-note); line-height:var(--lh-body); font-weight:600; border:1px solid var(--warn); background:var(--warn-soft); color:var(--warn); overflow-wrap:anywhere; }
+      .mold-te-bar.info{ border-color:var(--accent); background:var(--accent-soft); color:var(--accent-ink); }
+      .mold-te-bar[hidden]{ display:none !important; }
       @media (max-width:480px){ .finish-row{ grid-template-columns:1fr; } }
       .runner-proj-wrap{ margin-top:10px; padding-top:10px; border-top:1px dashed var(--line); }
       .field-err{ margin-top:4px; font-size:var(--fs-note); line-height:var(--lh-body); color:var(--bad); font-weight:700; overflow-wrap:anywhere; }
@@ -507,6 +512,7 @@
                     </div>
                   </fieldset>
                   <div class="note finish-note" id="finishMoldNote">咬花：母模 80–90℃、起始 85℃；公模 50–60℃、起始 55℃</div>
+                  <div class="note abs-te-note" id="absTeLockNote" role="note" hidden></div>
                 </div>
                 <div class="row2">
                   <label class="f"><span>產品體積 <span class="u">cm³／穴</span><span class="srctag" id="tag-inVol"></span></span><input type="number" id="inVol" min="0" step="any" inputmode="decimal" placeholder="—" /></label>
@@ -576,6 +582,7 @@
           <div id="clampWarnBar" class="clamp-warn" role="alert" hidden></div>
           <section id="clampPhysicsCard" class="clamp-dual" aria-label="層級 2 物理估算鎖模力" hidden></section>
           <div id="clampDivergenceBar" class="clamp-div" role="note" hidden></div>
+          <div id="moldTempTeBanner" class="mold-te-bar" role="note" hidden></div>
           <section class="card cond-card">
             <div class="cond-head">
               <h2>起始參數表</h2>
@@ -2743,6 +2750,389 @@ function buildCardsTreeIndex(cards) {
   return { total: cards.length, series, catTotals };
 }
 
+/* ---- v355 模溫定級定版規格與 ABS 低 HDT 頂出溫度 Te 鎖定（2026-12-29 結案版）----
+ * 說明：
+ * - 大小模型一律指「產品大小模型（吋數）」，非模具大小、非機台噸數。
+ * - 使用者定版：產品區不顯示寸別、不設尺寸欄；UI 僅留咬花／噴漆二選一（預設咬花），
+ *   畫面模溫起始維持 噴漆母模 75°C／咬花母模 85°C／公模 55°C。
+ * - 下表保留完整 6 組合大小分級與兩格歷史 FAIL（噴漆×中 8/22、咬花×小 106/189，區間不放寬）供規格對照與純函式驗證。
+ * - IMR 僅限第二頁條件卡標籤（seq 885 JT190180），產品區不新增 IMR 勾選、不自創 IMR 模溫級。
+ * - 硬性條款：ABS 類低 HDT 材料之頂出溫度 Te 依 HDT／TDS 鎖定，嚴禁隨噴漆母模降溫下修
+ *   （避免 1D Fourier 冷卻由 11.79 s 非單調暴增至 14.36 s；鎖定 Te=90°C 時 70/55°C=10.41 s、75/55°C=10.82 s）。
+ * - 零寫入紅線：不改正式引擎 molding_calc_engine.py 與 SKILL.md；精度 0/5、紅燈 0/8、聯合 0/441、盲測 DO_NOT_START。
+ */
+const V355_MOLD_TEMP_SPEC = Object.freeze({
+  version: "v355_final_2026-12-29",
+  size_model_definition: "product_size_inch",
+  paint: Object.freeze({
+    cav_range_C: Object.freeze([65, 75]),
+    core_range_C: Object.freeze([50, 60]),
+    core_start_C: 55,
+    ui_default_cav_C: 75,
+    by_size: Object.freeze({
+      small_le_14: Object.freeze({ cav_start_C: 70, status: "UNVERIFIED_EXTRAPOLATED", hits: 0, n: 0, hit_pct: null, note: "推估未驗證（n=0）" }),
+      mid_15_16: Object.freeze({ cav_start_C: 75, status: "FAIL_BELOW_THRESHOLD", hits: 8, n: 22, hit_pct: 36.4, note: "歷史 FAIL（8/22=36.4%，區間不放寬）" }),
+      large_ge_17: Object.freeze({ cav_start_C: 70, status: "PASS", hits: 50, n: 68, hit_pct: 73.5, note: "PASS（50/68=73.5%）" })
+    })
+  }),
+  texture: Object.freeze({
+    cav_range_C: Object.freeze([80, 90]),
+    core_range_C: Object.freeze([50, 60]),
+    core_start_C: 55,
+    ui_default_cav_C: 85,
+    by_size: Object.freeze({
+      small_le_14: Object.freeze({ cav_start_C: 80, status: "FAIL_BELOW_THRESHOLD", hits: 106, n: 189, hit_pct: 56.1, note: "歷史 FAIL（106/189=56.1%，區間不放寬）" }),
+      mid_15_16: Object.freeze({ cav_start_C: 85, status: "PASS", hits: 253, n: 282, hit_pct: 89.7, note: "PASS（253/282=89.7%）" }),
+      large_ge_17: Object.freeze({ cav_start_C: 85, status: "PASS", hits: 83, n: 91, hit_pct: 91.2, note: "PASS（83/91=91.2%）" })
+    })
+  }),
+  unlabeled_default: Object.freeze({
+    cav_range_C: Object.freeze([80, 90]),
+    cav_start_C: 85,
+    core_range_C: Object.freeze([50, 60]),
+    core_start_C: 55,
+    tag: "unspecified_default_conservative_80_90"
+  }),
+  imr_policy: "CARDS_TAG_ONLY_NO_PRODUCT_GRADE",
+  a_priori_thresholds_pct: Object.freeze({ paint_cav: 60.0, texture_cav: 75.0, core_50_60: 65.0, core_45_60_obs: 85.0 }),
+  abs_te_lock: Object.freeze({
+    rule: "LOCK_TE_BY_HDT_TDS_NEVER_DOWNGRADE_WITH_PAINT_CAVITY",
+    ref_cav_C: 85.0,
+    ref_core_C: 55.0,
+    te_floor_C: 90.0,
+    cooling_factor: 1.15,
+    default_alpha_mm2_s: 0.093
+  })
+});
+
+function resolveMoldTempGradeV355(opts) {
+  const o = opts || {};
+  const rawFinish = String(o.finish == null ? "" : o.finish).trim().toUpperCase();
+  if (rawFinish === "IMR") {
+    return {
+      status: "UNSUPPORTED_IMR_NO_PRODUCT_GRADE",
+      finish: "IMR",
+      cav_start_C: null,
+      core_start_C: null,
+      cav_range_C: null,
+      core_range_C: null,
+      size_inch: null,
+      size_class: null,
+      size_unfilled: true,
+      source: "imr_cards_only_no_product_grade",
+      cell_status: "UNSUPPORTED_IMR_NO_PRODUCT_GRADE",
+      label: "IMR",
+      note: "IMR 僅限條件卡標籤，產品區不自創模溫級"
+    };
+  }
+  const rawInch = o.product_size_inch;
+  let inch = null, size_class = null, size_unfilled = true;
+  if (rawInch !== null && rawInch !== undefined && String(rawInch).trim() !== "") {
+    const n = Number(String(rawInch).trim());
+    if (!Number.isFinite(n) || n <= 0) {
+      return {
+        status: "INVALID_SIZE_INCH",
+        finish: rawFinish || "UNLABELED",
+        cav_start_C: null,
+        core_start_C: null,
+        cav_range_C: null,
+        core_range_C: null,
+        size_inch: null,
+        size_class: null,
+        size_unfilled: true,
+        source: "invalid_size_inch",
+        cell_status: "INVALID_SIZE_INCH",
+        label: rawFinish || "未標示",
+        note: "產品尺寸（吋）無效，不猜大小模型"
+      };
+    }
+    inch = n;
+    size_unfilled = false;
+    size_class = n <= 14 ? "small_le_14" : (n < 17 ? "mid_15_16" : "large_ge_17");
+  }
+
+  const sizeLabelMap = {
+    small_le_14: "小產品模型（≤14吋）",
+    mid_15_16: "中產品模型（15–16吋）",
+    large_ge_17: "大產品模型（≥17吋）"
+  };
+
+  if (rawFinish === "" || rawFinish === "UNLABELED" || rawFinish === "UNSPECIFIED" || rawFinish === "UNMARKED") {
+    const def = V355_MOLD_TEMP_SPEC.unlabeled_default;
+    return {
+      status: "OK",
+      finish: "UNLABELED",
+      cav_start_C: def.cav_start_C,
+      core_start_C: def.core_start_C,
+      cav_range_C: [def.cav_range_C[0], def.cav_range_C[1]],
+      core_range_C: [def.core_range_C[0], def.core_range_C[1]],
+      size_inch: inch,
+      size_class,
+      size_unfilled,
+      source: def.tag,
+      cell_status: "OBSERVATION_ONLY_DEFAULT_80_90",
+      label: "未標示（保守級）",
+      size_txt: size_unfilled ? "尺寸未填" : sizeLabelMap[size_class],
+      note: `未標示預設保守級（${def.tag}）：母模 80–90℃、起始 85℃；公模 50–60℃、起始 55℃`
+    };
+  }
+
+  if (rawFinish === "PAINT") {
+    const spec = V355_MOLD_TEMP_SPEC.paint;
+    if (size_unfilled) {
+      return {
+        status: "OK",
+        finish: "PAINT",
+        cav_start_C: spec.ui_default_cav_C,
+        core_start_C: spec.core_start_C,
+        cav_range_C: [spec.cav_range_C[0], spec.cav_range_C[1]],
+        core_range_C: [spec.core_range_C[0], spec.core_range_C[1]],
+        size_inch: null,
+        size_class: null,
+        size_unfilled: true,
+        source: "user_selected_paint",
+        cell_status: "SIZE_UNFILLED_UI_DEFAULT",
+        label: "噴漆",
+        size_txt: "",
+        note: "噴漆：母模 65–75℃、起始 75℃；公模 50–60℃、起始 55℃"
+      };
+    }
+    const cell = spec.by_size[size_class];
+    const extra = cell.status === "UNVERIFIED_EXTRAPOLATED" ? "（推估未驗證，n=0）"
+      : (cell.status === "FAIL_BELOW_THRESHOLD" ? `（歷史 FAIL ${cell.hits}/${cell.n}=${cell.hit_pct}%，區間不放寬）` : "");
+    return {
+      status: "OK",
+      finish: "PAINT",
+      cav_start_C: cell.cav_start_C,
+      core_start_C: spec.core_start_C,
+      cav_range_C: [spec.cav_range_C[0], spec.cav_range_C[1]],
+      core_range_C: [spec.core_range_C[0], spec.core_range_C[1]],
+      size_inch: inch,
+      size_class,
+      size_unfilled: false,
+      source: "user_selected_paint",
+      cell_status: cell.status,
+      cell_hits: cell.hits,
+      cell_n: cell.n,
+      cell_hit_pct: cell.hit_pct,
+      label: "噴漆",
+      size_txt: sizeLabelMap[size_class],
+      note: `噴漆・${sizeLabelMap[size_class]}：母模 65–75℃、起始 ${cell.cav_start_C}℃${extra}；公模 50–60℃、起始 55℃`
+    };
+  }
+
+  if (rawFinish === "TEXTURE") {
+    const spec = V355_MOLD_TEMP_SPEC.texture;
+    if (size_unfilled) {
+      return {
+        status: "OK",
+        finish: "TEXTURE",
+        cav_start_C: spec.ui_default_cav_C,
+        core_start_C: spec.core_start_C,
+        cav_range_C: [spec.cav_range_C[0], spec.cav_range_C[1]],
+        core_range_C: [spec.core_range_C[0], spec.core_range_C[1]],
+        size_inch: null,
+        size_class: null,
+        size_unfilled: true,
+        source: "user_selected_texture",
+        cell_status: "SIZE_UNFILLED_UI_DEFAULT",
+        label: "咬花",
+        size_txt: "",
+        note: "咬花：母模 80–90℃、起始 85℃；公模 50–60℃、起始 55℃"
+      };
+    }
+    const cell = spec.by_size[size_class];
+    const extra = cell.status === "FAIL_BELOW_THRESHOLD"
+      ? `（歷史 FAIL ${cell.hits}/${cell.n}=${cell.hit_pct}%，區間不放寬）` : "";
+    return {
+      status: "OK",
+      finish: "TEXTURE",
+      cav_start_C: cell.cav_start_C,
+      core_start_C: spec.core_start_C,
+      cav_range_C: [spec.cav_range_C[0], spec.cav_range_C[1]],
+      core_range_C: [spec.core_range_C[0], spec.core_range_C[1]],
+      size_inch: inch,
+      size_class,
+      size_unfilled: false,
+      source: "user_selected_texture",
+      cell_status: cell.status,
+      cell_hits: cell.hits,
+      cell_n: cell.n,
+      cell_hit_pct: cell.hit_pct,
+      label: "咬花",
+      size_txt: sizeLabelMap[size_class],
+      note: `咬花・${sizeLabelMap[size_class]}：母模 80–90℃、起始 ${cell.cav_start_C}℃${extra}；公模 50–60℃、起始 55℃`
+    };
+  }
+
+  return {
+    status: "UNSUPPORTED_FINISH",
+    finish: rawFinish,
+    cav_start_C: null,
+    core_start_C: null,
+    cav_range_C: null,
+    core_range_C: null,
+    size_inch: inch,
+    size_class,
+    size_unfilled,
+    source: "unsupported_finish",
+    cell_status: "UNSUPPORTED_FINISH",
+    label: rawFinish,
+    note: "不支援的表面處理值"
+  };
+}
+
+function coolTime1DFourierV634(t_mm, alpha_mm2_s, Tm_C, Tw_C, Te_C) {
+  if (!(typeof t_mm === "number" && Number.isFinite(t_mm) && t_mm > 0)) return null;
+  if (!(typeof alpha_mm2_s === "number" && Number.isFinite(alpha_mm2_s) && alpha_mm2_s > 0)) return null;
+  if (!(typeof Tm_C === "number" && Number.isFinite(Tm_C))) return null;
+  if (!(typeof Tw_C === "number" && Number.isFinite(Tw_C))) return null;
+  if (!(typeof Te_C === "number" && Number.isFinite(Te_C))) return null;
+  if (!(Tm_C > Te_C && Te_C > Tw_C)) return null;
+  const factor = V355_MOLD_TEMP_SPEC.abs_te_lock.cooling_factor;
+  return factor * ((t_mm * t_mm) / (Math.PI * Math.PI * alpha_mm2_s)) * Math.log((4.0 / Math.PI) * (Tm_C - Tw_C) / (Te_C - Tw_C));
+}
+
+function evaluateAbsTeLockCoolingV355(inp) {
+  const x = inp || {};
+  const fam = String(x.family || "").trim().toUpperCase();
+  const hdt18 = pos(x.hdt_18_MPa_C);
+  const hdt045 = pos(x.hdt_045_MPa_C);
+  const cav = pos(x.cav_C) !== null ? pos(x.cav_C) : 85.0;
+  const core = pos(x.core_C) !== null ? pos(x.core_C) : 55.0;
+  const tMm = pos(x.t_mm);
+  const tmC = pos(x.Tm_C);
+  const alphaIn = pos(x.alpha_mm2_s);
+  const alpha = alphaIn !== null ? alphaIn : V355_MOLD_TEMP_SPEC.abs_te_lock.default_alpha_mm2_s;
+  const alphaSource = alphaIn !== null ? "input" : "v355_ref_0.093";
+  const moldMin = pos(x.mold_temp_min_C);
+  const moldMax = pos(x.mold_temp_max_C);
+  const finish = String(x.finish || "TEXTURE").trim().toUpperCase();
+
+  const Tw_base_C = 70.0;
+  const Tw_cur_C = (cav + core) / 2.0;
+  const is_abs_family = fam === "ABS" || fam.includes("ABS");
+  const is_low_hdt = hdt18 !== null && hdt18 < 100.0;
+  const hdt_basis = hdt18 !== null ? "1.8MPa" : (hdt045 !== null ? "0.45MPa_only_different_basis" : "missing");
+  const Te_hdt_minus_10 = hdt18 !== null ? (hdt18 - 10.0) : null;
+  const te_floor = V355_MOLD_TEMP_SPEC.abs_te_lock.te_floor_C;
+  const te_lock_applicable = (hdt18 !== null && Te_hdt_minus_10 < te_floor) || (fam === "ABS");
+  const Te_locked_C = hdt18 !== null ? Math.max(Te_hdt_minus_10, te_floor) : (fam === "ABS" ? te_floor : null);
+  const Te_if_downgraded_C = hdt18 !== null ? Math.max(Te_hdt_minus_10, cav + 5.0) : (fam === "ABS" ? Math.max(75.0, cav + 5.0) : null);
+  const te_downgrade_prevented = (Te_locked_C !== null && Te_if_downgraded_C !== null && Te_if_downgraded_C < Te_locked_C);
+
+  const r2 = v => (v === null || !Number.isFinite(v)) ? null : Number(v.toFixed(2));
+  const r1 = v => (v === null || !Number.isFinite(v)) ? null : Number(v.toFixed(1));
+  const pct = (val, base) => (val === null || base === null || base === 0) ? null : r1((val - base) / base * 100.0);
+
+  let cool_base_Tw70_s = null, cool_current_lockedTe_s = null;
+  let cool_paint75_Tw65_lockedTe_s = null, cool_paint70_Tw62_5_lockedTe_s = null;
+  let cool_if_downgraded_s = null, cool_paint70_if_downgraded_s = null;
+  let cool_delta_cur_pct = null, cool_delta_paint75_pct = null, cool_delta_paint70_pct = null, cool_delta_if_downgraded_pct = null;
+
+  if (tMm !== null && tmC !== null && Te_locked_C !== null) {
+    const rawBase = coolTime1DFourierV634(tMm, alpha, tmC, Tw_base_C, Te_locked_C);
+    const rawCur = coolTime1DFourierV634(tMm, alpha, tmC, Tw_cur_C, Te_locked_C);
+    const rawP75 = coolTime1DFourierV634(tMm, alpha, tmC, 65.0, Te_locked_C);
+    const rawP70 = coolTime1DFourierV634(tMm, alpha, tmC, 62.5, Te_locked_C);
+    const rawDownCur = Te_if_downgraded_C !== null ? coolTime1DFourierV634(tMm, alpha, tmC, Tw_cur_C, Te_if_downgraded_C) : null;
+    const teDown70 = hdt18 !== null ? Math.max(Te_hdt_minus_10, 75.0) : 75.0;
+    const rawDown70 = coolTime1DFourierV634(tMm, alpha, tmC, 62.5, teDown70);
+    cool_base_Tw70_s = r2(rawBase);
+    cool_current_lockedTe_s = r2(rawCur);
+    cool_paint75_Tw65_lockedTe_s = r2(rawP75);
+    cool_paint70_Tw62_5_lockedTe_s = r2(rawP70);
+    cool_if_downgraded_s = r2(rawDownCur);
+    cool_paint70_if_downgraded_s = r2(rawDown70);
+    cool_delta_cur_pct = pct(rawCur, rawBase);
+    cool_delta_paint75_pct = pct(rawP75, rawBase);
+    cool_delta_paint70_pct = pct(rawP70, rawBase);
+    cool_delta_if_downgraded_pct = pct(rawDownCur, rawBase);
+  }
+
+  let tds_cav_status = "TDS_MISSING", tds_core_status = "TDS_MISSING";
+  const tdsWarns = [];
+  if (moldMin !== null && moldMax !== null) {
+    if (cav > moldMax) {
+      tds_cav_status = "ABOVE_MAX";
+      tdsWarns.push(`母模起始 ${cav}℃ 高於牌號 TDS 模溫上限 ${moldMax}℃（僅警示不改起始值）`);
+    } else if (cav < moldMin) {
+      tds_cav_status = "BELOW_MIN";
+      tdsWarns.push(`母模起始 ${cav}℃ 低於牌號 TDS 模溫下限 ${moldMin}℃（僅警示不改起始值）`);
+    } else {
+      tds_cav_status = "IN_RANGE";
+    }
+    if (core > moldMax) {
+      tds_core_status = "ABOVE_MAX";
+      tdsWarns.push(`公模起始 ${core}℃ 高於牌號 TDS 模溫上限 ${moldMax}℃（僅警示不改起始值）`);
+    } else if (core < moldMin) {
+      tds_core_status = "BELOW_MIN";
+      tdsWarns.push(`公模起始 ${core}℃ 低於牌號 TDS 模溫下限 ${moldMin}℃（僅警示不改起始值）`);
+    } else {
+      tds_core_status = "IN_RANGE";
+    }
+  }
+  const tds_warning_text = tdsWarns.join("；");
+
+  let ui_short_note = "", ui_message = "";
+  if (te_lock_applicable) {
+    const hdtTxt = hdt18 !== null ? `HDT 1.8MPa=${hdt18}℃` : (hdt045 !== null ? `僅 HDT 0.45MPa=${hdt045}℃（口徑不同）` : "缺 HDT 1.8MPa");
+    if (finish === "PAINT" && te_downgrade_prevented) {
+      ui_short_note = `ABS／低 HDT 頂出溫度 Te 依 HDT／TDS 鎖定 ${Te_locked_C}℃（不隨噴漆母模 ${cav}℃ 下修，避免冷卻異常暴增）`;
+      ui_message = `ABS／低 HDT 頂出溫度 Te 鎖定 ${Te_locked_C}℃（${hdtTxt}，不隨噴漆母模 ${cav}℃ 下修至 ${Te_if_downgraded_C}℃）`;
+      if (cool_base_Tw70_s !== null && cool_current_lockedTe_s !== null) {
+        const dSign = cool_delta_cur_pct >= 0 ? "+" : "";
+        const refTxt = alphaSource === "v355_ref_0.093" ? "，α=0.093 mm²/s 參考值" : "";
+        ui_short_note += `；理論冷卻 ${cool_base_Tw70_s.toFixed(2)}→${cool_current_lockedTe_s.toFixed(2)}s（${dSign}${cool_delta_cur_pct.toFixed(1)}%）`;
+        ui_message += `｜1D 理論冷卻（t=${tMm}mm${refTxt}）：鎖定 Te=${Te_locked_C}℃ 為 ${cool_current_lockedTe_s.toFixed(2)}s（較咬花 85/55 基準 ${cool_base_Tw70_s.toFixed(2)}s ${dSign}${cool_delta_cur_pct.toFixed(1)}%）；若誤下修至 ${Te_if_downgraded_C}℃ 將異常暴增至 ${cool_if_downgraded_s.toFixed(2)}s`;
+      }
+    } else {
+      ui_short_note = `ABS／低 HDT（${hdtTxt}）：頂出溫度 Te 依 HDT／TDS 鎖定 ${Te_locked_C}℃，切換噴漆降母模時不下修。`;
+      ui_message = `ABS／低 HDT 頂出溫度 Te 鎖定 ${Te_locked_C}℃（${hdtTxt}，依 HDT／TDS 定義鎖定，不隨噴漆母模降溫下修）`;
+      if (cool_base_Tw70_s !== null && cool_paint75_Tw65_lockedTe_s !== null && cool_paint70_Tw62_5_lockedTe_s !== null) {
+        const refTxt = alphaSource === "v355_ref_0.093" ? "，α=0.093 mm²/s 參考值" : "";
+        ui_message += `｜1D 理論冷卻對照（t=${tMm}mm${refTxt}）：85/55=${cool_base_Tw70_s.toFixed(2)}s、噴漆 75/55=${cool_paint75_Tw65_lockedTe_s.toFixed(2)}s、70/55=${cool_paint70_Tw62_5_lockedTe_s.toFixed(2)}s`;
+      }
+    }
+  }
+
+  return {
+    rule: V355_MOLD_TEMP_SPEC.abs_te_lock.rule,
+    family: fam || null,
+    is_abs_family,
+    is_low_hdt,
+    hdt_basis,
+    hdt_18_MPa_C: hdt18,
+    hdt_045_MPa_C: hdt045,
+    cav_C: cav,
+    core_C: core,
+    Tw_base_C,
+    Tw_cur_C,
+    te_lock_applicable,
+    te_downgrade_prevented,
+    Te_hdt_minus_10,
+    Te_locked_C,
+    Te_if_downgraded_C,
+    alpha_mm2_s: alpha,
+    alpha_source: alphaSource,
+    cool_base_Tw70_s,
+    cool_current_lockedTe_s,
+    cool_paint75_Tw65_lockedTe_s,
+    cool_paint70_Tw62_5_lockedTe_s,
+    cool_if_downgraded_s,
+    cool_paint70_if_downgraded_s,
+    cool_delta_cur_pct,
+    cool_delta_paint75_pct,
+    cool_delta_paint70_pct,
+    cool_delta_if_downgraded_pct,
+    tds_cav_status,
+    tds_core_status,
+    tds_warning_text,
+    ui_short_note,
+    ui_message
+  };
+}
+
 if (typeof module !== "undefined" && module.exports) module.exports = {
   calculate, normalizeBrand, normalizeHrVendor, assessCoolThermal, calcVmaxRouted,
   COMPLETE_TDS_GRADES, isCompleteTdsGrade, normGradeKey, classifyGateCluster,
@@ -2763,7 +3153,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = {
   parseCardDate, expandCardsDataset, filterCards, buildCardsTreeIndex,
   cardFormType, displayCardUnit, cardUnitNote, inferredCardUnits, displayCardUnits,
   displayCardName, parseCardMoldTemp, buildCardHmiModel,
-  cardStageSortKey, compareCardsByStage, sortSameMoldCards
+  cardStageSortKey, compareCardsByStage, sortSameMoldCards,
+  V355_MOLD_TEMP_SPEC, resolveMoldTempGradeV355, coolTime1DFourierV634, evaluateAbsTeLockCoolingV355
 };
 </script>
 <script id="moldingCardsDataScript">
@@ -3064,6 +3455,7 @@ function clearMatState(){
   setV("rho_melt","");
   setV("mat_fam","");
   if(!ocpExplicitWeight){ setV("part_g",""); setV("runner_g",""); }
+  try{ if(typeof updateMoldTempTeUi==="function") updateMoldTempTeUi({ showBanner:false }); }catch(e){}
 }
 function buildGradeOptions(){
   const ven=$("venSel").value, sel=$("gradeSel");
@@ -3171,6 +3563,7 @@ $("gradeSel").addEventListener("change",()=>{
   setV("mat_fam", deriveMatFam(eff));
   setV("rho_melt", eff.rho_melt!=null ? eff.rho_melt : "");
   try{ if(typeof updateClampWarning==="function") updateClampWarning(); }catch(e){}
+  try{ if(typeof updateMoldTempTeUi==="function") updateMoldTempTeUi({ showBanner:false }); }catch(e){}
   if(lastHasRunCalc) runCalculation();
 });
 
@@ -5312,10 +5705,11 @@ $("ocpGateJsonFile").addEventListener("change",async()=>{
 });
 
 /* ---- 計算與 HMI 欄位對映（v332：移除紅圈 KPI/檢查結果與複製/匯出按鈕；保留底層判定與鎖模力不足預警） ---- */
-let lastResult=null, lastEngineOut=null, lastContract=null, lastClampWarning=null, lastClampPhysics=null, lastClampDivergence=null, lastHasRunCalc=false;
+let lastResult=null, lastEngineOut=null, lastContract=null, lastClampWarning=null, lastClampPhysics=null, lastClampDivergence=null, lastMoldTempV355=null, lastHasRunCalc=false;
 /* 新產品/清除後舊參數失效:HMI 清空、badge 明示、last* 歸零,不得新舊混顯 */
 function invalidateCalcResults(badgeTxt){
-  lastResult=null; lastEngineOut=null; lastContract=null; lastClampPhysics=null; lastClampDivergence=null; lastHasRunCalc=false;
+  lastResult=null; lastEngineOut=null; lastContract=null; lastClampPhysics=null; lastClampDivergence=null; lastMoldTempV355=null; lastHasRunCalc=false;
+  const mtb=$("moldTempTeBanner"); if(mtb){ mtb.hidden=true; mtb.textContent=""; }
   if(typeof clearHmiCells==="function") clearHmiCells();
   const b=$("fitBadge");
   if(b){ b.textContent=badgeTxt||"尚未計算"; b.className="fitbadge"; }
@@ -5542,27 +5936,98 @@ function showInputValidationBar(level, title, items){
   vb.className="input-val-bar "+level;
   vb.innerHTML=`<div>${esc(title)}</div>`+(items.length?`<ul>${items.map(it=>`<li>${esc(it)}</li>`).join("")}</ul>`:"");
 }
-/* 表面處理勾選連動模溫定級（2026-12-29 使用者定版）:
-   寸別不顯示、無尺寸欄，模溫一律預設口徑:
-   噴漆母模65-75起始75;咬花母模80-90起始85;公模50-60起始55。 */
+/* 表面處理勾選連動模溫定級（2026-12-29 v355 使用者定版）:
+   寸別不顯示、無尺寸欄，UI 僅留咬花／噴漆二選一（預設咬花）:
+   噴漆母模65-75起始75;咬花母模80-90起始85;公模50-60起始55。
+   底層由 resolveMoldTempGradeV355() 與 evaluateAbsTeLockCoolingV355() 處理。 */
 function getSurfaceFinishMoldTemp(){
   const sel=document.querySelector('input[name="surfaceFinish"]:checked');
   const finish=sel?sel.value:"TEXTURE";
-  let cav=85, cavRange="80–90", label="咬花", source="default_texture_conservative_80_90";
-  if(finish==="PAINT"){
-    cavRange="65–75"; label="噴漆"; source="user_selected_paint"; cav=75;
-  }else if(finish==="TEXTURE"){
-    cavRange="80–90"; label="咬花"; source="user_selected_texture"; cav=85;
+  const g=resolveMoldTempGradeV355({ finish, product_size_inch:null });
+  return {
+    finish:g.finish, inch:null, sizeClass:null,
+    cav:g.cav_start_C, core:g.core_start_C,
+    cavRange:`${g.cav_range_C[0]}–${g.cav_range_C[1]}`,
+    coreRange:`${g.core_range_C[0]}–${g.core_range_C[1]}`,
+    label:g.label, sizeTxt:"", source:g.source,
+    cell_status:g.cell_status, note:g.note, spec:g
+  };
+}
+function updateMoldTempTeUi(opts){
+  const o=opts||{};
+  const moldTempSel=getSurfaceFinishMoldTemp();
+  const noteEl=$("absTeLockNote"), banEl=$("moldTempTeBanner");
+  const rec=typeof getSelectedGradeRecord==="function"?getSelectedGradeRecord():{grade:null,t:null};
+  if(!rec || !rec.grade){
+    lastMoldTempV355={ grade_spec:moldTempSel.spec, abs_te_lock:null };
+    if(noteEl){ noteEl.hidden=true; noteEl.textContent=""; }
+    if(banEl){ banEl.hidden=true; banEl.textContent=""; banEl.className="mold-te-bar"; }
+    return lastMoldTempV355;
   }
-  return {finish, inch:null, sizeClass:null, cav, core:55, cavRange, coreRange:"50–60", label, sizeTxt:"", source,
-    note:`${label}：母模 ${cavRange}℃、起始 ${cav}℃；公模 50–60℃、起始 55℃`};
+  const sim=rec.t?resolveTdsWithSim(rec.t):null;
+  const eff=sim?sim.eff:rec;
+  const tMm=num("inT");
+  const tmC=(o.Tm_C!=null && Number.isFinite(o.Tm_C))?o.Tm_C:(eff.melt_temp_max_C!=null?eff.melt_temp_max_C:null);
+  const teRes=evaluateAbsTeLockCoolingV355({
+    family: eff.family||null,
+    hdt_18_MPa_C: eff.hdt_18_MPa_C,
+    hdt_045_MPa_C: eff.hdt_045_MPa_C,
+    Tm_C: tmC,
+    t_mm: tMm,
+    alpha_mm2_s: o.alpha_mm2_s!=null?o.alpha_mm2_s:null,
+    cav_C: moldTempSel.cav,
+    core_C: moldTempSel.core,
+    mold_temp_min_C: eff.mold_temp_min_C,
+    mold_temp_max_C: eff.mold_temp_max_C,
+    finish: moldTempSel.finish
+  });
+  lastMoldTempV355={ grade_spec:moldTempSel.spec, abs_te_lock:teRes };
+  if(noteEl){
+    if(teRes.te_lock_applicable){
+      noteEl.hidden=false;
+      noteEl.textContent=teRes.ui_short_note;
+    } else {
+      noteEl.hidden=true;
+      noteEl.textContent="";
+    }
+  }
+  if(banEl){
+    if(o.showBanner){
+      const msgs=[];
+      let isWarn=false;
+      if(teRes.te_lock_applicable){ msgs.push(teRes.ui_message); isWarn=true; }
+      if(teRes.tds_warning_text){ msgs.push(teRes.tds_warning_text); isWarn=true; }
+      if(msgs.length){
+        banEl.hidden=false;
+        banEl.className="mold-te-bar"+(isWarn?"":" info");
+        banEl.textContent=msgs.join("｜");
+      } else {
+        banEl.hidden=true;
+        banEl.textContent="";
+        banEl.className="mold-te-bar";
+      }
+    } else {
+      banEl.hidden=true;
+      banEl.textContent="";
+      banEl.className="mold-te-bar";
+    }
+  }
+  return lastMoldTempV355;
 }
 function refreshSurfaceFinishNote(){
   const r=getSurfaceFinishMoldTemp();
   if($("finishMoldNote")) $("finishMoldNote").textContent=r.note;
+  updateMoldTempTeUi({ showBanner:lastHasRunCalc });
   return r;
 }
-document.querySelectorAll('input[name="surfaceFinish"]').forEach(el=>el.addEventListener("change",refreshSurfaceFinishNote));
+document.querySelectorAll('input[name="surfaceFinish"]').forEach(el=>el.addEventListener("change",()=>{
+  refreshSurfaceFinishNote();
+  if(lastHasRunCalc) runCalculation();
+}));
+if($("inT")){
+  $("inT").addEventListener("input",()=>updateMoldTempTeUi({ showBanner:lastHasRunCalc }));
+  $("inT").addEventListener("change",()=>updateMoldTempTeUi({ showBanner:lastHasRunCalc }));
+}
 refreshSurfaceFinishNote();
 
 function runCalculation(){
@@ -5724,11 +6189,14 @@ function runCalculation(){
   clearHmiCells();
   $("hvCoolT").textContent=Cool!=null?fmtInt(Cool):"—";
   $("hvBackP").textContent=formatPanelBackPress(eng.back_press_MPa, spec.hasMachine?spec.backPressUnit:"bar", spec.oemPmax);
-  const moldTempSel=refreshSurfaceFinishNote();
+  const moldTempSel=getSurfaceFinishMoldTemp();
+  if($("finishMoldNote")) $("finishMoldNote").textContent=moldTempSel.note;
+  const v355Mt=updateMoldTempTeUi({ showBanner:true, Tm_C:Tmelt });
   $("hvMoldCav").textContent=String(moldTempSel.cav);
   $("hvMoldCore").textContent=String(moldTempSel.core);
   eng.surface_finish={finish:moldTempSel.finish,size_inch:moldTempSel.inch,size_class:moldTempSel.sizeClass,
     mold_cavity_start_C:moldTempSel.cav,mold_core_start_C:moldTempSel.core,source:moldTempSel.source};
+  eng.mold_temp_v355=v355Mt;
   $("hvPosVP").textContent=VP!=null?fmtInt(VP):"—";
   for(let zi=0;zi<6;zi++){
     const el=$("hvZ"+zi);
@@ -5846,7 +6314,8 @@ window.__getEngineState = () => ({
   clampWarning: lastClampWarning,
   clampPhysics: lastClampPhysics,
   clampDivergence: lastClampDivergence,
-  calibrationSnapshot: (lastClampPhysics && lastClampPhysics.calibration_snapshot) ? lastClampPhysics.calibration_snapshot : null
+  calibrationSnapshot: (lastClampPhysics && lastClampPhysics.calibration_snapshot) ? lastClampPhysics.calibration_snapshot : null,
+  moldTempV355: lastMoldTempV355
 });
 $("calcExportBtn").addEventListener("click", runCalculation);
 $("resetBtn").addEventListener("click", resetAllInputsOnly);
