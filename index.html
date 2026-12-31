@@ -791,5 +791,30 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
   };
 })();
 </script>
+<script>
+/* v454: defect module only on parameter-calculation page; hidden on molding-condition-card page */
+(function(){
+  function syncDefectVisibility(){
+    var sec=document.getElementById('defectSection');
+    var cards=document.getElementById('tabCards');
+    if(!sec) return;
+    var onCards=!!(cards&&cards.classList.contains('on'));
+    sec.style.display=onCards?'none':'';
+    sec.setAttribute('aria-hidden',onCards?'true':'false');
+  }
+  document.addEventListener('click',function(e){
+    if(e.target&&e.target.closest&&e.target.closest('#tabCalc,#tabCards')) setTimeout(syncDefectVisibility,0);
+  },true);
+  new MutationObserver(function(muts){
+    for(var i=0;i<muts.length;i++){
+      var t=muts[i].target;
+      if(t&&(t.id==='tabCalc'||t.id==='tabCards')){syncDefectVisibility();return;}
+    }
+  }).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['class']});
+  document.addEventListener('qte-boot-done',syncDefectVisibility);
+  syncDefectVisibility();
+  window.__defectCalcOnly={sync:syncDefectVisibility};
+})();
+</script>
 </body>
 </html>
