@@ -11,123 +11,7 @@
 /* Item 4: Remove default temperature description under 咬花／噴漆 with zero flash */
 #finishMoldNote { display: none !important; }
 
-/* Item 2: Version record bar directly above main parameter panel (.cond-card) */
-#condVersionBar {
-  box-sizing: border-box;
-  width: 100%; max-width: 100%; min-width: 0;
-  background: #ffffff;
-  border: 1px solid #d5dbe3;
-  border-radius: 12px;
-  padding: 10px 12px;
-  margin-bottom: 10px;
-  color: #1e293b;
-  font-size: 13px;
-  line-height: 1.45;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-}
-#condVersionBar * { box-sizing: border-box; }
-.cv-top {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  gap: 8px 10px;
-}
-.cv-left {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
-  min-width: 0; flex: 1 1 220px;
-}
-.cv-title {
-  font-size: 13px; font-weight: 700; color: #0f172a; white-space: nowrap; margin-right: 2px;
-}
-#condVersionList {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0;
-}
-.cv-arrow { color: #94a3b8; font-size: 12px; user-select: none; }
-.cv-empty { font-size: 12.5px; color: #64748b; }
-.cv-pill {
-  appearance: none;
-  border: 1px solid #cbd5e1;
-  background: #f8fafc;
-  color: #334155;
-  border-radius: 999px;
-  padding: 4px 10px;
-  font-size: 12.5px;
-  font-weight: 600;
-  line-height: 1.25;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.cv-pill:hover { background: #e2e8f0; color: #0f172a; }
-.cv-pill.active {
-  background: #0284c7; border-color: #0284c7; color: #ffffff;
-}
-.cv-pill.final {
-  background: #059669; border-color: #059669; color: #ffffff;
-}
-.cv-pill.final:not(.active) {
-  background: #ecfdf5; border-color: #10b981; color: #065f46;
-}
-#btnRestoreInit {
-  appearance: none;
-  border: 1px solid #dc2626;
-  background: #ffffff;
-  color: #b91c1c;
-  border-radius: 8px;
-  padding: 5px 11px;
-  font-size: 12.5px;
-  font-weight: 600;
-  line-height: 1.25;
-  cursor: pointer;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-#btnRestoreInit:hover:not(:disabled) { background: #fef2f2; }
-#btnRestoreInit:disabled {
-  border-color: #cbd5e1; color: #94a3b8; background: #f8fafc; cursor: not-allowed;
-}
-#condVersionDiff {
-  margin-top: 7px;
-  padding-top: 7px;
-  border-top: 1px dashed #e2e8f0;
-  font-size: 12.5px;
-  color: #334155;
-  overflow-wrap: anywhere;
-}
-#condVersionDiff[hidden] { display: none !important; }
-.cv-diff-chip {
-  display: inline-block;
-  margin: 2px 4px 2px 0;
-  padding: 2px 7px;
-  border-radius: 6px;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  color: #1e40af;
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-}
-#condRecalcNotice {
-  margin-top: 8px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: #fffbeb;
-  border: 1px solid #f59e0b;
-  color: #92400e;
-  font-size: 12.5px;
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px;
-}
-#condRecalcNotice[hidden] { display: none !important; }
-.cv-notice-btn {
-  appearance: none;
-  border: 1px solid #d97706;
-  background: #f59e0b;
-  color: #fff;
-  border-radius: 6px;
-  padding: 3px 9px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.cv-notice-btn.ghost { background: #fff; color: #92400e; }
-
+/* v453: upper white version bar removed; record bar moved into defect module (dark) replacing history */
 /* Highlighted updated cells & badge in upper .cond-card */
 .cond-defect-badge {
   display: inline-flex; align-items: center; gap: 4px; margin-left: 8px;
@@ -147,7 +31,6 @@
 #defectSection, #defectSection * { box-sizing: border-box; }
 @media (max-width: 640px) {
   #defectSection { padding: 12px !important; margin: 16px auto !important; border-radius: 12px !important; }
-  #condVersionBar { padding: 9px 10px; }
 }
 </style>
 </head>
@@ -498,10 +381,69 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     if(fm) fm.remove();
   }
 
+  var vBarPlaced=false, vBarListenersBound=false;
+  var V453_BAR_CSS=[
+    "#condVersionBar{box-sizing:border-box;width:100%;max-width:100%;min-width:0;background:#060f1a;border:1px solid #1e3a5f;border-radius:14px;padding:10px 14px;color:#e2e8f0;font-size:13px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.35)}",
+    "#condVersionBar *{box-sizing:border-box}",
+    ".cv-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 10px}",
+    ".cv-left{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;flex:1 1 220px}",
+    ".cv-title{font-size:13px;font-weight:700;color:#f1f5f9;white-space:nowrap;margin-right:2px}",
+    "#condVersionList{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0}",
+    ".cv-arrow{color:#64748b;font-size:12px;user-select:none}",
+    ".cv-empty{font-size:12.5px;color:#94a3b8}",
+    ".cv-pill{appearance:none;border:1px solid #1e40af;background:#0a1f3d;color:#bfdbfe;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:600;line-height:1.25;cursor:pointer;white-space:nowrap}",
+    ".cv-pill:hover{background:#12325f;color:#e0f2fe}",
+    ".cv-pill.active{background:#0369a1;border-color:#38bdf8;color:#e0f2fe}",
+    ".cv-pill.final{background:#065f46;border-color:#10b981;color:#d1fae5}",
+    ".cv-pill.final:not(.active){background:#052e22;border-color:#059669;color:#6ee7b7}",
+    "#btnRestoreInit{appearance:none;border:1px solid #b91c1c;background:transparent;color:#fca5a5;border-radius:8px;padding:5px 11px;font-size:12.5px;font-weight:600;line-height:1.25;cursor:pointer;white-space:nowrap;flex-shrink:0}",
+    "#btnRestoreInit:hover:not(:disabled){background:rgba(185,28,28,.18)}",
+    "#btnRestoreInit:disabled{border-color:#334155;color:#64748b;background:transparent;cursor:not-allowed}",
+    "#condVersionDiff{margin-top:7px;padding-top:7px;border-top:1px dashed #1e3a5f;font-size:12.5px;color:#cbd5e1;overflow-wrap:anywhere}",
+    "#condVersionDiff[hidden]{display:none !important}",
+    ".cv-diff-chip{display:inline-block;margin:2px 4px 2px 0;padding:2px 7px;border-radius:6px;background:#0a2547;border:1px solid #1d4ed8;color:#93c5fd;font-size:12px;font-variant-numeric:tabular-nums}",
+    "#condRecalcNotice{margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(245,158,11,.12);border:1px solid #b45309;color:#fcd34d;font-size:12.5px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px}",
+    "#condRecalcNotice[hidden]{display:none !important}",
+    ".cv-notice-btn{appearance:none;border:1px solid #d97706;background:#92400e;color:#fef3c7;border-radius:6px;padding:3px 9px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}",
+    ".cv-notice-btn.ghost{background:transparent;color:#fcd34d}",
+    "@media (max-width:640px){#condVersionBar{padding:9px 10px}}"
+  ].join("\n");
+
+  function bindVersionBarListeners(){
+    if(vBarListenersBound||!vBar)return;
+    vRestore.addEventListener("click",handleRestoreInit);
+    vBar.querySelector("#btnApplyRecalc").addEventListener("click",handleApplyRecalc);
+    vBar.querySelector("#btnDismissRecalc").addEventListener("click",function(){ vRecalc.hidden=true; });
+    vBarListenersBound=true;
+  }
+
+  /* v453: record bar lives at the former #secHistory position inside the defect
+     iframe (dark, replaces history UI; state.history/export untouched in payload).
+     Nothing is inserted above .cond-card. */
+  function placeVersionBar(){
+    if(!vBar)return false;
+    try{
+      var fd=frame&&frame.contentDocument;
+      if(!fd||!fd.body)return false;
+      if(vBar.ownerDocument===fd&&fd.body.contains(vBar)){ vBarPlaced=true; return true; }
+      var hist=fd.getElementById("secHistory");
+      if(!hist||!hist.parentNode)return false;
+      if(!fd.getElementById("v453VersionBarStyle")){
+        var st=fd.createElement("style");
+        st.id="v453VersionBarStyle";
+        st.textContent=V453_BAR_CSS;
+        (fd.head||fd.body).appendChild(st);
+      }
+      hist.parentNode.replaceChild(fd.adoptNode(vBar),hist);
+      vBarPlaced=true;
+      bindVersionBarListeners();
+      renderVersionBar();
+      return true;
+    }catch(_){ return false; }
+  }
+
   function mountVersionBar(){
-    if(barMounted)return;
-    var cond=document.querySelector(".cond-card");
-    if(!cond||!cond.parentNode)return;
+    if(barMounted){ placeVersionBar(); return; }
     vBar=document.createElement("div");
     vBar.id="condVersionBar";
     vBar.setAttribute("aria-label","調模版本紀錄");
@@ -521,15 +463,12 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
           +'<button type="button" class="cv-notice-btn ghost" id="btnDismissRecalc">略過</button>'
         +'</span>'
       +'</div>';
-    cond.parentNode.insertBefore(vBar,cond);
-    vList=document.getElementById("condVersionList");
-    vDiff=document.getElementById("condVersionDiff");
-    vRestore=document.getElementById("btnRestoreInit");
-    vRecalc=document.getElementById("condRecalcNotice");
-    vRestore.addEventListener("click",handleRestoreInit);
-    document.getElementById("btnApplyRecalc").addEventListener("click",handleApplyRecalc);
-    document.getElementById("btnDismissRecalc").addEventListener("click",function(){ vRecalc.hidden=true; });
+    vList=vBar.querySelector("#condVersionList");
+    vDiff=vBar.querySelector("#condVersionDiff");
+    vRestore=vBar.querySelector("#btnRestoreInit");
+    vRecalc=vBar.querySelector("#condRecalcNotice");
     barMounted=true;
+    placeVersionBar();
   }
 
   function readUpperMeta(){
@@ -644,7 +583,7 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
   }
 
   function renderVersionBar(){
-    if(!barMounted)return;
+    if(!barMounted||!vList)return;
     if(!lastSnapshots.length){
       vList.innerHTML='<span class="cv-empty">尚未計算（計算後建立初始／第一模）</span>';
       vDiff.hidden=true; vDiff.innerHTML="";
@@ -785,6 +724,7 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     }
     if(d.type==="qte-defect-ready"){
       iframeReady=true;
+      placeVersionBar();
       observeUpperCondCard();
       var snap=readUpperSnapshot();
       if(snap&&snap.hasCalc){
@@ -806,6 +746,7 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
           :(latest&&latest.tableNo>1?("目前套用："+moldName(latest.tableNo)):""));
         applyToUpperCondCard(d.currentTable,d.units,bTxt,!!d.finished,!!d.resetToUncalc);
       }
+      placeVersionBar();
       renderVersionBar();
     }
   });
@@ -842,6 +783,8 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
         snapshotCount:lastSnapshots.length,
         activePreviewTableNo:activePreviewTableNo,
         recalcNoticeVisible:vRecalc?!vRecalc.hidden:false,
+        versionBarPlacedInFrame:vBarPlaced,
+        versionBarAboveCondCard:!!document.querySelector('.cond-card')&&!!vBar&&vBar.ownerDocument===document&&document.body.contains(vBar),
         frameHeightPx:lastFrameHeight
       };
     }
