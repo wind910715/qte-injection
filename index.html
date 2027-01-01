@@ -3297,6 +3297,712 @@
     .cond-card .hlab, .cond-card .hhead { font-size: 12px !important; }
   }
 }
+
+/* v471: Full layout restructure + #D8B4FE sculpted digits */
+@media screen {
+  /* 1. Outer page layout: top unified Input Setup frame + side-by-side Param/Defect + full-width Record */
+  #pageCalc.layout:not([hidden]):not(.hidden) {
+    display: block !important;
+  }
+  #pageCalc.layout[hidden],
+  #pageCalc.layout.hidden {
+    display: none !important;
+  }
+
+  #v471InputFrame {
+    border: 1px solid var(--hmi-card-border, #326a8d) !important;
+    border-radius: 12px !important;
+    background: var(--hmi-card-bg, linear-gradient(180deg, #0b1522 0%, #060d16 100%)) !important;
+    padding: 6px 14px 14px !important;
+    box-shadow: inset 0 1px 0 rgba(148, 226, 255, 0.16), 0 6px 18px rgba(0, 0, 0, 0.52) !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+  }
+  #v471InputFrame.is-collapsed {
+    padding-bottom: 4px !important;
+  }
+  #v471InputTitle {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    padding: 10px 2px 12px !important;
+    cursor: pointer !important;
+    user-select: none !important;
+    border-bottom: 1px dashed rgba(103, 232, 249, 0.35) !important;
+    margin-bottom: 12px !important;
+  }
+  #v471InputFrame.is-collapsed #v471InputTitle {
+    border-bottom: none !important;
+    margin-bottom: 0 !important;
+    padding-bottom: 10px !important;
+  }
+  #v471InputTitle .v471-it-main {
+    display: inline-flex !important;
+    align-items: baseline !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    font-size: 17.5px !important;
+    font-weight: 800 !important;
+    color: #f0fdff !important;
+    letter-spacing: 0.03em !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9) !important;
+  }
+  #v471InputTitle .v471-it-en {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+    font-size: 11px !important;
+    letter-spacing: 0.12em !important;
+    color: #66eeff !important;
+    font-weight: 700 !important;
+    text-shadow: none !important;
+  }
+  #v471InputChevron {
+    color: #a5f3fc !important;
+    font-size: 13px !important;
+    line-height: 1 !important;
+    flex: 0 0 auto !important;
+  }
+
+  #v471InputFrame.is-collapsed #pageCalcInputsHost,
+  #v471InputFrame.is-collapsed > .inputs {
+    display: none !important;
+  }
+
+  #pageCalc .inputs {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    width: 100% !important;
+    position: static !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  #pageCalc .inputs > .card {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    position: static !important;
+    border: none !important;
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    padding: 0 10px !important;
+    min-width: 0 !important;
+  }
+  #pageCalc .inputs > .card:first-of-type {
+    padding-left: 2px !important;
+  }
+  #pageCalc .inputs > .card:nth-of-type(2),
+  #pageCalc .inputs > .card:nth-of-type(3) {
+    border-left: 1px dashed rgba(103, 232, 249, 0.28) !important;
+  }
+  #pageCalc .inputs > .inputs-foot {
+    grid-column: 1 / 2 !important;
+    margin: 0 !important;
+    padding: 4px 10px 0 2px !important;
+    position: static !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  /* Keep all 3 inner zone bodies open & hide individual fold triangles inside Input Setup */
+  #pageCalc .inputs .foldbody,
+  #pageCalc .inputs #matBody,
+  #pageCalc .inputs #prodRunnerBody,
+  #pageCalc .inputs #machBody,
+  #pageCalc .inputs #stepBody {
+    display: block !important;
+  }
+  #pageCalc .inputs .fchev,
+  #pageCalc .inputs .hd-chev,
+  #pageCalc .inputs .prod-hd-chev {
+    display: none !important;
+  }
+  #pageCalc .inputs #matFoldBtn,
+  #pageCalc .inputs #machFoldBtn,
+  #pageCalc .inputs #prodRunnerCard > h2.prod-hd,
+  #pageCalc .inputs #stepFoldBtn {
+    cursor: default !important;
+  }
+
+  /* 2. Results container + Side-by-Side Row (Left Param Table, Right Defect Module) + Full-Width Record */
+  #pageCalc .results {
+    width: 100% !important;
+    margin-top: 14px !important;
+    max-height: none !important;
+    overflow: visible !important;
+    display: block !important;
+  }
+  #v471MainSideRow {
+    display: flex !important;
+    gap: 14px !important;
+    align-items: flex-start !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  #v471MainSideRow > .cond-card {
+    flex: 1.55 1 0 !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+  #v471MainSideRow > #defectSection {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+    width: auto !important;
+    box-sizing: border-box !important;
+  }
+  #v471MainSideRow > #defectSection #defectFrame {
+    width: 100% !important;
+    min-height: 260px !important;
+  }
+  #recordSection {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 14px 0 0 0 !important;
+    box-sizing: border-box !important;
+  }
+  /* Round 8: MOLD HISTORY mold chips as circled numbers ①②③… (desktop + mobile) */
+  #recordSection .v471-mold-chip {
+    font-size: 17px !important;
+    line-height: 1.25 !important;
+    font-weight: 700 !important;
+    min-width: 34px !important;
+    text-align: center !important;
+  }
+
+  /* 3. Machine Params (formerly PROCESS) horizontal 4-cell bar above Barrel Temp */
+  #pageCalc .cond-card .hmi {
+    display: block !important;
+  }
+  #pageCalc .cond-card .hmi > .hmi-col {
+    width: 100% !important;
+    max-width: none !important;
+  }
+  #pageCalc .cond-card .hmi > .hmi-col.v471-machine-params {
+    margin-bottom: 12px !important;
+  }
+  #pageCalc .cond-card .v471-machine-params .v471-mp-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    width: 100% !important;
+  }
+  #pageCalc .cond-card .v471-machine-params .v471-mp-pair {
+    display: flex !important;
+    gap: 8px !important;
+    align-items: stretch !important;
+    min-width: 0 !important;
+    width: auto !important;
+  }
+  #pageCalc .cond-card .v471-machine-params .v471-mp-pair > .hv {
+    flex: 1.6 1 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    font-size: 17px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  #pageCalc .cond-card .v471-machine-params .v471-mp-pair > .hlab {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    padding: 4px 4px !important;
+  }
+
+  /* 9. Sculpted #D8B4FE digits inside parameter table & numeric boxes (keep orange & red warnings intact!) */
+  .cond-card .hv:not(.defect-updated),
+  .cond-card .hv.hlg:not(.defect-updated),
+  .cond-card .hv.hlb:not(.defect-updated),
+  #pageCalc .inputs #stepProdFields input[type="number"],
+  #pageCalc .inputs #inRunnerProj,
+  #pageCalc .inputs #inGateDiaText {
+    color: #D8B4FE !important;
+    text-shadow: 0 -1px 0 rgba(255, 255, 255, 0.35), 0 1px 0 rgba(88, 28, 135, 0.85), 0 2px 1px rgba(0, 0, 0, 0.65) !important;
+  }
+  /* Explicitly keep adjusted orange cells bright orange on deep orange block */
+  #pageCalc .cond-card .hv.defect-updated,
+  #pageCards .cond-card .hv.defect-updated,
+  .cond-card .hv.defect-updated,
+  .cond-card .hv.hlg.defect-updated,
+  .cond-card .hv.hlb.defect-updated {
+    background: linear-gradient(180deg, #431e03 0%, #240f01 100%) !important;
+    color: #ffb84d !important;
+    border-color: #fb923c !important;
+    text-shadow: 0 -1px 0 rgba(255, 237, 213, 0.35), 0 1px 0 rgba(154, 52, 18, 0.85), 0 2px 1px rgba(0, 0, 0, 0.65) !important;
+  }
+  /* Keep red warnings vivid & untouched */
+  .matinfo .borrow-l3-approx {
+    color: #ff9e9e !important;
+    text-shadow: none !important;
+  }
+  .fitbadge.fail, .stag.bad, .clamp-warn.bad, .input-val-bar.bad {
+    background: #4a1014 !important;
+    border-color: #f87171 !important;
+    color: #ffd6d6 !important;
+    text-shadow: none !important;
+  }
+
+  /* Round 2: Remove param color legend; keep mold dropdown & init button on same header row (desktop + mobile);
+     mobile barrel temp 3-row x 6-col layout (desktop barrel temp untouched) */
+  #paramColorLegend,
+  .param-color-legend {
+    display: none !important;
+  }
+  #pageCalc .cond-card .cond-head {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    flex-wrap: nowrap !important;
+    gap: 10px !important;
+  }
+  #pageCalc .cond-card .cond-head > h2 {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    margin: 0 !important;
+  }
+  #pageCalc .cond-card .cond-head > .en {
+    flex: 0 1 auto !important;
+    white-space: nowrap !important;
+    min-width: 0 !important;
+  }
+  #pageCalc .cond-card .cond-head > .mold-head-ctrl {
+    margin-left: auto !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+    flex: 0 0 auto !important;
+    max-width: none !important;
+  }
+  #pageCalc .cond-card .cond-head > .mold-head-ctrl .mold-select {
+    margin-left: 0 !important;
+    flex: 0 0 auto !important;
+  }
+  #pageCalc .cond-card .cond-head > .mold-head-ctrl .mold-init-btn {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+  }
+  /* Desktop only: larger digits, neatly aligned, centered both ways, never overflowing the cell */
+  @media (min-width: 901px) {
+    #pageCalc .cond-card .hv,
+    #pageCalc .cond-card .hv.hlg,
+    #pageCalc .cond-card .hv.hlb,
+    #pageCalc .cond-card .hv.defect-updated {
+      font-size: 21px !important;
+      line-height: 1.2 !important;
+      font-variant-numeric: tabular-nums !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      text-align: center !important;
+      white-space: nowrap !important;
+      min-height: 52px !important;
+      box-sizing: border-box !important;
+      padding: 6px 4px !important;
+      overflow: hidden !important;
+    }
+    #pageCalc .cond-card .v471-machine-params .v471-mp-pair > .hv {
+      font-size: 22px !important;
+    }
+    /* Desktop digits: stronger 3D but sharp edges (two crisp extrude layers, blur stays 1px) */
+    #pageCalc .cond-card .hv:not(.defect-updated),
+    #pageCards .cond-card .hv:not(.defect-updated) {
+      text-shadow: 0 -1px 0 rgba(255, 255, 255, 0.55), 0 1px 0 rgba(109, 40, 217, 0.95), 0 2px 0 rgba(59, 7, 100, 0.9), 0 3px 1px rgba(0, 0, 0, 0.7) !important;
+    }
+    #pageCalc .cond-card .hv.defect-updated,
+    #pageCards .cond-card .hv.defect-updated {
+      text-shadow: 0 -1px 0 rgba(255, 237, 213, 0.55), 0 1px 0 rgba(194, 65, 12, 0.95), 0 2px 0 rgba(124, 45, 18, 0.9), 0 3px 1px rgba(0, 0, 0, 0.7) !important;
+    }
+  }
+
+  /* Desktop barrel temp stays completely original: hide mobile-only unit cells */
+  #pageCalc .cond-card .hgrid6 .v471-zunit,
+  #pageCalc .cond-card .v471-barrel-unit,
+  #pageCalc .cond-card .v471-barrel-tempbar {
+    display: none !important;
+  }
+
+  /* Responsive mobile layout (<= 900px) */
+  @media (max-width: 900px) {
+    #v471InputFrame {
+      padding: 6px 12px 12px !important;
+    }
+    #v471InputTitle .v471-it-main {
+      font-size: 15px !important;
+      gap: 6px !important;
+    }
+    #pageCalc .inputs {
+      grid-template-columns: 1fr !important;
+      gap: 12px !important;
+    }
+    #pageCalc .inputs > .card {
+      padding: 0 !important;
+    }
+    #pageCalc .inputs > .card:nth-of-type(2),
+    #pageCalc .inputs > .card:nth-of-type(3) {
+      border-left: none !important;
+      border-top: 1px dashed rgba(103, 232, 249, 0.28) !important;
+      padding-top: 12px !important;
+    }
+    #pageCalc .inputs > .inputs-foot {
+      grid-column: 1 / -1 !important;
+      padding: 4px 0 0 0 !important;
+    }
+    #v471MainSideRow {
+      display: block !important;
+    }
+    #v471MainSideRow > .cond-card {
+      width: 100% !important;
+      margin: 0 0 14px 0 !important;
+    }
+    #v471MainSideRow > #defectSection {
+      width: 100% !important;
+      margin: 0 0 14px 0 !important;
+    }
+    #recordSection {
+      margin-top: 0 !important;
+    }
+    #pageCalc .cond-card .v471-machine-params .v471-mp-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 8px !important;
+    }
+    #pageCalc .cond-card .v471-machine-params .v471-mp-pair {
+      gap: 6px !important;
+    }
+    #pageCalc .cond-card .v471-machine-params .v471-mp-pair > .hv {
+      flex: 0.72 1 0 !important;
+      font-size: 16px !important;
+    }
+    #pageCalc .cond-card .v471-machine-params .v471-mp-pair > .hlab {
+      flex: 1.28 1 0 !important;
+      font-size: 12px !important;
+    }
+  }
+  @media (max-width: 600px) {
+    /* Mobile param table header: title (left) + mold dropdown & init button (right) on the same row, zero wrap/overflow */
+    #pageCalc .cond-card .cond-head {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) auto !important;
+      grid-template-rows: auto auto !important;
+      align-items: center !important;
+      column-gap: 6px !important;
+      row-gap: 1px !important;
+      padding-bottom: 10px !important;
+    }
+    #pageCalc .cond-card .cond-head > h2 {
+      grid-column: 1 !important;
+      grid-row: 1 !important;
+      font-size: 15.5px !important;
+      line-height: 1.2 !important;
+      white-space: nowrap !important;
+      margin: 0 !important;
+    }
+    #pageCalc .cond-card .cond-head > .en {
+      grid-column: 1 !important;
+      grid-row: 2 !important;
+      font-size: 9px !important;
+      letter-spacing: 0.05em !important;
+      line-height: 1.15 !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+    #pageCalc .cond-card .cond-head > .mold-head-ctrl {
+      grid-column: 2 !important;
+      grid-row: 1 / 3 !important;
+      justify-self: end !important;
+      align-self: center !important;
+      margin-left: 0 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      flex-wrap: nowrap !important;
+      gap: 5px !important;
+    }
+    #pageCalc .cond-card .cond-head > .mold-head-ctrl .mold-select {
+      min-height: 30px !important;
+      padding: 3px 22px 3px 8px !important;
+      font-size: 12px !important;
+      line-height: 1.25 !important;
+      max-width: 132px !important;
+    }
+    #pageCalc .cond-card .cond-head > .mold-head-ctrl .mold-init-btn {
+      min-height: 30px !important;
+      padding: 3px 9px !important;
+      font-size: 12px !important;
+      line-height: 1.25 !important;
+    }
+
+    /* Mobile BARREL TEMP (.hgrid6): Zone0..Zone5 row, full-width 料溫（℃） bar, then temperature values row */
+    #pageCalc .cond-card .hgrid6 {
+      display: grid !important;
+      grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+      gap: 4px !important;
+      min-width: 0 !important;
+      width: 100% !important;
+      align-items: stretch !important;
+    }
+    #pageCalc .cond-card .hgrid6 .zlab {
+      display: none !important;
+    }
+    #pageCalc .cond-card .hgrid6 .zcell {
+      display: contents !important;
+    }
+    #pageCalc .cond-card .hgrid6 .zcell > .hhead { grid-row: 1 !important; }
+    #pageCalc .cond-card .hgrid6 .zcell > .hv { grid-row: 3 !important; }
+    #pageCalc .cond-card .hgrid6 .zcell > .hhead {
+      font-size: 11px !important;
+      line-height: 1.25 !important;
+      padding: 1px 0 !important;
+      text-align: center !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+    }
+    #pageCalc .cond-card .hgrid6 .zcell > .hv {
+      font-size: 13.5px !important;
+      padding: 6px 1px !important;
+      min-height: 34px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      text-align: center !important;
+      min-width: 0 !important;
+    }
+    #pageCalc .cond-card .hgrid6 .zcell > .v471-zunit {
+      display: none !important;
+    }
+    #pageCalc .cond-card .v471-barrel-tempbar {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 2px !important;
+      white-space: nowrap !important;
+      grid-column: 1 / -1 !important;
+      grid-row: 2 !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+      margin-top: 0 !important;
+      padding: 5px 8px !important;
+      border: 1px solid #275878 !important;
+      border-radius: 8px !important;
+      background: linear-gradient(180deg, #0d1f2e 0%, #081522 100%) !important;
+      color: #f0faff !important;
+      font-size: 13px !important;
+      font-weight: 600 !important;
+      line-height: 1.3 !important;
+      letter-spacing: 0.015em !important;
+      text-align: center !important;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.75) !important;
+      box-shadow: inset 0 1px 0 rgba(160, 225, 255, 0.16), 0 1px 2px rgba(0, 0, 0, 0.45) !important;
+    }
+    /* Mobile digits: keep #D8B4FE 3D but sharper - thinner extrude, less blur */
+    .cond-card .hv:not(.defect-updated),
+    .cond-card .hv.hlg:not(.defect-updated),
+    .cond-card .hv.hlb:not(.defect-updated),
+    #pageCalc .inputs #stepProdFields input[type="number"],
+    #pageCalc .inputs #inRunnerProj,
+    #pageCalc .inputs #inGateDiaText {
+      text-shadow: 0 -1px 0 rgba(255, 255, 255, 0.35), 0 1px 0 rgba(88, 28, 135, 0.85), 0 2px 1px rgba(0, 0, 0, 0.65) !important;
+    }
+    #pageCalc .cond-card .hv.defect-updated,
+    .cond-card .hv.defect-updated {
+      text-shadow: 0 -1px 0 rgba(255, 237, 213, 0.35), 0 1px 0 rgba(154, 52, 18, 0.85), 0 2px 1px rgba(0, 0, 0, 0.65) !important;
+    }
+    /* Round 7 mobile: no fixed orange frame (VP/Zone0 .hlg, P3-pos .hlb).
+       Unchanged cells keep the normal cell background/border like desktop;
+       orange only via .defect-updated on cells actually changed vs prev mold
+       (enforced by syncOrangeOnlyChanged in the layout script). */
+    #pageCalc .cond-card .hv.hlg:not(.defect-updated),
+    #pageCalc .cond-card .hv.hlb:not(.defect-updated) {
+      background: linear-gradient(180deg, #03080e 0%, #060e17 100%) !important;
+      border-color: #237496 !important;
+      color: #D8B4FE !important;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.78), inset 0 -1px 0 rgba(56, 226, 255, 0.18), 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+    }
+    /* Mobile labels: unit beside the label text on the same row (injection/holding/machine params) */
+    #pageCalc .cond-card .hgrid5 .hlab .lab-split,
+    #pageCalc .cond-card .hgrid3 .hlab .lab-split,
+    #pageCalc .cond-card .v471-machine-params .hlab .lab-split,
+    #pageCalc .cond-card .hrow2 .hlab .lab-split {
+      display: inline-flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 2px !important;
+      white-space: nowrap !important;
+    }
+    /* Mobile machine-params label cells: name+unit one line, shrink slightly so it never wraps/overflows */
+    #pageCalc .cond-card .v471-machine-params .v471-mp-pair > .hlab {
+      flex-direction: row !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      font-size: 10px !important;
+      padding: 4px 1px !important;
+    }
+    #pageCalc .cond-card .v471-machine-params .hlab .lab-split,
+    #pageCalc .cond-card .v471-machine-params .hlab .lab-name,
+    #pageCalc .cond-card .v471-machine-params .hlab .lab-unit,
+    #pageCalc .cond-card .v471-machine-params .hlab span.unitro {
+      font-size: 10px !important;
+      line-height: 1.25 !important;
+      white-space: nowrap !important;
+    }
+    /* Mobile stage labels (射出階段 / 保壓段位): right end of their row,
+       mirroring the desktop right-hand label cell; not squeezed above VP/H3 */
+    #pageCalc .cond-card .hgrid5 > :nth-child(7) {
+      text-align: right !important;
+      justify-content: flex-end !important;
+      align-items: flex-end !important;
+      padding: 0 2px 1px !important;
+    }
+    /* Mobile HOLDING (.hgrid3) mirrors INJECTION (.hgrid5) design:
+       stage-label row, H3/H2/H1 row, then full-width label banner + values row x3
+       (保壓壓力／保壓速度／保壓時間 aligned with the injection three-row style).
+       DOM order: 1-3 heads, 4 stage label, 5-7 pressure, 8 pressure label,
+       9-11 speed, 12 speed label, 13-15 time, 16 time label. */
+    #pageCalc .cond-card .hgrid3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 4px 3px !important;
+      min-width: 0 !important;
+      width: 100% !important;
+    }
+    #pageCalc .cond-card .hgrid3 > * {
+      min-width: 0 !important;
+    }
+    #pageCalc .cond-card .hgrid3 > :nth-child(4) {
+      grid-column: 1 / -1 !important;
+      grid-row: 1 !important;
+      text-align: right !important;
+      font-size: 12px !important;
+      line-height: 1.3 !important;
+      color: #9fc6da !important;
+      padding: 0 2px 1px !important;
+      min-height: 0 !important;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      justify-content: flex-end !important;
+      align-items: flex-end !important;
+    }
+    #pageCalc .cond-card .hgrid3 > :nth-child(-n+3) {
+      grid-row: 2 !important;
+      font-size: 12px !important;
+      line-height: 1.3 !important;
+      padding: 1px 0 !important;
+    }
+    #pageCalc .cond-card .hgrid3 > :nth-child(8) {
+      grid-column: 1 / -1 !important;
+      grid-row: 3 !important;
+    }
+    #pageCalc .cond-card .hgrid3 > :nth-child(n+5):nth-child(-n+7) {
+      grid-row: 4 !important;
+    }
+    #pageCalc .cond-card .hgrid3 > :nth-child(12) {
+      grid-column: 1 / -1 !important;
+      grid-row: 5 !important;
+      margin-top: 3px !important;
+    }
+    #pageCalc .cond-card .hgrid3 > :nth-child(n+9):nth-child(-n+11) {
+      grid-row: 6 !important;
+    }
+    #pageCalc .cond-card .hgrid3 > :nth-child(16) {
+      grid-column: 1 / -1 !important;
+      grid-row: 7 !important;
+      margin-top: 3px !important;
+    }
+    #pageCalc .cond-card .hgrid3 > :nth-child(n+13):nth-child(-n+15) {
+      grid-row: 8 !important;
+    }
+    /* Holding label banners: same look as injection banners */
+    #pageCalc .cond-card .hgrid3 > .hlab:not(:nth-child(4)) {
+      flex-direction: row !important;
+      justify-content: center !important;
+      text-align: center !important;
+      padding: 4px 8px !important;
+      min-height: 0 !important;
+      font-size: 12.5px !important;
+      line-height: 1.3 !important;
+      overflow-wrap: normal !important;
+      white-space: nowrap !important;
+    }
+    #pageCalc .cond-card .hgrid3 > .hlab:not(:nth-child(4)) > span,
+    #pageCalc .cond-card .hgrid3 > .hlab:not(:nth-child(4)) span.unitro {
+      font-size: 12.5px !important;
+      line-height: 1.3 !important;
+    }
+    #pageCalc .cond-card .hgrid3 > .hv {
+      padding: 5px 1px !important;
+      min-height: 34px !important;
+      font-size: 12.5px !important;
+      line-height: 1.25 !important;
+    }
+  }
+  @media (max-width: 400px) {
+    #v471InputTitle .v471-it-main {
+      font-size: 14px !important;
+    }
+    #v471InputTitle .v471-it-en {
+      font-size: 10px !important;
+    }
+    #pageCalc .cond-card .cond-head {
+      column-gap: 5px !important;
+    }
+    #pageCalc .cond-card .cond-head > h2 {
+      font-size: 15px !important;
+    }
+    #pageCalc .cond-card .cond-head > .en {
+      font-size: 8.5px !important;
+      letter-spacing: 0.03em !important;
+    }
+    #pageCalc .cond-card .cond-head > .mold-head-ctrl {
+      gap: 4px !important;
+    }
+    #pageCalc .cond-card .cond-head > .mold-head-ctrl .mold-select {
+      min-height: 28px !important;
+      padding: 2px 20px 2px 7px !important;
+      font-size: 11.5px !important;
+      max-width: 146px !important;
+    }
+    #pageCalc .cond-card .cond-head > .mold-head-ctrl .mold-init-btn {
+      min-height: 28px !important;
+      padding: 2px 8px !important;
+      font-size: 11.5px !important;
+    }
+  }
+  @media (max-width: 365px) {
+    #pageCalc .cond-card .cond-head > .mold-head-ctrl .mold-select {
+      max-width: 130px !important;
+    }
+  }
+  @media (max-width: 380px) {
+    #pageCalc .cond-card .hgrid6 {
+      gap: 3px !important;
+    }
+    #pageCalc .cond-card .hgrid6 .zcell > .hhead {
+      font-size: 10px !important;
+    }
+    #pageCalc .cond-card .hgrid6 .zcell > .hv {
+      font-size: 12.5px !important;
+    }
+    #pageCalc .cond-card .v471-barrel-tempbar {
+      font-size: 12px !important;
+    }
+  }
+}
 </style>
 </head>
 <body>
@@ -5699,6 +6405,979 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     setTimeout(applyV470,60);
   }
   window.__v470Contrast={ injectIframeContrast:injectIframeContrast, moveSurfaceFinishToTop:moveSurfaceFinishToTop };
+})();
+</script>
+<script id="v471LayoutScript">
+(function(){
+  var IFRAME_STYLE_ID = "v471IframeLayoutStyle";
+  var TAB_NAMES = ["充填與幾何", "毛邊與脫模", "匯流與焦化", "表面與流態"];
+
+  var state = {
+    mounted: false,
+    inputCollapsed: false,
+    userManualOpen: false,
+    activeDefectTab: 0,
+    pendingMobileJump: false,
+    lastKnownSteps: 0,
+    lastJumpScrollY: null,
+    orangeSnapMold: null
+  };
+
+  var isSyncingIframe = false;
+  var iframeSyncTimer = null;
+  var iframeMo = null;
+  var outerMo = null;
+  var condHeadMo = null;
+  var orangeMo = null;
+  var orangeTimer = null;
+  var orangeSnap = { mold: null, vals: null };
+  var recordMo = null;
+  var recordTimer = null;
+
+  function setClass(el, cls, want){
+    if(!el) return;
+    var has = el.classList.contains(cls);
+    if(has !== !!want) el.classList.toggle(cls, !!want);
+  }
+
+  function scheduleIframeSync(delay){
+    if(iframeSyncTimer) return;
+    iframeSyncTimer = setTimeout(function(){
+      iframeSyncTimer = null;
+      syncIframeAll();
+    }, delay == null ? 16 : delay);
+  }
+
+  var IFRAME_V471_CSS = [
+    /* Option C group tabs */
+    ".v471-tab-bar{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;margin:8px 0 10px!important;}",
+    ".v471-tab-btn{padding:8px 4px!important;border-radius:8px!important;font-size:13px!important;font-weight:700!important;cursor:pointer!important;background:transparent!important;color:#94a3b8!important;border:1px solid rgba(148,163,184,0.42)!important;text-align:center!important;line-height:1.25!important;transition:background .15s,color .15s,border-color .15s!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}",
+    ".v471-tab-btn.is-active{background:#164e63!important;color:#a5f3fc!important;border-color:#22d3ee!important;box-shadow:inset 0 1px 0 rgba(165,243,252,0.22)!important;}",
+    ".v471-tab-btn.has-sel:not(.is-active){border-color:rgba(56,226,255,0.65)!important;color:#e0f7ff!important;}",
+    "#defectGroupGrid .group-box.v471-group-hidden{display:none!important;}",
+    /* Parameter Guide (#secOutput) header: title + right buttons on one row */
+    "#secOutput > .shell-hd{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;flex-wrap:nowrap!important;}",
+    "#secOutput > .shell-hd .shell-title{display:inline-flex!important;align-items:center!important;gap:6px!important;flex-wrap:nowrap!important;white-space:nowrap!important;min-width:0!important;font-size:15.5px!important;}",
+    "#secOutput > .shell-hd .v468-en{font-size:10px!important;letter-spacing:0.08em!important;white-space:nowrap!important;}",
+    "#secOutput > .shell-hd .v468-dot{display:none!important;}",
+    "#secOutput > .shell-hd .row-wrap{display:flex!important;align-items:center!important;gap:6px!important;flex:0 0 auto!important;margin-left:auto!important;flex-wrap:nowrap!important;}",
+    "#secOutput > .shell-hd .row-wrap .btn{margin:0!important;padding:5px 10px!important;font-size:12.5px!important;white-space:nowrap!important;}",
+    "#outRoundEn,#outModePill{display:none!important;}",
+    /* Merged mold + defect line inside #outSummary */
+    ".v471-mold-defect-line{font-size:14px!important;font-weight:800!important;color:#f0fdff!important;padding:2px 2px 8px!important;margin-bottom:8px!important;border-bottom:1px dashed rgba(103,232,249,0.35)!important;line-height:1.4!important;}",
+    "#outSummary .v471-hidden-line{display:none!important;}",
+    /* 4 action buttons in 1 row, title only (no descriptions) */
+    ".action4-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;align-items:stretch!important;}",
+    ".action4-grid .act4-btn{width:100%!important;height:100%!important;min-width:0!important;min-height:58px!important;margin:0!important;padding:8px 5px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:2px!important;}",
+    ".action4-grid .act4-btn .d{display:none!important;}",
+    ".action4-grid .act4-btn .t{font-size:13px!important;font-weight:700!important;line-height:1.35!important;text-align:center!important;white-space:normal!important;word-break:break-word!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;}",
+    /* Still-has-problem button: translucent dark red + red border + soft light red text */
+    "#btnActRepeat.act4-btn,#btnActRepeat.act4-next{background:linear-gradient(180deg,rgba(239,68,68,0.16) 0%,rgba(127,29,29,0.28) 100%)!important;background-color:rgba(239,68,68,0.16)!important;border:1px solid rgba(248,113,113,0.68)!important;color:#fecaca!important;}",
+    "#btnActRepeat .t,#btnActRepeat span{color:#fecaca!important;}",
+    ".v471-repeat-wrap{display:inline-flex!important;flex-direction:row!important;align-items:flex-start!important;justify-content:center!important;gap:4px!important;}",
+    ".v471-repeat-icon{line-height:1.35!important;flex:0 0 auto!important;}",
+    ".v471-repeat-textcol{display:inline-flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;line-height:1.35!important;}",
+    ".v471-repeat-title,.v471-repeat-sub{display:block!important;text-align:center!important;white-space:nowrap!important;}",
+    /* Mold & Resin check cards: side-by-side when both exist, full width when only one, hidden when empty */
+    ".diag-2col{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;align-items:stretch!important;}",
+    ".diag-2col.v471-diag-single{grid-template-columns:1fr!important;}",
+    ".diag-2col.v471-diag-hidden,.diag-card.v471-diag-hidden,.diag-empty{display:none!important;}",
+    ".diag-card{margin:0!important;min-width:0!important;width:auto!important;height:100%!important;box-sizing:border-box!important;}",
+    ".diag-card h4{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:4px 6px!important;font-size:13.5px!important;line-height:1.35!important;}",
+    ".diag-card h4 .v468-en{font-size:9.5px!important;letter-spacing:0.05em!important;white-space:nowrap!important;}",
+    ".diag-card .diag-list{margin:6px 0 0 0!important;padding-left:16px!important;overflow-wrap:break-word!important;word-break:break-word!important;}",
+    /* Numeric inputs inside iframe (if any) */
+    ".cfg-item input{color:#D8B4FE!important;text-shadow:0 -1px 0 rgba(255,255,255,0.35),0 1px 0 rgba(88,28,135,0.85),0 2px 1px rgba(0,0,0,0.65)!important;}",
+    /* Mobile/narrow iframe responsive */
+    "@media (max-width:460px){",
+      ".v471-tab-bar{grid-template-columns:repeat(2,minmax(0,1fr))!important;}",
+      "#secDefect > .shell-hd{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;column-gap:8px!important;}",
+      "#secDefect > .shell-hd > .shell-title{min-width:0!important;}",
+      "#secDefect > .shell-hd > .row-wrap{grid-column:2!important;justify-self:end!important;align-self:end!important;flex-wrap:nowrap!important;margin:0!important;}",
+      "#btnClearSel{white-space:nowrap!important;}",
+      "#secOutput > .shell-hd .shell-title{font-size:14px!important;}",
+      "#secOutput > .shell-hd .v468-en{font-size:9px!important;}",
+      "#secOutput > .shell-hd .row-wrap .btn{padding:4px 7px!important;font-size:11.5px!important;}",
+      ".action4-grid{gap:5px!important;}",
+      ".action4-grid .act4-btn{padding:7px 3px!important;min-height:64px!important;}",
+      ".action4-grid .act4-btn .t{font-size:11.5px!important;line-height:1.3!important;flex-direction:column!important;gap:2px!important;}",
+      ".v471-repeat-wrap{flex-direction:column!important;align-items:center!important;gap:1px!important;}",
+      ".diag-card{padding:9px 8px!important;}",
+      ".diag-card h4{font-size:12px!important;}",
+      ".diag-card .diag-list{font-size:12px!important;padding-left:14px!important;}",
+    "}",
+    "@media (max-width:300px){",
+      ".diag-2col{grid-template-columns:1fr!important;}",
+    "}"
+  ].join("\n");
+
+  function isMobileViewport(){
+    return window.innerWidth <= 900;
+  }
+
+  function hasAllInputsAndCalc(){
+    var ven = document.getElementById("venSel");
+    var grade = document.getElementById("gradeSel");
+    var mach = document.getElementById("machSel");
+    var inL = document.getElementById("inL");
+    var inW = document.getElementById("inW");
+    var inT = document.getElementById("inT");
+    var inVol = document.getElementById("inVol");
+    if(!ven || !ven.value || !grade || !grade.value || !mach || !mach.value) return false;
+    var hasGeo = (inL && Number(inL.value) > 0) && (inW && Number(inW.value) > 0) &&
+                 (inT && Number(inT.value) > 0) && (inVol && Number(inVol.value) > 0);
+    if(!hasGeo) return false;
+    var hvs = document.querySelectorAll("#pageCalc .cond-card .hv");
+    var filled = 0;
+    for(var i = 0; i < hvs.length; i++){
+      var t = (hvs[i].textContent || "").trim();
+      if(t && t !== "—" && t !== "-") filled++;
+    }
+    return filled >= 20;
+  }
+
+  function setInputCollapsed(next, opts){
+    var frame = document.getElementById("v471InputFrame");
+    var title = document.getElementById("v471InputTitle");
+    var chev = document.getElementById("v471InputChevron");
+    if(!frame || !title) return;
+    state.inputCollapsed = !!next;
+    if(opts && opts.manual){
+      state.userManualOpen = !state.inputCollapsed;
+    }
+    frame.classList.toggle("is-collapsed", state.inputCollapsed);
+    title.setAttribute("aria-expanded", state.inputCollapsed ? "false" : "true");
+    if(chev) chev.textContent = state.inputCollapsed ? "▼" : "▲";
+  }
+
+  function keepInnerInputsOpen(){
+    var ids = ["matBody", "prodRunnerBody", "machBody", "stepBody"];
+    for(var i = 0; i < ids.length; i++){
+      var el = document.getElementById(ids[i]);
+      if(el){
+        if(el.hidden) el.hidden = false;
+        if(el.style.display === "none") el.style.display = "block";
+      }
+    }
+    var folds = document.querySelectorAll("#pageCalc .inputs .foldbody");
+    for(var j = 0; j < folds.length; j++){
+      if(folds[j].hidden) folds[j].hidden = false;
+      if(folds[j].style.display === "none") folds[j].style.display = "block";
+    }
+    var prodCard = document.getElementById("prodRunnerCard");
+    if(prodCard && prodCard.classList.contains("is-prod-collapsed")){
+      prodCard.classList.remove("is-prod-collapsed");
+    }
+  }
+
+  function mountInputBigFrame(){
+    var pageCalc = document.getElementById("pageCalc");
+    if(!pageCalc) return false;
+    var inputs = pageCalc.querySelector(".inputs");
+    if(!inputs) return false;
+
+    var big = document.getElementById("v471InputFrame");
+    if(!big){
+      big = document.createElement("div");
+      big.id = "v471InputFrame";
+
+      var title = document.createElement("div");
+      title.id = "v471InputTitle";
+      title.setAttribute("role", "button");
+      title.setAttribute("tabindex", "0");
+      title.setAttribute("aria-expanded", "true");
+      title.setAttribute("aria-label", "展開或收合塑料／產品與流道／機台設定區");
+      title.innerHTML =
+        '<span class="v471-it-main">塑料／產品與流道／機台 <span class="v471-it-en" aria-hidden="true">INPUT SETUP</span></span>' +
+        '<span id="v471InputChevron" aria-hidden="true">▲</span>';
+
+      title.addEventListener("click", function(){
+        setInputCollapsed(!state.inputCollapsed, { manual: true });
+      });
+      title.addEventListener("keydown", function(e){
+        if(e.key === "Enter" || e.key === " " || e.key === "Spacebar"){
+          e.preventDefault();
+          setInputCollapsed(!state.inputCollapsed, { manual: true });
+        }
+      });
+
+      inputs.parentNode.insertBefore(big, inputs);
+      big.appendChild(title);
+      big.appendChild(inputs);
+    }
+
+    keepInnerInputsOpen();
+
+    /* Prevent individual inner headers from collapsing one zone independently */
+    var blockers = ["#matFoldBtn", "#machFoldBtn", "#prodRunnerCard > h2.prod-hd", "#stepFoldBtn"];
+    for(var i = 0; i < blockers.length; i++){
+      var b = document.querySelector(blockers[i]);
+      if(b && !b.dataset.v471NoIndivCollapse){
+        b.dataset.v471NoIndivCollapse = "1";
+        b.addEventListener("click", function(ev){
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+          keepInnerInputsOpen();
+        }, true);
+        b.addEventListener("keydown", function(ev){
+          if(ev.key === "Enter" || ev.key === " " || ev.key === "Spacebar"){
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+            keepInnerInputsOpen();
+          }
+        }, true);
+      }
+    }
+
+    /* Hook Calculate button for mobile auto-collapse */
+    var calcBtn = document.getElementById("calcExportBtn");
+    if(calcBtn && !calcBtn.dataset.v471AutoCollapseBound){
+      calcBtn.dataset.v471AutoCollapseBound = "1";
+      calcBtn.addEventListener("click", function(){
+        setTimeout(function(){
+          if(isMobileViewport() && hasAllInputsAndCalc()){
+            /* User deliberately ran calculation: auto-collapse on mobile */
+            state.userManualOpen = false;
+            setInputCollapsed(true, { manual: false });
+          }
+        }, 180);
+      }, false);
+    }
+
+    /* Hook Reset button to re-expand input setup cleanly */
+    var resetBtn = document.querySelector("#pageCalc .inputs-foot button:not(#calcExportBtn)");
+    if(resetBtn && !resetBtn.dataset.v471ResetBound){
+      resetBtn.dataset.v471ResetBound = "1";
+      resetBtn.addEventListener("click", function(){
+        state.userManualOpen = false;
+        setInputCollapsed(false, { manual: false });
+      }, false);
+    }
+
+    return true;
+  }
+
+  function rearrangeMachineParams(){
+    var hmi = document.querySelector("#pageCalc .cond-card .hmi");
+    if(!hmi) return false;
+    var cols = hmi.querySelectorAll(":scope > .hmi-col");
+    if(cols.length < 2) return false;
+
+    var proc = null;
+    for(var i = 0; i < cols.length; i++){
+      var txt = cols[i].textContent || "";
+      if(cols[i].classList.contains("v471-machine-params") || txt.indexOf("PROCESS") >= 0 || txt.indexOf("成型條件") >= 0 || txt.indexOf("MACHINE PARAMS") >= 0 || txt.indexOf("機台參數") >= 0){
+        proc = cols[i];
+        break;
+      }
+    }
+    if(!proc) return false;
+
+    proc.classList.add("v471-machine-params");
+    if(hmi.firstElementChild !== proc){
+      hmi.insertBefore(proc, hmi.firstElementChild);
+    }
+
+    /* Rename PROCESS -> MACHINE PARAMS and 成型條件 -> 機台參數 */
+    var walker = document.createTreeWalker(proc, 4, null);
+    var node;
+    while((node = walker.nextNode())){
+      var v = node.nodeValue;
+      if(!v) continue;
+      if(v.indexOf("成型條件") >= 0) node.nodeValue = v.replace(/成型條件/g, "機台參數");
+      else if(v.trim() === "PROCESS") node.nodeValue = v.replace(/PROCESS/g, "MACHINE PARAMS");
+    }
+
+    /* Combine the 4 .hrow2 rows into one horizontal .v471-mp-grid with 4 .v471-mp-pair cells */
+    if(!proc.querySelector(".v471-mp-grid")){
+      var rows = Array.prototype.slice.call(proc.querySelectorAll(".hrow2"));
+      if(rows.length >= 4){
+        var grid = rows[0];
+        grid.classList.add("v471-mp-grid");
+        var allPairs = [];
+        for(var r = 0; r < rows.length; r++){
+          var pair = document.createElement("div");
+          pair.className = "v471-mp-pair";
+          while(rows[r].firstChild){
+            pair.appendChild(rows[r].firstChild);
+          }
+          allPairs.push(pair);
+          if(r > 0 && rows[r].parentNode){
+            rows[r].parentNode.removeChild(rows[r]);
+          }
+        }
+        for(var p = 0; p < allPairs.length; p++){
+          grid.appendChild(allPairs[p]);
+        }
+      }
+    }
+    return true;
+  }
+
+  function mountSideBySideAndRecord(){
+    var results = document.querySelector("#pageCalc .results");
+    var cond = document.querySelector("#pageCalc .cond-card");
+    var defect = document.getElementById("defectSection");
+    var record = document.getElementById("recordSection");
+    if(!results || !cond || !defect) return false;
+
+    var row = document.getElementById("v471MainSideRow");
+    if(!row){
+      row = document.createElement("div");
+      row.id = "v471MainSideRow";
+      cond.parentNode.insertBefore(row, cond);
+    }
+    if(cond.parentNode !== row) row.appendChild(cond);
+    if(defect.parentNode !== row) row.appendChild(defect);
+    if(record && record.parentNode !== results){
+      results.appendChild(record);
+    }else if(record && row.nextElementSibling !== record){
+      results.insertBefore(record, row.nextElementSibling);
+    }
+
+    /* Rename outer defect title: 缺陷診斷模組 -> 缺陷不良點調整 */
+    if(defect.getAttribute("aria-label") !== "缺陷不良點調整"){
+      defect.setAttribute("aria-label", "缺陷不良點調整");
+    }
+    var defH2 = defect.querySelector(".defect-hd h2");
+    if(defH2 && (defH2.textContent || "").indexOf("缺陷診斷模組") >= 0){
+      defH2.textContent = defH2.textContent.replace(/缺陷診斷模組/g, "缺陷不良點調整");
+    }
+    return true;
+  }
+
+  function syncIframeHeight(){
+    try{
+      var frame = document.getElementById("defectFrame");
+      if(!frame) return;
+      var fd = frame.contentDocument || (frame.contentWindow && frame.contentWindow.document);
+      if(!fd || !fd.body) return;
+      var mainEl = fd.querySelector("main.container") || fd.body;
+      var rectH = mainEl.getBoundingClientRect().height;
+      var nh = Math.max(260, Math.min(2800, Math.ceil(rectH) + 18));
+      var curH = parseInt(frame.style.height, 10) || 0;
+      if(Math.abs(nh - curH) > 2){
+        frame.style.height = nh + "px";
+      }
+    }catch(_){}
+  }
+
+  function stripMoldTypeLabels(raw){
+    var s = String(raw || "");
+    var prefix = "";
+    var pm = s.match(/^(【[^】]+】\s*)/);
+    if(pm){
+      prefix = pm[1];
+      s = s.slice(prefix.length);
+    }
+    /* Split on ； to clean each clause cleanly */
+    var parts = s.split("；").map(function(cl){
+      var c = cl.trim();
+      /* Leading "A/B 型：" or "C 型：" or "A/D 型：" */
+      c = c.replace(/^[A-D](?:\s*[\/／]\s*[A-D])*\s*型\s*[：:]\s*/g, "");
+      /* Leading "C 型查..." or "B 型查..." or "C 型修模..." */
+      c = c.replace(/^[A-D](?:\s*[\/／]\s*[A-D])*\s*型\s*/g, "");
+      /* Parenthetical "（B 型優先修配）" -> "（優先修配）", "（A 型）" -> "" */
+      c = c.replace(/（\s*[A-D](?:\s*[\/／]\s*[A-D])*\s*型\s*([^）]*)）/g, function(_, rest){
+        var r = String(rest || "").trim();
+        return r ? ("（" + r + "）") : "";
+      });
+      c = c.replace(/\(\s*[A-D](?:\s*[\/／]\s*[A-D])*\s*型\s*([^)]*)\)/g, function(_, rest){
+        var r = String(rest || "").trim();
+        return r ? ("（" + r + "）") : "";
+      });
+      /* Fallback any remaining standalone A型/B型/C型/D型 */
+      c = c.replace(/[A-D](?:\s*[\/／]\s*[A-D])*\s*型\s*[：:]?\s*/g, "");
+      return c.trim();
+    }).filter(Boolean);
+    return prefix + parts.join("；");
+  }
+
+  function syncIframeDefectTabs(fd, eng){
+    var grid = fd.getElementById("defectGroupGrid");
+    if(!grid) return;
+    var groups = Array.prototype.slice.call(grid.querySelectorAll(":scope > .group-box"));
+    if(!groups.length) return;
+
+    var bar = fd.getElementById("v471DefectTabBar");
+    if(!bar){
+      bar = fd.createElement("div");
+      bar.id = "v471DefectTabBar";
+      bar.className = "v471-tab-bar";
+      bar.setAttribute("role", "tablist");
+      for(var i = 0; i < groups.length; i++){
+        (function(idx){
+          var btn = fd.createElement("button");
+          btn.type = "button";
+          btn.className = "v471-tab-btn";
+          btn.setAttribute("role", "tab");
+          btn.dataset.tabIdx = String(idx);
+          var hdSpan = groups[idx].querySelector(".group-hd span");
+          btn.textContent = (hdSpan && hdSpan.textContent.trim()) || TAB_NAMES[idx] || ("群組 " + (idx + 1));
+          btn.addEventListener("click", function(){
+            state.activeDefectTab = idx;
+            applyDefectTabVisibility(fd, eng);
+            setTimeout(syncIframeHeight, 30);
+          });
+          bar.appendChild(btn);
+        })(i);
+      }
+      grid.parentNode.insertBefore(bar, grid);
+    }
+
+    applyDefectTabVisibility(fd, eng);
+  }
+
+  function applyDefectTabVisibility(fd, eng){
+    var grid = fd.getElementById("defectGroupGrid");
+    var bar = fd.getElementById("v471DefectTabBar");
+    if(!grid || !bar) return;
+    var groups = Array.prototype.slice.call(grid.querySelectorAll(":scope > .group-box"));
+    var tabs = Array.prototype.slice.call(bar.querySelectorAll(".v471-tab-btn"));
+    if(state.activeDefectTab >= groups.length) state.activeDefectTab = 0;
+
+    for(var i = 0; i < groups.length; i++){
+      var hide = (i !== state.activeDefectTab);
+      setClass(groups[i], "v471-group-hidden", hide);
+      var hasSel = !!groups[i].querySelector(".defect-card.selected");
+      if(tabs[i]){
+        setClass(tabs[i], "is-active", !hide);
+        setClass(tabs[i], "has-sel", hasSel);
+        var ariaVal = !hide ? "true" : "false";
+        if(tabs[i].getAttribute("aria-selected") !== ariaVal){
+          tabs[i].setAttribute("aria-selected", ariaVal);
+        }
+      }
+    }
+  }
+
+  function syncIframeConfirmBtn(fd){
+    var btn = fd.getElementById("btnConfirmDefect");
+    if(!btn) return;
+    var txt = (btn.textContent || "").trim();
+    if(txt !== "確認缺陷"){
+      btn.textContent = "確認缺陷";
+    }
+    if(btn.getAttribute("aria-label") && btn.getAttribute("aria-label").indexOf("更新上方參數") >= 0){
+      btn.removeAttribute("aria-label");
+    }
+    if(btn.title) btn.removeAttribute("title");
+  }
+
+  function moldZhName(n){
+    var zh = ["", "第一模", "第二模", "第三模", "第四模", "第五模", "第六模", "第七模", "第八模", "第九模", "第十模"];
+    return (n >= 1 && n <= 10) ? zh[n] : ("第 " + n + " 模");
+  }
+
+  function syncIframeOutputSection(fd, eng){
+    var secOut = fd.getElementById("secOutput");
+    if(!secOut) return;
+
+    /* 1. Rename title: 調參引導與差異摘要 -> 參數引導 */
+    var titleEl = secOut.querySelector(":scope > .shell-hd .shell-title");
+    if(titleEl){
+      var w = fd.createTreeWalker(titleEl, 4, null);
+      var tn;
+      while((tn = w.nextNode())){
+        if(tn.nodeValue && tn.nodeValue.indexOf("調參引導與差異摘要") >= 0){
+          tn.nodeValue = tn.nodeValue.replace(/調參引導與差異摘要/g, "參數引導");
+        }
+      }
+    }
+
+    /* 2. #outSummary: prepend merged mold + defect line, hide 上方已更新 / 單位： / 邏輯： */
+    var outSum = fd.getElementById("outSummary");
+    if(outSum && !secOut.classList.contains("hidden")){
+      var st = eng && eng.state;
+      var curMoldNo = st ? (st.tableSnapshots && st.tableSnapshots.length ? st.tableSnapshots.length : (st.totalSteps + 1)) : 2;
+      var roundEl = fd.getElementById("outRoundEn");
+      var pillEl = fd.getElementById("outModePill");
+      var moldStr = moldZhName(curMoldNo);
+      if(roundEl && roundEl.textContent){
+        var rm = roundEl.textContent.trim().split(/[·・]/)[0].trim();
+        if(rm) moldStr = rm;
+      }
+      var defectStr = pillEl ? (pillEl.textContent || "").trim() : "";
+      defectStr = defectStr.replace(/\(/g, "（").replace(/\)/g, "）");
+      var mergedText = defectStr ? (moldStr + "　" + defectStr) : moldStr;
+
+      var lineEl = outSum.querySelector(":scope > .v471-mold-defect-line");
+      if(!lineEl){
+        lineEl = fd.createElement("div");
+        lineEl.className = "v471-mold-defect-line";
+        lineEl.id = "v471MoldDefectLine";
+        outSum.insertBefore(lineEl, outSum.firstChild);
+      }else if(outSum.firstElementChild !== lineEl){
+        outSum.insertBefore(lineEl, outSum.firstChild);
+      }
+      if(lineEl.textContent !== mergedText){
+        lineEl.textContent = mergedText;
+      }
+
+      var kids = Array.prototype.slice.call(outSum.children);
+      for(var i = 0; i < kids.length; i++){
+        var k = kids[i];
+        if(k === lineEl) continue;
+        var kt = (k.textContent || "").trim();
+        var shouldHide =
+          kt.indexOf("上方已更新") >= 0 ||
+          kt.indexOf("單位：") === 0 ||
+          kt.indexOf("邏輯：") === 0 ||
+          (/第\s*\d+\s*次\s*[（(]\d+×[）)]/.test(kt) && !k.classList.contains("delta-chips"));
+        setClass(k, "v471-hidden-line", shouldHide);
+      }
+    }
+
+    /* 3. Four action buttons: keep title only, format 仍有問題 with centered （第 N 次） under text only */
+    var repTitle = fd.getElementById("btnActRepeatTitle");
+    if(repTitle){
+      var rawT = (repTitle.textContent || "").trim();
+      var numM = rawT.match(/第\s*(\d+)\s*次/);
+      var nextNum = numM ? numM[1] : String((eng && eng.state ? (eng.state.round || 1) + 1 : 2));
+      var targetSub = "（第 " + nextNum + " 次）";
+      var curSubEl = repTitle.querySelector(".v471-repeat-sub");
+      if(!curSubEl || curSubEl.textContent !== targetSub){
+        repTitle.innerHTML =
+          '<span class="v471-repeat-wrap">' +
+            '<span class="v471-repeat-icon" aria-hidden="true">🔁</span>' +
+            '<span class="v471-repeat-textcol">' +
+              '<span class="v471-repeat-title">仍有問題</span>' +
+              '<span class="v471-repeat-sub">' + targetSub + '</span>' +
+            '</span>' +
+          '</span>';
+      }
+    }
+
+    /* Clean two-line wrap on mobile for the other 3 buttons */
+    var btnSpecs = [
+      { id: "btnActDone", icon: "✅", line1: "條件 OK", line2: "定案", desk: "✅ 條件 OK 定案" },
+      { id: "btnActOver", icon: "⚖️", line1: "調整過多", line2: "修正", desk: "⚖️ 調整過多修正" },
+      { id: "btnActOther", icon: "➕", line1: "改調其他", line2: "缺陷", desk: "➕ 改調其他缺陷" }
+    ];
+    var narrow = (fd.documentElement.clientWidth || window.innerWidth) <= 460;
+    for(var b = 0; b < btnSpecs.length; b++){
+      var sp = btnSpecs[b];
+      var bEl = fd.getElementById(sp.id);
+      var tEl = bEl && bEl.querySelector(".t");
+      if(!tEl) continue;
+      var wantMode = narrow ? "m" : "d";
+      if(tEl.dataset.v471Fmt !== wantMode){
+        tEl.dataset.v471Fmt = wantMode;
+        if(narrow){
+          tEl.innerHTML = '<span aria-hidden="true">' + sp.icon + '</span><span>' + sp.line1 + '<br>' + sp.line2 + '</span>';
+        }else{
+          tEl.textContent = sp.desk;
+        }
+      }
+    }
+
+    /* 4. Mold & Resin check cards: strip A/B/C/D型 in moldList, hide empty cards, single full-width or side-by-side */
+    var diagWrap = secOut.querySelector(".diag-2col");
+    var moldUl = fd.getElementById("moldList");
+    var matUl = fd.getElementById("matList");
+    if(diagWrap && moldUl && matUl){
+      var moldItems = moldUl.querySelectorAll("li");
+      for(var mi = 0; mi < moldItems.length; mi++){
+        var li = moldItems[mi];
+        var orig = li.textContent || "";
+        var cleaned = stripMoldTypeLabels(orig);
+        if(cleaned !== orig){
+          /* Mutate text node directly so v466 childList observer on #moldList does not loop */
+          if(li.firstChild && li.firstChild.nodeType === 3 && li.childNodes.length === 1){
+            li.firstChild.nodeValue = cleaned;
+          }else{
+            li.textContent = cleaned;
+          }
+        }
+      }
+
+      var hasMold = !moldUl.hidden && moldUl.querySelectorAll("li").length > 0;
+      var hasMat = !matUl.hidden && matUl.querySelectorAll("li").length > 0;
+      var moldCard = moldUl.closest(".diag-card");
+      var matCard = matUl.closest(".diag-card");
+
+      if(moldCard) setClass(moldCard, "v471-diag-hidden", !hasMold);
+      if(matCard) setClass(matCard, "v471-diag-hidden", !hasMat);
+
+      var visibleCount = (hasMold ? 1 : 0) + (hasMat ? 1 : 0);
+      setClass(diagWrap, "v471-diag-hidden", visibleCount === 0);
+      setClass(diagWrap, "v471-diag-single", visibleCount === 1);
+    }
+  }
+
+  function jumpToParamTableOnMobile(){
+    if(!isMobileViewport()) return;
+    var cond = document.querySelector("#pageCalc .cond-card");
+    if(!cond) return;
+    var y = Math.max(0, Math.round(cond.getBoundingClientRect().top + window.scrollY - 8));
+    try{ window.scrollTo({ top: y, left: 0, behavior: "instant" }); }
+    catch(_){ window.scrollTo(0, y); }
+    state.lastJumpScrollY = Math.round(window.scrollY);
+  }
+
+  function scheduleMobileParamJump(){
+    if(!isMobileViewport()) return;
+    setTimeout(jumpToParamTableOnMobile, 60);
+    setTimeout(jumpToParamTableOnMobile, 240);
+  }
+
+  function syncIframeAll(){
+    if(isSyncingIframe) return;
+    try{
+      var frame = document.getElementById("defectFrame");
+      if(!frame) return;
+      var fw = frame.contentWindow;
+      var fd = frame.contentDocument || (fw && fw.document);
+      if(!fd || !fd.head || !fd.body) return;
+      var eng = fw && fw.__defectEngine;
+
+      isSyncingIframe = true;
+      try{
+        var stEl = fd.getElementById(IFRAME_STYLE_ID);
+        if(!stEl){
+          stEl = fd.createElement("style");
+          stEl.id = IFRAME_STYLE_ID;
+          stEl.textContent = IFRAME_V471_CSS;
+          fd.head.appendChild(stEl);
+        }else if(stEl !== fd.head.lastElementChild){
+          fd.head.appendChild(stEl);
+        }
+
+        syncIframeDefectTabs(fd, eng);
+        syncIframeConfirmBtn(fd);
+        syncIframeOutputSection(fd, eng);
+      }finally{
+        if(iframeMo) iframeMo.takeRecords();
+        isSyncingIframe = false;
+      }
+
+      if(!fd.documentElement.dataset.v471HooksAttached){
+        fd.documentElement.dataset.v471HooksAttached = "1";
+
+        /* Prevent iframe's internal smooth scrollIntoView on #secOutput from fighting outer mobile jump */
+        var secOutEl = fd.getElementById("secOutput");
+        if(secOutEl && !secOutEl.dataset.v471ScrollGuarded){
+          secOutEl.dataset.v471ScrollGuarded = "1";
+          var origSiv = fd.defaultView && fd.defaultView.Element && fd.defaultView.Element.prototype.scrollIntoView;
+          secOutEl.scrollIntoView = function(){
+            if(isMobileViewport()) return;
+            if(origSiv) return origSiv.apply(this, arguments);
+          };
+        }
+
+        /* Capture confirm button click for mobile auto-jump to parameter table */
+        fd.addEventListener("click", function(ev){
+          var t = ev.target && ev.target.closest ? ev.target.closest("#btnConfirmDefect") : null;
+          if(t && !t.disabled && !t.classList.contains("is-confirm-locked")){
+            if(isMobileViewport()){
+              state.pendingMobileJump = true;
+              setTimeout(function(){
+                if(state.pendingMobileJump){
+                  state.pendingMobileJump = false;
+                  scheduleMobileParamJump();
+                }
+              }, 120);
+            }
+          }
+          scheduleIframeSync(25);
+        }, true);
+
+        if(typeof MutationObserver !== "undefined"){
+          if(iframeMo){ try{ iframeMo.disconnect(); }catch(_){} }
+          iframeMo = new MutationObserver(function(){
+            if(isSyncingIframe) return;
+            scheduleIframeSync(16);
+          });
+          var targets = [
+            fd.getElementById("defectGroupGrid"),
+            fd.getElementById("btnConfirmDefect"),
+            fd.getElementById("secOutput"),
+            fd.getElementById("outSummary"),
+            fd.getElementById("moldList"),
+            fd.getElementById("matList"),
+            fd.getElementById("btnActRepeatTitle")
+          ];
+          for(var i = 0; i < targets.length; i++){
+            if(targets[i]){
+              iframeMo.observe(targets[i], { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class", "hidden", "disabled"] });
+            }
+          }
+        }
+      }
+
+      setTimeout(syncIframeHeight, 30);
+    }catch(_){}
+  }
+
+  function syncParamTableHeader(){
+    var legends = document.querySelectorAll("#paramColorLegend, .param-color-legend");
+    for(var i = 0; i < legends.length; i++){
+      if(legends[i].parentNode) legends[i].parentNode.removeChild(legends[i]);
+    }
+    var head = document.querySelector("#pageCalc .cond-card .cond-head");
+    if(!head) return false;
+    var ctrl = head.querySelector(".mold-head-ctrl");
+    var sel = document.getElementById("moldSelect");
+    var initBtn = document.getElementById("btnInitParamTable");
+    if(ctrl){
+      if(sel && sel.parentNode !== ctrl) ctrl.insertBefore(sel, ctrl.firstChild);
+      if(initBtn && initBtn.parentNode !== ctrl) ctrl.appendChild(initBtn);
+      if(ctrl.parentNode !== head || head.lastElementChild !== ctrl){
+        head.appendChild(ctrl);
+      }
+    }
+    if(!condHeadMo && typeof MutationObserver !== "undefined"){
+      condHeadMo = new MutationObserver(function(){
+        var lgs = head.querySelectorAll("#paramColorLegend, .param-color-legend");
+        for(var k = 0; k < lgs.length; k++){
+          if(lgs[k].parentNode) lgs[k].parentNode.removeChild(lgs[k]);
+        }
+      });
+      condHeadMo.observe(head, { childList: true });
+    }
+    return true;
+  }
+
+  function mountBarrelMobileUnits(){
+    var grid = document.querySelector("#pageCalc .cond-card .hgrid6");
+    if(!grid) return false;
+    var panel = grid.closest(".hpanel");
+    if(!panel) return false;
+    var stale = panel.querySelectorAll(".v471-barrel-unit");
+    for(var i = 0; i < stale.length; i++){
+      if(stale[i].parentNode) stale[i].parentNode.removeChild(stale[i]);
+    }
+    if(!panel.querySelector(".v471-barrel-tempbar")){
+      var bar = document.createElement("div");
+      bar.className = "v471-barrel-tempbar hlab";
+      bar.setAttribute("aria-hidden", "true");
+      var name = document.createElement("span");
+      name.textContent = "料溫";
+      var unit = document.createElement("span");
+      unit.textContent = "（℃）";
+      bar.appendChild(name);
+      bar.appendChild(unit);
+      grid.appendChild(bar);
+    }
+    return true;
+  }
+
+  /* Round 7: orange frame ONLY on cells actually changed vs the previous
+     mold (same rule as desktop; no fixed VP/Zone0 orange frame on mobile).
+     The integration marks adjusted cells with .defect-updated; here we strip
+     that mark from any cell whose displayed value equals the previous mold's
+     snapshot, so an unchanged VP stays on the normal cell background. */
+  function syncOrangeOnlyChanged(){
+    var sel = document.getElementById("moldSelect");
+    var cells = document.querySelectorAll("#pageCalc .cond-card .hv");
+    if(!sel || !cells.length) return;
+    var mold = String(sel.value || "1");
+    var vals = [];
+    var filled = 0;
+    for(var i = 0; i < cells.length; i++){
+      var t = (cells[i].textContent || "").trim();
+      vals.push(t);
+      if(t && t !== "—" && t !== "-") filled++;
+    }
+    if(filled < 20) return;
+    var orangeCount = document.querySelectorAll("#pageCalc .cond-card .hv.defect-updated").length;
+    if(orangeSnap.mold === null){
+      orangeSnap = { mold: mold, vals: vals };
+      state.orangeSnapMold = mold;
+      return;
+    }
+    if(mold === orangeSnap.mold){
+      /* Same mold: refresh snapshot on recalc only when no orange marks are
+         pending (avoids snapshotting defect-updated values as the baseline
+         before the mold number increments). */
+      if(orangeCount === 0){
+        orangeSnap = { mold: mold, vals: vals };
+        state.orangeSnapMold = mold;
+      }
+      return;
+    }
+    if(mold === "1"){
+      for(var j = 0; j < cells.length; j++) cells[j].classList.remove("defect-updated");
+    }else if(orangeSnap.vals && orangeSnap.vals.length === vals.length){
+      for(var k = 0; k < cells.length; k++){
+        if(vals[k] === orangeSnap.vals[k]) cells[k].classList.remove("defect-updated");
+      }
+    }
+    orangeSnap = { mold: mold, vals: vals };
+    state.orangeSnapMold = mold;
+  }
+
+  function scheduleOrangeSync(){
+    if(orangeTimer) return;
+    orangeTimer = setTimeout(function(){
+      orangeTimer = null;
+      syncOrangeOnlyChanged();
+    }, 120);
+  }
+
+  function attachOrangeObserver(){
+    if(orangeMo || typeof MutationObserver === "undefined") return;
+    var cond = document.querySelector("#pageCalc .cond-card");
+    if(!cond) return;
+    orangeMo = new MutationObserver(function(){ scheduleOrangeSync(); });
+    orangeMo.observe(cond, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class"] });
+  }
+
+  /* Round 8: MOLD HISTORY mold chips -> circled numbers (desktop + mobile).
+     初始（第一模）=①, 第二模=②, … 第十模=⑩, 第十一模=⑪, and so on.
+     Text-only relabel: click handlers / switching stay untouched; the
+     original label is kept in title/aria-label. A MutationObserver re-applies
+     after the record panel re-renders. */
+  function circledNumber(n){
+    if(n >= 1 && n <= 20) return String.fromCharCode(0x2460 + n - 1);
+    if(n >= 21 && n <= 35) return String.fromCharCode(0x3251 + n - 21);
+    if(n >= 36 && n <= 50) return String.fromCharCode(0x32B1 + n - 36);
+    return "(" + n + ")";
+  }
+  function parseMoldNumber(text){
+    var t = String(text || "").replace(/\s+/g, "");
+    if(t === "初始（第一模）" || t === "初始(第一模)") return 1;
+    var m = t.match(/^第(.+)模$/);
+    if(!m) return null;
+    var s = m[1];
+    if(/^\d+$/.test(s)) return parseInt(s, 10);
+    var digits = { "一":1, "二":2, "三":3, "四":4, "五":5, "六":6, "七":7, "八":8, "九":9 };
+    if(s === "十") return 10;
+    var ten = s.indexOf("十");
+    if(ten >= 0){
+      var tens = ten === 0 ? 1 : digits[s.charAt(ten - 1)];
+      var ones = ten === s.length - 1 ? 0 : digits[s.charAt(ten + 1)];
+      if(tens == null || ones == null) return null;
+      return tens * 10 + ones;
+    }
+    return digits[s] == null ? null : digits[s];
+  }
+  function relabelMoldChips(){
+    var rec = document.getElementById("recordSection");
+    if(!rec) return;
+    var els = rec.querySelectorAll("button, span, div, a");
+    for(var i = 0; i < els.length; i++){
+      var el = els[i];
+      if(el.children.length) continue;
+      var n = parseMoldNumber(el.textContent);
+      if(n == null) continue;
+      var label = (el.textContent || "").trim();
+      el.textContent = circledNumber(n);
+      el.classList.add("v471-mold-chip");
+      if(!el.getAttribute("title")) el.setAttribute("title", label);
+      if(!el.getAttribute("aria-label")) el.setAttribute("aria-label", label);
+    }
+  }
+  function scheduleRecordRelabel(){
+    if(recordTimer) return;
+    recordTimer = setTimeout(function(){
+      recordTimer = null;
+      relabelMoldChips();
+    }, 30);
+  }
+  function attachRecordObserver(){
+    if(recordMo || typeof MutationObserver === "undefined") return;
+    var rec = document.getElementById("recordSection");
+    if(!rec) return;
+    recordMo = new MutationObserver(function(){ scheduleRecordRelabel(); });
+    recordMo.observe(rec, { childList: true, subtree: true, characterData: true });
+  }
+
+  function applyAll(){
+    mountInputBigFrame();
+    rearrangeMachineParams();
+    syncParamTableHeader();
+    mountBarrelMobileUnits();
+    mountSideBySideAndRecord();
+    syncIframeAll();
+    attachOrangeObserver();
+    scheduleOrangeSync();
+    attachRecordObserver();
+    scheduleRecordRelabel();
+    state.mounted = true;
+  }
+
+  function attachOuterObserver(){
+    if(outerMo || typeof MutationObserver === "undefined") return;
+    var pageCalc = document.getElementById("pageCalc");
+    if(!pageCalc) return;
+    outerMo = new MutationObserver(function(){
+      keepInnerInputsOpen();
+      rearrangeMachineParams();
+      syncParamTableHeader();
+      mountBarrelMobileUnits();
+      mountSideBySideAndRecord();
+    });
+    outerMo.observe(pageCalc, { childList: true, subtree: false });
+  }
+
+  document.addEventListener("qte-boot-done", function(){
+    applyAll();
+    attachOuterObserver();
+    setTimeout(applyAll, 120);
+  });
+
+  window.addEventListener("message", function(e){
+    var d = e && e.data;
+    if(!d || typeof d !== "object") return;
+    if(d.type === "qte-defect-ready"){
+      setTimeout(function(){
+        applyAll();
+        syncIframeHeight();
+      }, 40);
+    }else if(d.type === "qte-defect-state"){
+      var steps = Number(d.totalSteps || 0);
+      var increased = steps > state.lastKnownSteps;
+      state.lastKnownSteps = steps;
+      setTimeout(function(){
+        syncParamTableHeader();
+        mountBarrelMobileUnits();
+        syncIframeAll();
+        syncIframeHeight();
+        scheduleOrangeSync();
+        scheduleRecordRelabel();
+        if(state.pendingMobileJump || (increased && d.shouldUpdateUpper && isMobileViewport())){
+          state.pendingMobileJump = false;
+          scheduleMobileParamJump();
+        }
+      }, 40);
+    }else if(d.type === "qte-defect-height"){
+      setTimeout(syncIframeHeight, 30);
+    }
+  });
+
+  window.addEventListener("resize", function(){
+    setTimeout(function(){
+      syncIframeAll();
+      syncIframeHeight();
+    }, 60);
+  });
+
+  var initFrame = document.getElementById("defectFrame");
+  if(initFrame && !initFrame.dataset.v471LoadBound){
+    initFrame.dataset.v471LoadBound = "1";
+    initFrame.addEventListener("load", function(){
+      setTimeout(function(){
+        syncIframeAll();
+        syncIframeHeight();
+      }, 60);
+    });
+  }
+
+  if(window.__boot && window.__boot.done){
+    applyAll();
+    attachOuterObserver();
+    setTimeout(applyAll, 120);
+  }
+
+  window.__v471Layout = {
+    applyAll: applyAll,
+    syncIframeAll: syncIframeAll,
+    syncIframeHeight: syncIframeHeight,
+    setInputCollapsed: setInputCollapsed,
+    isInputsCollapsed: function(){ return state.inputCollapsed; },
+    getState: function(){ return Object.assign({}, state); }
+  };
 })();
 </script>
 </body>
