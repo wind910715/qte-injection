@@ -21,6 +21,199 @@
 .cond-defect-badge.final {
   background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.5);
 }
+/* v461: Yellow text-description banner above the parameter table removed (display only; Te-lock calculation unchanged) */
+#moldTempTeBanner {
+  display: none !important;
+}
+/* v461: Mold dropdown in parameter-table header (replaces 目前套用 badge) */
+#pageCalc .cond-card .mold-select {
+  margin-left: 8px;
+  min-height: 30px;
+  width: auto;
+  flex: 0 0 auto;
+  align-self: center;
+  max-width: 220px;
+  padding: 3px 26px 3px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #7dd3fc;
+  background: rgba(14, 165, 233, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  cursor: pointer;
+}
+#pageCalc .cond-card .mold-select.final {
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(16, 185, 129, 0.5);
+}
+#pageCalc .cond-card .mold-select:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+@media (max-width: 600px) {
+  #pageCalc .cond-card .mold-select {
+    margin-left: 0;
+    min-height: 36px;
+    font-size: 13px;
+  }
+}
+/* v462: Orange block ONLY on defect-adjusted cells. Fixed highlight classes
+   (.hv.hlg Zone0/VP amber, .hv.hlb P3-pos blue) fall back to the default
+   cell style whenever the cell was not adjusted vs the previous mold. */
+.cond-card .hv.hlg:not(.defect-updated),
+.cond-card .hv.hlb:not(.defect-updated) {
+  background: linear-gradient(180deg, rgb(5, 11, 18) 0%, rgb(10, 20, 31) 100%) !important;
+  color: rgb(141, 244, 255) !important;
+  border-color: rgb(23, 90, 118) !important;
+  box-shadow: rgba(34, 211, 238, 0.1) 0px 0px 14px inset, rgba(0, 0, 0, 0.55) 0px 2px 5px inset !important;
+  text-shadow: rgba(103, 232, 249, 0.5) 0px 0px 9px !important;
+  font-weight: 600 !important;
+}
+/* v462: Adjusted cells get a clearly visible orange block + bright-orange font */
+#pageCalc .cond-card .hv.defect-updated,
+#pageCards .cond-card .hv.defect-updated {
+  background: linear-gradient(180deg, #572a06 0%, #331803 100%) !important;
+  color: #ff9429 !important;
+  border-color: #f97316 !important;
+}
+/* v462: Unit labels aligned - name line + unit line, centred, nowrap,
+   one font size; label column width unified (desktop 128px). */
+#pageCalc .cond-card .hlab,
+#pageCards .cond-card .hlab {
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  font-size: 14px !important;
+  line-height: 1.25 !important;
+  padding: 4px !important;
+}
+.cond-card .hlab > span.lab-split {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 1px;
+  text-align: center !important;
+  white-space: nowrap !important;
+  font-size: 14px !important;
+  line-height: 1.25 !important;
+}
+.cond-card .hlab > span.lab-split > .lab-name,
+.cond-card .hlab > span.lab-split > .lab-unit,
+.cond-card .hlab > span.lab-split span.unitro {
+  display: block;
+  white-space: nowrap !important;
+  text-align: center !important;
+  font-size: 14px !important;
+  line-height: 1.25 !important;
+}
+.cond-card .hlab > span.lab-split > .lab-unit {
+  display: block;
+}
+.cond-card .hlab > span.lab-split span.unitro {
+  display: inline;
+}
+#pageCalc .cond-card .hrow2,
+#pageCards .cond-card .hrow2 {
+  grid-template-columns: minmax(64px, 1fr) 128px !important;
+}
+.cond-card .hhead.r {
+  text-align: center !important;
+}
+@media (max-width: 600px) {
+  /* Mobile: column labels unified at 120px (PROCESS 120, HOLDING 106->120);
+     full-row labels span the grid, centred; one label font size 12.5px;
+     value font unified 12.5px so numbers stay readable, never compressed. */
+  #pageCalc .cond-card .hlab,
+  #pageCards .cond-card .hlab {
+    font-size: 12.5px !important;
+    padding: 4px 3px !important;
+  }
+  .cond-card .hlab > span.lab-split,
+  .cond-card .hlab > span.lab-split > .lab-name,
+  .cond-card .hlab > span.lab-split > .lab-unit,
+  .cond-card .hlab > span.lab-split span.unitro {
+    font-size: 12.5px !important;
+  }
+  #pageCalc .cond-card .hrow2,
+  #pageCards .cond-card .hrow2 {
+    grid-template-columns: minmax(0, 1fr) 120px !important;
+  }
+  #pageCalc .cond-card .hgrid3,
+  #pageCards .cond-card .hgrid3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) 120px !important;
+  }
+  #pageCalc .cond-card .hv,
+  #pageCards .cond-card .hv {
+    font-size: 12.5px !important;
+    letter-spacing: 0 !important;
+    transform: none !important;
+  }
+}
+/* v462: Hide decorative header status indicators without leaving empty space */
+[class*="cond-"][class*="leds"] {
+  display: none !important;
+}
+/* v462: Mold dropdown + init button group in parameter-table header */
+#pageCalc .cond-card .mold-head-ctrl {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+#pageCalc .cond-card .mold-head-ctrl .mold-select {
+  margin-left: 0;
+}
+#pageCalc .cond-card .mold-init-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 30px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+  border: 1px solid #b91c1c;
+  background: rgba(185, 28, 28, 0.14);
+  color: #fca5a5;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+#pageCalc .cond-card .mold-init-btn:hover:not(:disabled) {
+  background: rgba(185, 28, 28, 0.28);
+  border-color: #f87171;
+  color: #fee2e2;
+}
+#pageCalc .cond-card .mold-init-btn:disabled {
+  border-color: #334155 !important;
+  color: #64748b !important;
+  background: rgba(15, 23, 42, 0.45) !important;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+@media (max-width: 600px) {
+  #pageCalc .cond-card .mold-head-ctrl {
+    margin-left: 0;
+    gap: 6px;
+  }
+  #pageCalc .cond-card .mold-init-btn {
+    min-height: 36px;
+    padding: 4px 13px;
+    font-size: 13px;
+  }
+}
+@media print {
+  #pageCalc .cond-card .mold-init-btn {
+    display: none !important;
+  }
+}
 /* v460: Distinct vivid bright-orange font color for defect-adjusted cells in upper parameter table */
 .cond-card .hv.defect-updated,
 .cond-card .hv.hlg.defect-updated,
@@ -1190,11 +1383,14 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
         lg.className="param-color-legend";
         lg.innerHTML='<i aria-hidden="true"></i>亮橘字體＝較上一模調整';
         var en=head.querySelector(".en");
-        var leds=head.querySelector(".cond-leds");
+        var ctrl=head.querySelector(".mold-head-ctrl")||head.querySelector("#moldSelect");
         if(en&&en.nextSibling) head.insertBefore(lg,en.nextSibling);
-        else if(leds) head.insertBefore(lg,leds);
+        else if(ctrl) head.insertBefore(lg,ctrl);
         else head.appendChild(lg);
       }
+      removeCondLeds();
+      mountMoldSelect(head);
+      syncMoldSelect();
     }finally{
       if(mo) mo.takeRecords();
       isWritingUpperFromDefect=prevWrite;
@@ -1229,7 +1425,7 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     if(vExpCsv) vExpCsv.addEventListener("click",handleRecordExportCSV);
     if(vExpJson) vExpJson.addEventListener("click",handleRecordExportJSON);
     vBar.querySelector("#btnApplyRecalc").addEventListener("click",handleApplyRecalc);
-    vBar.querySelector("#btnDismissRecalc").addEventListener("click",function(){ vRecalc.hidden=true; });
+    vBar.querySelector("#btnDismissRecalc").addEventListener("click",function(){ vRecalc.hidden=true; syncInitParamBtn(); });
     vBarListenersBound=true;
   }
 
@@ -1342,19 +1538,112 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     if(old) old.remove();
   }
 
-  function setUpperDefectBadge(text,isFinal){
+  function computeRestoreDisabled(forceUncalc){
+    if(forceUncalc||!lastSnapshots.length){
+      return !(lastUpperCalcSnapshot&&lastUpperCalcSnapshot.hasCalc);
+    }
+    var recalcHidden=vRecalc?!!vRecalc.hidden:true;
+    return (lastSnapshots.length<=1&&activePreviewTableNo===null&&recalcHidden);
+  }
+
+  function syncInitParamBtn(forceUncalc){
+    var dis=computeRestoreDisabled(forceUncalc);
+    var initBtn=document.getElementById("btnInitParamTable");
+    if(initBtn) initBtn.disabled=dis;
+    if(vRestore) vRestore.disabled=dis;
+  }
+
+  function mountMoldSelect(head){
+    var ctrl=head.querySelector(".mold-head-ctrl");
+    if(!ctrl){
+      ctrl=document.createElement("span");
+      ctrl.className="mold-head-ctrl";
+      head.appendChild(ctrl);
+    }
+    var sel=head.querySelector("#moldSelect");
+    if(!sel){
+      sel=document.createElement("select");
+      sel.id="moldSelect";
+      sel.className="mold-select";
+      sel.setAttribute("aria-label","目前套用模次，下拉切換確認參數");
+      sel.title="目前套用模次（下拉切換確認參數）";
+      ctrl.appendChild(sel);
+      sel.addEventListener("change",function(){
+        var tno=Number(sel.value);
+        if(tno) selectMold(tno);
+      });
+    }else if(sel.parentNode!==ctrl){
+      ctrl.appendChild(sel);
+    }
+    var initBtn=head.querySelector("#btnInitParamTable");
+    if(!initBtn){
+      initBtn=document.createElement("button");
+      initBtn.type="button";
+      initBtn.id="btnInitParamTable";
+      initBtn.className="mold-init-btn";
+      initBtn.textContent="初始化";
+      initBtn.disabled=true;
+      initBtn.setAttribute("aria-label","初始化參數表，恢復初始第一模設定");
+      initBtn.title="參數表回歸初始（第一模）";
+      initBtn.addEventListener("click",handleRestoreInit);
+      ctrl.appendChild(initBtn);
+    }else if(initBtn.parentNode!==ctrl){
+      ctrl.appendChild(initBtn);
+    }
+    return sel;
+  }
+
+  function syncMoldSelect(targetTableNo){
     var card=getUpperCard();
     var head=card?card.querySelector(".cond-head"):null;
     if(!head)return;
-    var b=head.querySelector(".cond-defect-badge");
-    if(!text){if(b)b.remove();return;}
-    if(!b){
-      b=document.createElement("span");
-      b.className="cond-defect-badge";
-      head.appendChild(b);
+    var legacy=head.querySelector(".cond-defect-badge");
+    if(legacy) legacy.remove();
+    var sel=mountMoldSelect(head);
+    if(targetTableNo===0||!lastSnapshots.length){
+      if(sel.dataset.sig!=="uncalc"){
+        sel.innerHTML='<option value="">尚未計算</option>';
+        sel.dataset.sig="uncalc";
+      }
+      sel.value="";
+      sel.disabled=true;
+      sel.classList.remove("final");
+      syncInitParamBtn(targetTableNo===0);
+      return;
     }
-    b.textContent=text;
-    b.className="cond-defect-badge"+(isFinal?" final":"");
+    var activeNo=targetTableNo||activePreviewTableNo||lastSnapshots.length;
+    var sig=lastSnapshots.map(function(sn){return sn.tableNo+(sn.isFinal?"F":"");}).join(",");
+    if(sel.dataset.sig!==sig){
+      sel.innerHTML=lastSnapshots.map(function(sn){
+        return '<option value="'+sn.tableNo+'">'+esc(moldName(sn.tableNo)+(sn.isFinal?" ✅定案":""))+"</option>";
+      }).join("");
+      sel.dataset.sig=sig;
+    }
+    sel.disabled=false;
+    sel.value=String(activeNo);
+    var activeSnap=lastSnapshots.find(function(x){return x.tableNo===activeNo;});
+    sel.classList.toggle("final",!!(activeSnap&&activeSnap.isFinal));
+    syncInitParamBtn(false);
+  }
+
+  function selectMold(tno){
+    var idx=lastSnapshots.findIndex(function(x){return x.tableNo===tno;});
+    if(idx<0)return;
+    var target=lastSnapshots[idx];
+    var prevParams=getPrevParamsForIndex(idx);
+    var isLatest=(tno===lastSnapshots.length);
+    activePreviewTableNo=isLatest?null:tno;
+    var upperBadge=target.isFinal
+      ?("✅ 條件 OK 定案："+moldName(tno))
+      :(isLatest
+        ?(tno>1?("目前套用："+moldName(tno)):"")
+        :("檢視："+moldName(tno)));
+    applyToUpperCondCard(target.params,target.units,upperBadge,!!target.isFinal,false,prevParams,tno);
+    renderVersionBar();
+  }
+
+  function setUpperDefectBadge(text,isFinal,targetTableNo){
+    syncMoldSelect(targetTableNo);
   }
 
   function isFieldChangedVsPrev(nv,pv){
@@ -1395,7 +1684,7 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     return true;
   }
 
-  function applyToUpperCondCard(params,units,badgeText,isFinal,resetToUncalc,prevParams){
+  function applyToUpperCondCard(params,units,badgeText,isFinal,resetToUncalc,prevParams,targetTableNo){
     var card=getUpperCard();
     if(!card)return false;
     upgradeUpperParamHeader();
@@ -1403,9 +1692,9 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     try{
       writeTableCells(card,params,units,prevParams||null,!!resetToUncalc);
       if(resetToUncalc){
-        setUpperDefectBadge("",false);
+        setUpperDefectBadge("",false,0);
       }else{
-        setUpperDefectBadge(badgeText||"",!!isFinal);
+        setUpperDefectBadge(badgeText||"",!!isFinal,targetTableNo);
       }
       var curAfter=readUpperSnapshot();
       if(curAfter) lastUpperSig=snapSignature(curAfter);
@@ -1424,11 +1713,12 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
   }
 
   function renderVersionBar(){
+    syncMoldSelect();
     if(!barMounted||!vList)return;
     if(!lastSnapshots.length){
       vList.innerHTML='<span class="cv-empty">尚未計算（計算後建立初始／第一模）</span>';
       vDiff.hidden=true; vDiff.innerHTML="";
-      vRestore.disabled=!(lastUpperCalcSnapshot&&lastUpperCalcSnapshot.hasCalc);
+      syncInitParamBtn(false);
       if(vUndo) vUndo.disabled=true;
       if(vExpCsv) vExpCsv.disabled=true;
       if(vExpJson) vExpJson.disabled=true;
@@ -1449,20 +1739,7 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     vList.innerHTML=html;
     vList.querySelectorAll(".cv-pill").forEach(function(btn){
       btn.addEventListener("click",function(){
-        var tno=Number(btn.getAttribute("data-tno"));
-        var idx=lastSnapshots.findIndex(function(x){return x.tableNo===tno;});
-        if(idx<0)return;
-        var target=lastSnapshots[idx];
-        var prevParams=getPrevParamsForIndex(idx);
-        var isLatest=(tno===lastSnapshots.length);
-        activePreviewTableNo=isLatest?null:tno;
-        var upperBadge=target.isFinal
-          ?("✅ 條件 OK 定案："+moldName(tno))
-          :(isLatest
-            ?(tno>1?("目前套用："+moldName(tno)):"")
-            :("檢視："+moldName(tno)));
-        applyToUpperCondCard(target.params,target.units,upperBadge,!!target.isFinal,false,prevParams);
-        renderVersionBar();
+        selectMold(Number(btn.getAttribute("data-tno")));
       });
     });
 
@@ -1482,7 +1759,7 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
       vDiff.hidden=true; vDiff.innerHTML="";
     }
 
-    vRestore.disabled=(n<=1&&activePreviewTableNo===null&&vRecalc.hidden);
+    syncInitParamBtn(false);
     if(vUndo) vUndo.disabled=(n<=1);
     if(vExpCsv) vExpCsv.disabled=(n<1);
     if(vExpJson) vExpJson.disabled=(n<1);
@@ -1510,7 +1787,7 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
       if(vRecalc) vRecalc.hidden=true;
       clearUpperDefectDecor();
       if(isManual){
-        applyToUpperCondCard(snap.values,snap.units,"",false,false,null);
+        applyToUpperCondCard(snap.values,snap.units,"",false,false,null,1);
       }
       postToFrame({type:"qte-sync-from-upper",values:snap.values,units:snap.units,meta:snap.meta,source:isManual?"manual":"auto"});
     }else{
@@ -1529,7 +1806,7 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     if(vRecalc) vRecalc.hidden=true;
     if(lastSnapshots.length>0&&lastSnapshots[0].params){
       var m1=lastSnapshots[0];
-      applyToUpperCondCard(m1.params,m1.units,"",false,false,null);
+      applyToUpperCondCard(m1.params,m1.units,"",false,false,null,1);
       postToFrame({type:"qte-reset-to-init"});
     }else if(lastUpperCalcSnapshot&&lastUpperCalcSnapshot.hasCalc){
       sendSync(lastUpperCalcSnapshot,true);
@@ -1607,7 +1884,7 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
         var upperBadge=d.resetToUncalc?"":(d.finished&&d.finalTableNo
           ?("✅ 條件 OK 定案："+moldName(d.finalTableNo))
           :(latest&&latest.tableNo>1?("目前套用："+moldName(latest.tableNo)):""));
-        applyToUpperCondCard(d.currentTable,d.units,upperBadge,!!d.finished,!!d.resetToUncalc,prevParams);
+        applyToUpperCondCard(d.currentTable,d.units,upperBadge,!!d.finished,!!d.resetToUncalc,prevParams,d.resetToUncalc?0:(latest?latest.tableNo:0));
       }
       placeVersionBar();
       renderVersionBar();
@@ -1624,6 +1901,68 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     var html=await new Response(stream).text();
     frame.srcdoc=html;
   }
+
+  /* v461: remove the yellow text-description banner above the parameter table
+     (#moldTempTeBanner). Display only: Te-lock calculation behaviour is kept,
+     the bootchunk calc tolerates the missing node, and the CSS guard above
+     prevents any flash if the node is re-inserted. */
+  function removeMoldTempTeBanner(){
+    var b=document.getElementById("moldTempTeBanner");
+    if(b&&b.parentNode) b.parentNode.removeChild(b);
+  }
+  function removeCondLeds(){
+    var sel=".cond-"+"leds";
+    document.querySelectorAll(sel).forEach(function(el){
+      if(el&&el.parentNode) el.parentNode.removeChild(el);
+    });
+  }
+  /* v462: align unit labels - split "射出壓力（kgf/cm²）" into name line +
+     unit line, both centred/nowrap (CSS above), so brackets line up and no
+     label wraps differently from the others. The unitro span (unit id) is
+     moved, not recreated, so unit text updates keep working. */
+  function alignUnitLabels(){
+    var spans=document.querySelectorAll(".cond-card .hlab > span:not([data-unit-split])");
+    spans.forEach(function(span){
+      var text=span.textContent||"";
+      var idx=text.indexOf("（");
+      span.dataset.unitSplit="1";
+      if(idx<0) return;
+      var nameSpan=document.createElement("span");
+      nameSpan.className="lab-name";
+      nameSpan.textContent=text.slice(0,idx);
+      var unitSpan=document.createElement("span");
+      unitSpan.className="lab-unit";
+      var seenBracket=false;
+      Array.prototype.slice.call(span.childNodes).forEach(function(n){
+        if(n.nodeType===3){
+          var t=n.textContent||"";
+          var bi=t.indexOf("（");
+          if(!seenBracket&&bi>=0){
+            seenBracket=true;
+            if(t.slice(bi)) unitSpan.appendChild(document.createTextNode(t.slice(bi)));
+          }else if(seenBracket&&t){
+            unitSpan.appendChild(document.createTextNode(t));
+          }
+        }else if(seenBracket){
+          unitSpan.appendChild(n);
+        }
+      });
+      span.textContent="";
+      span.appendChild(nameSpan);
+      span.appendChild(unitSpan);
+      span.classList.add("lab-split");
+    });
+  }
+  var bannerMo=null;
+  (function watchMoldTempTeBanner(){
+    removeMoldTempTeBanner();
+    removeCondLeds();
+    alignUnitLabels();
+    var wrap=document.querySelector(".wrap");
+    if(!wrap||typeof MutationObserver==="undefined") return;
+    bannerMo=new MutationObserver(function(){ removeMoldTempTeBanner(); removeCondLeds(); alignUnitLabels(); });
+    bannerMo.observe(wrap,{childList:true,subtree:true});
+  })();
 
   /* Early DOM hook so upper table header is upgraded before progressive reveal (zero flash).
      Only mutates once the real bootchunk .cond-head + h2 have been moved into .cond-card. */
@@ -1643,6 +1982,9 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
 
   function onBootDone(){
     if(earlyHeaderMo){ earlyHeaderMo.disconnect(); earlyHeaderMo=null; }
+    removeMoldTempTeBanner();
+    removeCondLeds();
+    alignUnitLabels();
     removeFinishDefaultNote();
     upgradeUpperParamHeader(true);
     mountVersionBar();
@@ -1672,6 +2014,14 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
         versionBarAboveCondCard:!!(uc&&vBar&&document.querySelector('.results')&&document.querySelector('.results').contains(vBar)),
         upperParamTitle:uh2?(uh2.textContent||"").trim():"",
         upperLegendMounted:!!(uc&&uc.querySelector("#paramColorLegend")),
+        moldTempTeBannerCount:document.querySelectorAll("#moldTempTeBanner").length,
+        moldSelectValue:(document.getElementById("moldSelect")||{}).value||"",
+        moldSelectDisabled:!!(document.getElementById("moldSelect")||{}).disabled,
+        condLedsCount:document.querySelectorAll(".cond-"+"leds").length,
+        initBtnMounted:!!document.getElementById("btnInitParamTable"),
+        initBtnDisabled:!!(document.getElementById("btnInitParamTable")||{}).disabled,
+        orangeBlockCount:document.querySelectorAll("#pageCalc .cond-card .hv.defect-updated").length,
+        unitLabelSplitCount:document.querySelectorAll("#pageCalc .cond-card .hlab > span.lab-split").length,
         frameHeightPx:lastFrameHeight
       };
     }
