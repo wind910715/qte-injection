@@ -7708,6 +7708,10 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
   var iframeSyncTimer = null;
   var heightRafId = 0;
   var mobileJumpTimer = 0;
+  var calcCollapseTimer = 0;
+  var calcJumpTimer1 = 0;
+  var calcJumpTimer2 = 0;
+  var calcCollapseSeq = 0;
   var iframeMo = null;
   var outerMo = null;
   var condHeadMo = null;
@@ -7862,6 +7866,13 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     return filled >= 20;
   }
 
+  function cancelPendingCalcCollapse(){
+    calcCollapseSeq++;
+    if(calcCollapseTimer){ clearTimeout(calcCollapseTimer); calcCollapseTimer = 0; }
+    if(calcJumpTimer1){ clearTimeout(calcJumpTimer1); calcJumpTimer1 = 0; }
+    if(calcJumpTimer2){ clearTimeout(calcJumpTimer2); calcJumpTimer2 = 0; }
+  }
+
   function setInputCollapsed(next, opts){
     var frame = document.getElementById("v471InputFrame");
     var title = document.getElementById("v471InputTitle");
@@ -7869,6 +7880,7 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     if(!frame || !title) return;
     state.inputCollapsed = !!next;
     if(opts && opts.manual){
+      cancelPendingCalcCollapse();
       state.userManualOpen = !state.inputCollapsed;
     }
     frame.classList.toggle("is-collapsed", state.inputCollapsed);
@@ -7961,18 +7973,23 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
       calcBtn.dataset.v471AutoCollapseBound = "1";
       calcBtn.addEventListener("click", function(){
         state.overDefectByTable = {};
-        setTimeout(function(){
-          if(hasAllInputsAndCalc()){
-            state.userManualOpen = false;
-            setInputCollapsed(true, { manual: false });
-            jumpToParamTableAfterCalc();
-            setTimeout(function(){
-              if(state.inputCollapsed && !state.userManualOpen) jumpToParamTableAfterCalc();
-            }, 120);
-            setTimeout(function(){
-              if(state.inputCollapsed && !state.userManualOpen) jumpToParamTableAfterCalc();
-            }, 320);
-          }
+        state.userManualOpen = false;
+        cancelPendingCalcCollapse();
+        var mySeq = calcCollapseSeq;
+        /* v477: Unconditionally collapse #v471InputFrame & jump to param table after calc */
+        calcCollapseTimer = setTimeout(function(){
+          calcCollapseTimer = 0;
+          if(mySeq !== calcCollapseSeq || state.userManualOpen) return;
+          setInputCollapsed(true, { manual: false });
+          jumpToParamTableAfterCalc();
+          calcJumpTimer1 = setTimeout(function(){
+            calcJumpTimer1 = 0;
+            if(mySeq === calcCollapseSeq && state.inputCollapsed && !state.userManualOpen) jumpToParamTableAfterCalc();
+          }, 120);
+          calcJumpTimer2 = setTimeout(function(){
+            calcJumpTimer2 = 0;
+            if(mySeq === calcCollapseSeq && state.inputCollapsed && !state.userManualOpen) jumpToParamTableAfterCalc();
+          }, 320);
         }, 60);
       }, false);
     }
@@ -7991,6 +8008,7 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     if(resetBtn && !resetBtn.dataset.v471ResetBound){
       resetBtn.dataset.v471ResetBound = "1";
       resetBtn.addEventListener("click", function(){
+        cancelPendingCalcCollapse();
         state.userManualOpen = false;
         state.overDefectByTable = {};
         setInputCollapsed(false, { manual: false });
