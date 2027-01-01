@@ -1150,6 +1150,1449 @@
     font-size: 11.5px !important;
   }
 }
+
+/* v467-r2: Unified full-page dark HMI theme (@media screen only; @media print untouched)
+   Aligns the entire application (top bar, left-column cards, parameter table, defect module,
+   tuning record, condition cards page, and password gate) to the same dark cyan-bordered style. */
+@media screen {
+  :root {
+    --bg: #060f1a !important;
+    --panel: #0c1726 !important;
+    --panel2: #081321 !important;
+    --ink: #e6f4fb !important;
+    --muted: #93b4cc !important;
+    --line: #234c69 !important;
+    --accent: #22d3ee !important;
+    --accent-ink: #67e8f9 !important;
+    --accent-soft: rgba(34, 211, 238, 0.16) !important;
+    --good: #6ee7b7 !important;
+    --good-soft: rgba(16, 185, 129, 0.16) !important;
+    --warn: #fcd34d !important;
+    --warn-soft: rgba(245, 158, 11, 0.16) !important;
+    --bad: #fca5a5 !important;
+    --bad-soft: rgba(239, 68, 68, 0.16) !important;
+    --bar-track: #10243a !important;
+    color-scheme: dark !important;
+  }
+
+  html {
+    background-color: #060f1a !important;
+    color: #e6f4fb !important;
+    scrollbar-color: #26506b #060f1a !important;
+  }
+  body {
+    background-color: #060f1a !important;
+    background-image:
+      linear-gradient(rgba(34, 211, 238, 0.032) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34, 211, 238, 0.032) 1px, transparent 1px) !important;
+    background-size: 26px 26px !important;
+    color: #e6f4fb !important;
+  }
+
+  /* Password gate overlay styled via :has(#pwInput) so HTML stays byte-identical for Space diff */
+  body > div:has(> div > #pwInput) {
+    background-color: #060f1a !important;
+    background-image:
+      linear-gradient(rgba(34, 211, 238, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34, 211, 238, 0.035) 1px, transparent 1px) !important;
+    background-size: 26px 26px !important;
+  }
+  body > div > div:has(> #pwInput) {
+    background: linear-gradient(180deg, #101b28 0%, #0a121c 100%) !important;
+    color: #e6f4fb !important;
+    border: 1px solid #26506b !important;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(125, 211, 252, 0.16) !important;
+  }
+  div:has(> #pwInput) > h2 { color: #f2fbff !important; }
+  div:has(> #pwInput) > p { color: #93b4cc !important; }
+  #pwInput {
+    background: #06101c !important;
+    color: #e6f4fb !important;
+    border: 1px solid #1e4b6b !important;
+  }
+  #pwInput:focus {
+    outline: 2px solid #22d3ee !important;
+    border-color: #22d3ee !important;
+  }
+  #pwBtn {
+    background: linear-gradient(180deg, #0277b5 0%, #035f91 100%) !important;
+    color: #f8fafc !important;
+    border: 1px solid #38bdf8 !important;
+    font-weight: 700 !important;
+  }
+  #pwErr { color: #fca5a5 !important; }
+
+  /* Sticky top header & navigation tabs */
+  header.top {
+    background: rgba(6, 15, 26, 0.94) !important;
+    border-bottom: 1px solid #1e425e !important;
+    backdrop-filter: blur(8px);
+  }
+  header.top h1 {
+    color: #f2fbff !important;
+    letter-spacing: 0.04em;
+  }
+  button.tab {
+    background: #0a1728 !important;
+    color: #93b4cc !important;
+    border: 1px solid #1e425e !important;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  button.tab:hover {
+    background: #0f243d !important;
+    border-color: #2b5b84 !important;
+    color: #e6f4fb !important;
+  }
+  button.tab.on {
+    background: rgba(34, 211, 238, 0.16) !important;
+    color: #67e8f9 !important;
+    border-color: #22d3ee !important;
+    box-shadow: inset 0 1px 0 rgba(103, 232, 249, 0.2), 0 0 10px rgba(34, 211, 238, 0.12) !important;
+  }
+  button.tab:focus-visible {
+    outline: 2px solid #22d3ee !important;
+    outline-offset: 1px !important;
+  }
+
+  /* Unified outer dark HMI shell across ALL major cards & sections:
+     left-column cards, parameter table, defect module, tuning record, cards sidebar/detail */
+  .card,
+  #pageCalc .inputs > section.card,
+  #defectSection,
+  #recordSection,
+  #pageCards .cards-sidebar,
+  #pageCards .cards-detail {
+    background:
+      radial-gradient(560px 190px at 88% -30px, rgba(34, 211, 238, 0.10), transparent 62%),
+      linear-gradient(180deg, #101b28 0%, #0a121c 100%) !important;
+    color: #e6f4fb !important;
+    border: 1px solid #26506b !important;
+    border-radius: 12px !important;
+    box-shadow: 0 6px 22px rgba(3, 12, 22, 0.38), inset 0 1px 0 rgba(125, 211, 252, 0.15) !important;
+  }
+  #pageCalc .cond-card,
+  #pageCards .cond-card {
+    background:
+      radial-gradient(560px 190px at 88% -30px, rgba(34, 211, 238, 0.13), transparent 62%),
+      linear-gradient(180deg, #101b28 0%, #0a121c 100%) !important;
+    border: 1px solid #26506b !important;
+    border-radius: 12px !important;
+  }
+
+  /* Unified section header bars & cyan separators */
+  .card h2,
+  .foldhead,
+  .foldhead .ftitle,
+  #prodRunnerCard > h2.prod-hd,
+  #defectSection .defect-hd h2,
+  #recordSection .record-hd h2,
+  #pageCards .cd-head h2,
+  #pageCards .cd-sec h3 {
+    color: #f2fbff !important;
+    letter-spacing: 0.03em;
+  }
+  .card h2 .step,
+  .foldhead .step,
+  #prodRunnerCard > h2.prod-hd .step {
+    background: rgba(34, 211, 238, 0.16) !important;
+    color: #67e8f9 !important;
+    border: 1px solid rgba(34, 211, 238, 0.48) !important;
+  }
+  .foldhead .fsum {
+    color: #93b4cc !important;
+  }
+  .foldhead .fchev,
+  #prodRunnerCard > h2.prod-hd .hd-chev,
+  #defectSection .defect-hd .hd-chev,
+  #recordSection .record-hd .hd-chev {
+    color: #7dd3fc !important;
+  }
+  .foldhead:hover .fchev,
+  #prodRunnerCard > h2.prod-hd:hover .hd-chev,
+  #defectSection .defect-hd:hover .hd-chev,
+  #recordSection .record-hd:hover .hd-chev {
+    color: #e0f2fe !important;
+  }
+  #pageCalc .inputs > section.card > .foldhead.open {
+    padding-bottom: 8px !important;
+    border-bottom: 1px solid rgba(103, 232, 249, 0.24) !important;
+  }
+  #prodRunnerCard:not(.is-prod-collapsed) > h2.prod-hd {
+    padding-bottom: 8px !important;
+    border-bottom: 1px solid rgba(103, 232, 249, 0.24) !important;
+    border-radius: 0 !important;
+  }
+  #prodRunnerCard > h2.prod-hd:focus-visible {
+    outline: 2px solid #22d3ee !important;
+    outline-offset: 2px !important;
+  }
+  #defectSection:not(.is-collapsed) .defect-hd,
+  #recordSection:not(.is-collapsed) .record-hd {
+    padding-bottom: 10px !important;
+    border-bottom: 1px solid rgba(103, 232, 249, 0.25) !important;
+    border-radius: 0 !important;
+  }
+  #defectFrame {
+    border: 1px solid #1b3a58 !important;
+    border-radius: 10px !important;
+    background: #060f1a !important;
+  }
+
+  /* Inner sub-panels & cyan dashed dividers */
+  .stepup,
+  .matinfo,
+  .adv-details,
+  .solids,
+  .bseg,
+  .clamp-dual,
+  .clamp-dual-box,
+  #pageCards .cd-switcher,
+  #pageCards .cd-box,
+  #pageCards .cd-item {
+    background: #0a1626 !important;
+    border: 1px solid #1b3a58 !important;
+    color: #e6f4fb !important;
+  }
+  .stepup > .foldhead.open {
+    padding-bottom: 6px !important;
+    border-bottom: 1px dashed rgba(103, 232, 249, 0.24) !important;
+  }
+  #stepProdFields,
+  #topViewWrap {
+    border-top: 1px dashed rgba(103, 232, 249, 0.24) !important;
+  }
+  .runner-proj-wrap {
+    border-top: 1px dashed rgba(103, 232, 249, 0.24) !important;
+  }
+  #topViewCanvas {
+    background: #06101c !important;
+    border: 1px solid #1e4b6b !important;
+  }
+  .matinfo dt,
+  .detail dt,
+  table.params th,
+  .note,
+  .secttl,
+  .srch-meta,
+  .sname,
+  .bseg .bl,
+  .meter .mhead .num {
+    color: #93b4cc !important;
+  }
+  .matinfo dd,
+  .detail dd,
+  table.params td {
+    color: #e6f4fb !important;
+  }
+  .matinfo .borrow-l3-approx,
+  .matinfo span[style*="dc2626"] {
+    color: #f87171 !important;
+  }
+  table.params th,
+  table.params td,
+  .solids th,
+  .solids td {
+    border-bottom-color: #1b3a58 !important;
+  }
+
+  /* Form labels, inputs, selects, read-only cells */
+  label.f > span,
+  .finish-row legend,
+  .thinwall-row {
+    color: #d4e8f7 !important;
+  }
+  label.f > span .u {
+    color: #8ab0ca !important;
+  }
+  input[type="number"],
+  input[type="text"],
+  input[type="password"],
+  select {
+    background: #06101c !important;
+    color: #e6f4fb !important;
+    border: 1px solid #1e4b6b !important;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45) !important;
+  }
+  input[type="number"]::placeholder,
+  input[type="text"]::placeholder,
+  input[type="password"]::placeholder {
+    color: #7c9bb3 !important;
+    opacity: 1 !important;
+  }
+  input[type="number"]:hover,
+  input[type="text"]:hover,
+  select:hover {
+    border-color: #2b6b94 !important;
+  }
+  input[type="number"]:focus,
+  input[type="text"]:focus,
+  select:focus {
+    outline: 2px solid rgba(34, 211, 238, 0.55) !important;
+    outline-offset: 1px !important;
+    border-color: #22d3ee !important;
+  }
+  select option,
+  select optgroup {
+    background: #091525 !important;
+    color: #e6f4fb !important;
+  }
+  .f .roval {
+    background: #081525 !important;
+    color: #a5d8ee !important;
+    border: 1px solid #1a3b56 !important;
+  }
+  input.field-invalid {
+    border-color: #f87171 !important;
+    background: rgba(239, 68, 68, 0.16) !important;
+    color: #fee2e2 !important;
+  }
+
+  /* Segmented controls (咬花 / 噴漆, mode switcher) */
+  .finish-seg label,
+  .modeseg button {
+    background: #071423 !important;
+    color: #b8d4e8 !important;
+    border: 1px solid #1e4564 !important;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .finish-seg label:hover,
+  .modeseg button:hover {
+    background: #0d2138 !important;
+    border-color: #2b6b94 !important;
+    color: #e6f4fb !important;
+  }
+  .finish-seg label:has(input:checked),
+  .modeseg button.on {
+    background: rgba(34, 211, 238, 0.16) !important;
+    color: #67e8f9 !important;
+    border-color: #22d3ee !important;
+    box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.25) !important;
+  }
+  .finish-seg input,
+  .thinwall-row input[type="checkbox"] {
+    accent-color: #22d3ee !important;
+  }
+
+  /* Sticky left footer & primary/secondary action buttons */
+  .inputs-foot,
+  #pageCalc.layout > .inputs > .inputs-foot {
+    background: #060f1a !important;
+    border-top: 1px solid #1e425e !important;
+  }
+  button.act {
+    background: linear-gradient(180deg, #0277b5 0%, #035f91 100%) !important;
+    color: #f8fafc !important;
+    border: 1px solid #38bdf8 !important;
+    box-shadow: 0 2px 10px rgba(14, 165, 233, 0.24) !important;
+  }
+  button.act:hover:not(:disabled) {
+    background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%) !important;
+    border-color: #67e8f9 !important;
+    color: #ffffff !important;
+  }
+  button.act.ghost {
+    background: #0b1c30 !important;
+    color: #bae6fd !important;
+    border: 1px solid #2b5b84 !important;
+    box-shadow: none !important;
+  }
+  button.act.ghost:hover:not(:disabled) {
+    background: #122c4a !important;
+    border-color: #38bdf8 !important;
+    color: #f0f9ff !important;
+  }
+  button.upbtn {
+    background: rgba(14, 165, 233, 0.16) !important;
+    color: #7dd3fc !important;
+    border: 1px solid #38bdf8 !important;
+  }
+  button.upbtn:hover {
+    background: rgba(14, 165, 233, 0.28) !important;
+    color: #e0f2fe !important;
+  }
+  button.mini,
+  .cards-tree-toggle,
+  .cd-sw-btn {
+    background: #0d2036 !important;
+    color: #bae6fd !important;
+    border: 1px solid #244d70 !important;
+  }
+  button.mini:hover,
+  button.mini:focus-visible,
+  .cards-tree-toggle:hover,
+  .cd-sw-btn:hover {
+    background: #14304f !important;
+    border-color: #38bdf8 !important;
+    color: #f0f9ff !important;
+  }
+  button.gsr,
+  button.msr {
+    background: #0a1829 !important;
+    color: #e6f4fb !important;
+    border: 1px solid #1d3f5e !important;
+  }
+  button.gsr:hover,
+  button.gsr:focus-visible,
+  button.msr:hover,
+  button.msr:focus-visible,
+  button.gsr.kbd-on,
+  button.msr.kbd-on {
+    background: rgba(34, 211, 238, 0.16) !important;
+    border-color: #22d3ee !important;
+    color: #e0f2fe !important;
+  }
+  button.ct-more {
+    background: #0a1728 !important;
+    color: #67e8f9 !important;
+    border: 1px dashed #22d3ee !important;
+  }
+
+  /* Status badges, warnings, alerts (preserved semantic colors with high contrast) */
+  .fitbadge,
+  .stag,
+  .stag.adv,
+  .stag.na {
+    background: rgba(148, 163, 184, 0.14) !important;
+    border-color: #2b5272 !important;
+    color: #cbd5e1 !important;
+  }
+  .fitbadge.ok,
+  .stag.ok,
+  .srctag.meas {
+    background: rgba(16, 185, 129, 0.16) !important;
+    border-color: #10b981 !important;
+    color: #6ee7b7 !important;
+  }
+  .fitbadge.warn,
+  .stag.warn,
+  .srctag.man,
+  .srctag.warn,
+  .clamp-warn.warn,
+  .input-val-bar.warn,
+  .gnote {
+    background: rgba(245, 158, 11, 0.16) !important;
+    border-color: #f59e0b !important;
+    color: #fcd34d !important;
+  }
+  .fitbadge.fail,
+  .stag.bad,
+  .clamp-warn.bad,
+  .input-val-bar.bad {
+    background: rgba(239, 68, 68, 0.16) !important;
+    border-color: #f87171 !important;
+    color: #fca5a5 !important;
+  }
+  .field-err {
+    color: #fca5a5 !important;
+  }
+
+  /* Left-column & Cards scrollbars */
+  #pageCalc.layout > .inputs,
+  .cards-tree,
+  .cards-detail,
+  .solids {
+    scrollbar-color: #26506b #07121f !important;
+  }
+  #pageCalc.layout > .inputs::-webkit-scrollbar-track,
+  .cards-tree::-webkit-scrollbar-track,
+  .cards-detail::-webkit-scrollbar-track {
+    background: #07121f !important;
+  }
+  #pageCalc.layout > .inputs::-webkit-scrollbar-thumb,
+  .cards-tree::-webkit-scrollbar-thumb,
+  .cards-detail::-webkit-scrollbar-thumb {
+    background: #26506b !important;
+  }
+  #pageCalc.layout > .inputs::-webkit-scrollbar-thumb:hover,
+  .cards-tree::-webkit-scrollbar-thumb:hover,
+  .cards-detail::-webkit-scrollbar-thumb:hover {
+    background: #38bdf8 !important;
+  }
+
+  /* Condition Cards tab (#pageCards) unified dark HMI styling */
+  #pageCards .cards-side-head {
+    padding-bottom: 8px !important;
+    border-bottom: 1px solid rgba(103, 232, 249, 0.24) !important;
+  }
+  #pageCards .cards-meta-badge {
+    background: rgba(34, 211, 238, 0.15) !important;
+    border: 1px solid rgba(34, 211, 238, 0.5) !important;
+    color: #67e8f9 !important;
+  }
+  #pageCards .cards-count {
+    color: #93b4cc !important;
+  }
+  #pageCards .cards-tree {
+    background: #06101c !important;
+    border: 1px solid #1b3a58 !important;
+  }
+  #pageCards .ct-btn {
+    color: #d4e8f7 !important;
+    background: transparent !important;
+    border-color: transparent !important;
+  }
+  #pageCards .ct-btn:hover {
+    background: #0e2238 !important;
+    border-color: #234c69 !important;
+    color: #f2fbff !important;
+  }
+  #pageCards .ct-btn.active {
+    background: rgba(34, 211, 238, 0.16) !important;
+    border-color: #22d3ee !important;
+    color: #67e8f9 !important;
+  }
+  #pageCards .ct-btn .ct-chev {
+    color: #7dd3fc !important;
+  }
+  #pageCards .ct-btn .ct-cnt {
+    background: #0b1b2d !important;
+    border-color: #1e425e !important;
+    color: #93b4cc !important;
+  }
+  #pageCards .cd-head {
+    border-bottom: 1px solid rgba(103, 232, 249, 0.25) !important;
+  }
+  #pageCards .cd-sub,
+  #pageCards .cd-empty,
+  #pageCards .cd-item-meta,
+  #pageCards .cd-box .k,
+  #pageCards .cd-switcher .sw-lbl {
+    color: #93b4cc !important;
+  }
+  #pageCards .cd-box .v,
+  #pageCards .cd-item-top {
+    color: #e6f4fb !important;
+  }
+  #pageCards .cd-sw-btn.on {
+    background: rgba(34, 211, 238, 0.18) !important;
+    border-color: #22d3ee !important;
+    color: #67e8f9 !important;
+  }
+  #pageCards .cd-sw-sel {
+    background: #06101c !important;
+    border-color: #22d3ee !important;
+    color: #e6f4fb !important;
+  }
+  #pageCards .cd-item:hover,
+  #pageCards .cd-item:focus-visible {
+    background: rgba(34, 211, 238, 0.12) !important;
+    border-color: #22d3ee !important;
+  }
+  /* Finish badges on dark (override outerCss light #fff7ed/#eff6ff/#f3f4f6/#f5f3ff) */
+  .finish-badge {
+    border-color: #2b5272 !important;
+  }
+  .finish-PAINT {
+    background: rgba(249, 115, 22, 0.18) !important;
+    color: #fdba74 !important;
+    border-color: rgba(251, 146, 60, 0.55) !important;
+  }
+  .finish-TEXTURE {
+    background: rgba(56, 189, 248, 0.18) !important;
+    color: #7dd3fc !important;
+    border-color: rgba(56, 189, 248, 0.55) !important;
+  }
+  .finish-UNMARKED {
+    background: rgba(148, 163, 184, 0.16) !important;
+    color: #cbd5e1 !important;
+    border-color: rgba(148, 163, 184, 0.42) !important;
+  }
+  .finish-IMR {
+    background: rgba(167, 139, 250, 0.18) !important;
+    color: #c4b5fd !important;
+    border-color: rgba(167, 139, 250, 0.55) !important;
+  }
+}
+
+/* v468: Parameter-table (.cond-card) layout & design-token parity across all sections
+   (@media screen only; @media print untouched; bootchunks & defectB64 byte-identical) */
+@media screen {
+  :root {
+    --hmi-card-bg: radial-gradient(560px 190px at 88% -30px, rgba(34, 211, 238, 0.13), transparent 62%),
+      linear-gradient(180deg, #101b28 0%, #0a121c 100%);
+    --hmi-card-border: #26506b;
+    --hmi-card-radius: 12px;
+    --hmi-card-shadow: 0 6px 22px rgba(3, 12, 22, 0.35), inset 0 1px 0 rgba(125, 211, 252, 0.16);
+    --hmi-panel-bg: linear-gradient(180deg, #16222e 0%, #0c141d 100%);
+    --hmi-panel-border: #23465c;
+    --hmi-panel-radius: 8px;
+    --hmi-panel-shadow: inset 0 1px 0 rgba(125, 211, 252, 0.14),
+      inset 0 0 24px rgba(34, 211, 238, 0.04),
+      0 2px 6px rgba(2, 10, 18, 0.4);
+    --hmi-hv-bg: linear-gradient(180deg, #050b12 0%, #0a141f 100%);
+    --hmi-hv-border: #175a76;
+    --hmi-hv-color: #8df4ff;
+    --hmi-hv-shadow: inset 0 0 14px rgba(34, 211, 238, 0.1), inset 0 2px 5px rgba(0, 0, 0, 0.55);
+    --hmi-hlab-bg: linear-gradient(180deg, #132635 0%, #0e1d2b 100%);
+    --hmi-hlab-border: #1d435c;
+    --hmi-hlab-accent: #22d3ee;
+    --hmi-hlab-color: #cdeffb;
+    --hmi-dash: rgba(103, 232, 249, 0.22);
+    --hmi-solid-div: rgba(103, 232, 249, 0.25);
+  }
+
+  /* -------------------------------------------------------------------------
+     A. Outer Card Shell Parity (.cond-card radial+linear bg + 28px cyan grid)
+     ------------------------------------------------------------------------- */
+  #pageCalc .inputs > section.card,
+  #defectSection,
+  #recordSection,
+  #pageCards .cards-sidebar,
+  #pageCards .cards-detail,
+  body > div > div:has(> #pwInput) {
+    position: relative !important;
+    overflow: hidden !important;
+    background: var(--hmi-card-bg) !important;
+    color: #e6f4fb !important;
+    border: 1px solid var(--hmi-card-border) !important;
+    border-radius: var(--hmi-card-radius) !important;
+    box-shadow: var(--hmi-card-shadow) !important;
+  }
+
+  #pageCalc .inputs > section.card::before,
+  #defectSection::before,
+  #recordSection::before,
+  #pageCards .cards-sidebar::before,
+  #pageCards .cards-detail::before,
+  body > div > div:has(> #pwInput)::before {
+    content: "" !important;
+    position: absolute !important;
+    inset: 0 !important;
+    pointer-events: none !important;
+    background:
+      repeating-linear-gradient(0deg, rgba(125, 211, 252, 0.043) 0px, rgba(125, 211, 252, 0.043) 1px, transparent 1px, transparent 28px),
+      repeating-linear-gradient(90deg, rgba(125, 211, 252, 0.043) 0px, rgba(125, 211, 252, 0.043) 1px, transparent 1px, transparent 28px) !important;
+    z-index: 0 !important;
+  }
+
+  #pageCalc .inputs > section.card > *,
+  #defectSection > *,
+  #recordSection > *,
+  #pageCards .cards-sidebar > *,
+  #pageCards .cards-detail > *,
+  body > div > div:has(> #pwInput) > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Consistent outer padding matching .cond-card */
+  #defectSection,
+  #recordSection {
+    padding: 16px 16px 18px !important;
+  }
+  #pageCards .cards-sidebar,
+  #pageCards .cards-detail {
+    padding: 16px 16px 18px !important;
+  }
+
+  /* -------------------------------------------------------------------------
+     B. Shared Header Bar & English Cyan Subtitle (.hmi-en mirrors .cond-head .en)
+     ------------------------------------------------------------------------- */
+  .hmi-en {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+    font-size: 12px !important;
+    line-height: 1.5 !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.14em !important;
+    color: #22d3ee !important;
+    text-transform: uppercase !important;
+    white-space: nowrap !important;
+    flex: 0 0 auto;
+  }
+  .hmi-dot {
+    margin-left: auto;
+    align-self: center;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 6px rgba(52, 211, 153, 0.9);
+    flex: 0 0 auto;
+  }
+
+  header.top h1 {
+    display: inline-flex !important;
+    align-items: baseline !important;
+    gap: 10px !important;
+    flex-wrap: wrap !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.05em !important;
+  }
+  button.tab {
+    border-radius: 5px !important;
+    font-weight: 700 !important;
+    background: var(--hmi-hv-bg) !important;
+    border: 1px solid var(--hmi-hv-border) !important;
+    color: #9fc6da !important;
+  }
+  button.tab.on {
+    background: var(--hmi-hlab-bg) !important;
+    border: 1px solid #22d3ee !important;
+    border-left: 3px solid #22d3ee !important;
+    color: #8df4ff !important;
+    box-shadow: inset 0 0 12px rgba(34, 211, 238, 0.14) !important;
+  }
+
+  /* Outer section headings matching .cond-head h2 (16px, 700, #f2fbff, 0.05em) */
+  #pageCalc .inputs > section.card > .foldhead .ftitle,
+  #prodRunnerCard > h2.prod-hd,
+  #defectSection .defect-hd h2,
+  #recordSection .record-hd h2,
+  #pageCards .cards-side-title-hd h2,
+  #pageCards .cd-head h2 {
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    line-height: 1.4 !important;
+    letter-spacing: 0.05em !important;
+    color: #f2fbff !important;
+  }
+  #defectSection .defect-hd > div {
+    display: flex !important;
+    align-items: baseline !important;
+    gap: 10px !important;
+    flex-wrap: wrap !important;
+    min-width: 0 !important;
+  }
+  #recordSection .record-hd-left {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    flex-wrap: wrap !important;
+    min-width: 0 !important;
+  }
+  #defectSection:not(.is-collapsed) .defect-hd,
+  #recordSection:not(.is-collapsed) .record-hd {
+    padding-bottom: 11px !important;
+    border-bottom: 1px solid var(--hmi-solid-div) !important;
+  }
+  #pageCalc .inputs > section.card > .foldhead {
+    gap: 6px 8px !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+  }
+  #pageCalc .inputs > section.card > .foldhead .fsum {
+    font-size: 12px !important;
+    color: #9fc6da !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  #pageCalc .inputs > section.card > .foldhead.open {
+    padding-bottom: 9px !important;
+    margin-bottom: 10px !important;
+    border-bottom: 1px solid var(--hmi-solid-div) !important;
+  }
+  #prodRunnerCard > h2.prod-hd {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    margin: 0 0 10px !important;
+  }
+  #prodRunnerCard > h2.prod-hd .prod-hd-left {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-wrap: wrap !important;
+    min-width: 0 !important;
+  }
+  #prodRunnerCard:not(.is-prod-collapsed) > h2.prod-hd {
+    padding-bottom: 9px !important;
+    border-bottom: 1px solid var(--hmi-solid-div) !important;
+  }
+  .card h2 .step,
+  .foldhead .step,
+  #prodRunnerCard > h2.prod-hd .step {
+    border-radius: 5px !important;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    background: linear-gradient(180deg, #132635 0%, #0e1d2b 100%) !important;
+    color: #67e8f9 !important;
+    border: 1px solid #22d3ee !important;
+    box-shadow: inset 0 0 8px rgba(34, 211, 238, 0.16) !important;
+  }
+
+  /* -------------------------------------------------------------------------
+     C. Inner Sub-Panels (.hmi-subpanel mirrors .hpanel + .hpanel-tag 1:1)
+     ------------------------------------------------------------------------- */
+  .hmi-subpanel,
+  #matBody > #gradeBox,
+  #matBody > .matinfo,
+  #machBody > .matinfo,
+  #stepProdFields,
+  #condVersionBar,
+  #pageCards .cards-side-body,
+  #pageCards .cd-sec {
+    position: relative !important;
+    min-width: 0 !important;
+    background: var(--hmi-panel-bg) !important;
+    border: 1px solid var(--hmi-panel-border) !important;
+    border-radius: var(--hmi-panel-radius) !important;
+    padding: 11px 10px 10px !important;
+    box-shadow: var(--hmi-panel-shadow) !important;
+  }
+
+  .hmi-subpanel::before,
+  #matBody > #gradeBox::before,
+  #matBody > .matinfo::before,
+  #machBody > .matinfo::before,
+  #stepProdFields::before,
+  #condVersionBar::before,
+  #pageCards .cards-side-body::before,
+  #pageCards .cd-sec::before {
+    content: "" !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 10px !important;
+    right: 10px !important;
+    height: 2px !important;
+    border-radius: 0 0 2px 2px !important;
+    background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.65), transparent) !important;
+    pointer-events: none !important;
+  }
+
+  .hmi-sub-tag {
+    display: flex !important;
+    align-items: baseline !important;
+    gap: 8px !important;
+    margin: 0 0 8px !important;
+    padding: 0 0 7px !important;
+    border-bottom: 1px dashed var(--hmi-dash) !important;
+    flex-wrap: wrap !important;
+  }
+  .hmi-sub-tag .en {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+    font-size: 12px !important;
+    line-height: 1.5 !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.12em !important;
+    color: #22d3ee !important;
+    text-transform: uppercase !important;
+  }
+  .hmi-sub-tag .zh {
+    font-size: 14px !important;
+    line-height: 1.5 !important;
+    font-weight: 600 !important;
+    color: #9fc6da !important;
+    letter-spacing: 0.04em !important;
+  }
+  .hmi-sub-tag .dot {
+    margin-left: auto !important;
+    align-self: center !important;
+    width: 7px !important;
+    height: 7px !important;
+    border-radius: 50% !important;
+    background: #34d399 !important;
+    box-shadow: 0 0 6px rgba(52, 211, 153, 0.9) !important;
+    flex: 0 0 auto !important;
+  }
+
+  /* Left-column internal spacing & transparent wrapper for #prodRunnerBody */
+  #matBody:not([hidden]),
+  #machBody:not([hidden]) {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+  }
+  #matBody > .matinfo,
+  #machBody > .matinfo {
+    margin: 0 !important;
+  }
+  #prodRunnerBody.stepup {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+  }
+  #prodRunnerBody.stepup[hidden] {
+    display: none !important;
+  }
+  #stepProdFields {
+    margin-top: 0 !important;
+  }
+  #stepCadPanel {
+    padding: 9px 10px 9px !important;
+  }
+  #stepCadPanel > #stepFoldBtn {
+    width: 100% !important;
+    padding: 0 !important;
+    min-height: 26px !important;
+    gap: 7px !important;
+  }
+  #stepCadPanel > #stepFoldBtn.open {
+    padding-bottom: 7px !important;
+    margin-bottom: 8px !important;
+    border-bottom: 1px dashed var(--hmi-dash) !important;
+  }
+  #stepCadPanel > #stepFoldBtn .ftitle {
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    color: #9fc6da !important;
+    letter-spacing: 0.04em !important;
+  }
+  #stepCadPanel > #stepFoldBtn .hmi-en {
+    font-size: 12px !important;
+    letter-spacing: 0.12em !important;
+  }
+  #stepCadPanel > #stepFoldBtn .fsum {
+    font-size: 12px !important;
+    color: #93b4cc !important;
+    margin-left: auto !important;
+  }
+  #stepCadPanel > #stepFoldBtn .hmi-dot {
+    margin-left: 2px !important;
+  }
+  #topViewWrap {
+    margin-top: 8px !important;
+    padding-top: 8px !important;
+    border-top: 1px dashed var(--hmi-dash) !important;
+  }
+  .runner-proj-wrap {
+    margin-top: 8px !important;
+    padding-top: 8px !important;
+    border-top: 1px dashed var(--hmi-dash) !important;
+  }
+
+  /* -------------------------------------------------------------------------
+     D. Value Cells (.hv) & Label Cells (.hlab) across Left Column & Forms
+     ------------------------------------------------------------------------- */
+  #pageCalc .inputs label.f {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+    min-width: 0 !important;
+  }
+  #pageCalc .inputs label.f > span,
+  #pageCalc .inputs .finish-row legend {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    flex-wrap: wrap !important;
+    text-align: center !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    background: var(--hmi-hlab-bg) !important;
+    color: var(--hmi-hlab-color) !important;
+    border: 1px solid var(--hmi-hlab-border) !important;
+    border-left: 3px solid var(--hmi-hlab-accent) !important;
+    border-radius: 5px !important;
+    padding: 3px 6px !important;
+    margin-bottom: 0 !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    line-height: 1.25 !important;
+  }
+  #pageCalc .inputs .finish-row legend {
+    margin-bottom: 4px !important;
+  }
+  #pageCalc .inputs label.f > span .u {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    color: #a5d8ee !important;
+  }
+
+  /* Inputs, selects, read-only cells -> mirror .hv */
+  #pageCalc .inputs input[type="number"],
+  #pageCalc .inputs input[type="text"],
+  #pageCalc .inputs select,
+  #pageCalc .inputs .f .roval,
+  #pageCards #cardSearch,
+  #pageCards .cd-sw-sel,
+  #pwInput {
+    background: var(--hmi-hv-bg) !important;
+    color: var(--hmi-hv-color) !important;
+    border: 1px solid var(--hmi-hv-border) !important;
+    border-radius: 5px !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    line-height: 1.4 !important;
+    box-shadow: var(--hmi-hv-shadow) !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+  }
+  #pageCalc .inputs input[type="number"],
+  #pageCalc .inputs .f .roval {
+    text-align: center !important;
+    font-variant-numeric: tabular-nums !important;
+    text-shadow: 0 0 8px rgba(103, 232, 249, 0.35) !important;
+  }
+  #pageCalc .inputs input[type="text"],
+  #pageCalc .inputs select,
+  #pageCards #cardSearch {
+    text-align: left !important;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+    color: #cdeffb !important;
+    text-shadow: none !important;
+  }
+  #pageCalc .inputs input[type="number"]:hover,
+  #pageCalc .inputs input[type="text"]:hover,
+  #pageCalc .inputs select:hover,
+  #pageCards #cardSearch:hover {
+    border-color: #22d3ee !important;
+  }
+  #pageCalc .inputs input[type="number"]:focus,
+  #pageCalc .inputs input[type="text"]:focus,
+  #pageCalc .inputs select:focus,
+  #pageCards #cardSearch:focus {
+    outline: none !important;
+    border-color: #22d3ee !important;
+    box-shadow: inset 0 0 14px rgba(34, 211, 238, 0.18), 0 0 0 2px rgba(34, 211, 238, 0.35) !important;
+  }
+  #pageCalc .inputs input.field-invalid {
+    border-color: #f87171 !important;
+    background: linear-gradient(180deg, rgba(127, 29, 29, 0.45) 0%, rgba(69, 10, 10, 0.65) 100%) !important;
+    color: #fecaca !important;
+    text-shadow: none !important;
+  }
+
+  /* Material / Machine spec dl inside .matinfo -> .hlab / .hv paired rows */
+  #matBody .matinfo dl,
+  #machBody .matinfo dl {
+    display: grid !important;
+    grid-template-columns: auto minmax(0, 1fr) !important;
+    gap: 5px 6px !important;
+    margin: 0 !important;
+    align-items: stretch !important;
+  }
+  #matBody .matinfo dt,
+  #machBody .matinfo dt {
+    background: var(--hmi-hlab-bg) !important;
+    color: var(--hmi-hlab-color) !important;
+    border: 1px solid var(--hmi-hlab-border) !important;
+    border-left: 3px solid var(--hmi-hlab-accent) !important;
+    border-radius: 5px !important;
+    padding: 4px 8px !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    display: flex !important;
+    align-items: center !important;
+    margin: 0 !important;
+  }
+  #matBody .matinfo dd,
+  #machBody .matinfo dd {
+    background: var(--hmi-hv-bg) !important;
+    color: var(--hmi-hv-color) !important;
+    border: 1px solid var(--hmi-hv-border) !important;
+    border-radius: 5px !important;
+    padding: 4px 8px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    box-shadow: var(--hmi-hv-shadow) !important;
+    margin: 0 !important;
+    min-width: 0 !important;
+    word-break: break-word !important;
+  }
+
+  /* Segmented controls (咬花 / 噴漆) -> .hv cells */
+  #pageCalc .inputs .finish-seg {
+    gap: 6px !important;
+  }
+  #pageCalc .inputs .finish-seg label {
+    background: var(--hmi-hv-bg) !important;
+    color: #9fc6da !important;
+    border: 1px solid var(--hmi-hv-border) !important;
+    border-radius: 5px !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    box-shadow: var(--hmi-hv-shadow) !important;
+  }
+  #pageCalc .inputs .finish-seg label:has(input:checked) {
+    background: var(--hmi-hlab-bg) !important;
+    color: #8df4ff !important;
+    border-color: #22d3ee !important;
+    box-shadow: inset 0 0 14px rgba(34, 211, 238, 0.2), 0 0 0 1px rgba(34, 211, 238, 0.25) !important;
+    text-shadow: 0 0 8px rgba(103, 232, 249, 0.35) !important;
+  }
+
+  /* Search dropdown items & left-column action buttons -> 5px HMI bevel */
+  button.gsr,
+  button.msr {
+    border-radius: 5px !important;
+    background: var(--hmi-hv-bg) !important;
+    border: 1px solid var(--hmi-hv-border) !important;
+    color: #cdeffb !important;
+  }
+  button.gsr:hover,
+  button.msr:hover,
+  button.gsr.kbd-on,
+  button.msr.kbd-on {
+    background: var(--hmi-hlab-bg) !important;
+    border-color: #22d3ee !important;
+    color: #8df4ff !important;
+  }
+  .inputs-foot,
+  #pageCalc.layout > .inputs > .inputs-foot {
+    border-top: 1px dashed var(--hmi-solid-div) !important;
+  }
+  button.act,
+  button.act.ghost,
+  button.upbtn,
+  button.mini,
+  .cards-tree-toggle,
+  .cd-sw-btn,
+  #pwBtn {
+    border-radius: 5px !important;
+  }
+  button.act.ghost,
+  button.mini,
+  .cards-tree-toggle,
+  .cd-sw-btn {
+    background: var(--hmi-hlab-bg) !important;
+    color: #cdeffb !important;
+    border: 1px solid var(--hmi-hlab-border) !important;
+  }
+  button.act.ghost:hover:not(:disabled),
+  button.mini:hover,
+  .cards-tree-toggle:hover,
+  .cd-sw-btn:hover {
+    border-color: #22d3ee !important;
+    color: #8df4ff !important;
+  }
+  button.act:not(.ghost) {
+    background: linear-gradient(180deg, #0277b5 0%, #035685 100%) !important;
+    border: 1px solid #22d3ee !important;
+    color: #f8fafc !important;
+    box-shadow: inset 0 1px 0 rgba(125, 211, 252, 0.25), 0 2px 10px rgba(34, 211, 238, 0.2) !important;
+  }
+
+  /* Badges & warnings keep semantic colors with crisp 5px HMI shape */
+  .fitbadge,
+  .stag,
+  .srctag,
+  .clamp-warn,
+  .input-val-bar {
+    border-radius: 5px !important;
+  }
+  #defectFrame {
+    border: 0 !important;
+    border-radius: 8px !important;
+    background: transparent !important;
+  }
+  #defectPanel {
+    margin-top: 10px !important;
+  }
+  #recordPanel {
+    margin-top: 10px !important;
+  }
+
+  /* -------------------------------------------------------------------------
+     E. Tuning Record (#recordSection -> #condVersionBar .hpanel + .hv/.hlab)
+     ------------------------------------------------------------------------- */
+  #recordStatusPill {
+    border-radius: 5px !important;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    background: var(--hmi-hlab-bg) !important;
+    border: 1px solid #22d3ee !important;
+    color: #8df4ff !important;
+  }
+  #condVersionBar .cv-top {
+    padding-bottom: 9px !important;
+    margin-bottom: 9px !important;
+    border-bottom: 1px dashed var(--hmi-dash) !important;
+  }
+  #condVersionBar .cv-pill {
+    border-radius: 5px !important;
+    background: var(--hmi-hv-bg) !important;
+    border: 1px solid var(--hmi-hv-border) !important;
+    color: #a5d8ee !important;
+    box-shadow: var(--hmi-hv-shadow) !important;
+    font-weight: 700 !important;
+  }
+  #condVersionBar .cv-pill:hover {
+    border-color: #22d3ee !important;
+    color: #8df4ff !important;
+  }
+  #condVersionBar .cv-pill.active {
+    background: var(--hmi-hlab-bg) !important;
+    border: 1px solid #22d3ee !important;
+    border-left: 3px solid #22d3ee !important;
+    color: #8df4ff !important;
+    box-shadow: inset 0 0 12px rgba(34, 211, 238, 0.18) !important;
+  }
+  #condVersionBar .cv-pill.final {
+    background: linear-gradient(180deg, rgba(16, 185, 129, 0.24) 0%, rgba(6, 78, 59, 0.45) 100%) !important;
+    border-color: #10b981 !important;
+    color: #6ee7b7 !important;
+  }
+  #condVersionBar .cv-act-btn,
+  #condVersionBar .cv-notice-btn {
+    border-radius: 5px !important;
+    background: var(--hmi-hlab-bg) !important;
+    border: 1px solid var(--hmi-hlab-border) !important;
+    color: #cdeffb !important;
+    font-weight: 700 !important;
+  }
+  #condVersionBar .cv-act-btn:hover:not(:disabled) {
+    border-color: #22d3ee !important;
+    color: #8df4ff !important;
+  }
+  #condVersionBar .cv-act-btn.export-csv:not(:disabled) {
+    background: linear-gradient(180deg, rgba(16, 185, 129, 0.22) 0%, rgba(6, 78, 59, 0.36) 100%) !important;
+    border-color: #10b981 !important;
+    color: #6ee7b7 !important;
+  }
+  #condVersionBar .rec-adj-row {
+    border-radius: 5px !important;
+    background: var(--hmi-hv-bg) !important;
+    border: 1px solid var(--hmi-hv-border) !important;
+    border-left: 3px solid #23465c !important;
+    box-shadow: var(--hmi-hv-shadow) !important;
+    padding: 8px 10px !important;
+  }
+  #condVersionBar .rec-adj-row.is-active {
+    border-color: #22d3ee !important;
+    border-left: 3px solid #22d3ee !important;
+    background: linear-gradient(180deg, #091826 0%, #06101a 100%) !important;
+    box-shadow: inset 0 0 16px rgba(34, 211, 238, 0.12) !important;
+  }
+  #condVersionBar .rec-adj-row.is-final {
+    border-color: #10b981 !important;
+    border-left: 3px solid #10b981 !important;
+  }
+  #condVersionBar .rec-adj-mold {
+    border-radius: 5px !important;
+    background: var(--hmi-hlab-bg) !important;
+    border: 1px solid var(--hmi-hlab-border) !important;
+    color: #cdeffb !important;
+  }
+  #condVersionBar .rec-adj-row.is-active .rec-adj-mold {
+    border-color: #22d3ee !important;
+    color: #8df4ff !important;
+  }
+  #condVersionBar .rec-adj-active-tag {
+    border-radius: 5px !important;
+    background: rgba(34, 211, 238, 0.16) !important;
+    border: 1px solid rgba(34, 211, 238, 0.45) !important;
+    color: #67e8f9 !important;
+  }
+  #condVersionBar .rec-adj-chip {
+    border-radius: 5px !important;
+    background: linear-gradient(180deg, #261404 0%, #1a0d03 100%) !important;
+    border: 1px solid rgba(249, 115, 22, 0.55) !important;
+    color: #ff9429 !important;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+    font-weight: 700 !important;
+  }
+  #condVersionBar .rec-adj-chip .rec-adj-delta {
+    color: #fde68a !important;
+  }
+  #condVersionBar .rec-adj-chip .rec-adj-delta.neg {
+    color: #8df4ff !important;
+  }
+
+  /* -------------------------------------------------------------------------
+     F. Condition Cards Page (#pageCards -> .cond-card + .hpanel + .hlab/.hv)
+     ------------------------------------------------------------------------- */
+  #pageCards .cards-side-title-hd {
+    display: flex !important;
+    align-items: baseline !important;
+    gap: 8px 10px !important;
+    flex-wrap: wrap !important;
+    margin: 0 0 10px !important;
+    padding-bottom: 10px !important;
+    border-bottom: 1px solid var(--hmi-solid-div) !important;
+  }
+  #pageCards .cards-side-title-hd h2 {
+    margin: 0 !important;
+  }
+  #pageCards .cards-side-head {
+    padding-bottom: 8px !important;
+    margin-bottom: 10px !important;
+    border-bottom: 1px dashed var(--hmi-dash) !important;
+  }
+  #pageCards .cards-meta-badge {
+    border-radius: 5px !important;
+    background: var(--hmi-hlab-bg) !important;
+    border: 1px solid #22d3ee !important;
+    color: #8df4ff !important;
+    font-weight: 700 !important;
+  }
+  #pageCards .cards-tree {
+    background: var(--hmi-hv-bg) !important;
+    border: 1px solid var(--hmi-hv-border) !important;
+    border-radius: 5px !important;
+    box-shadow: var(--hmi-hv-shadow) !important;
+    padding: 6px !important;
+  }
+  #pageCards .ct-btn {
+    border-radius: 5px !important;
+    color: #cdeffb !important;
+    border: 1px solid transparent !important;
+  }
+  #pageCards .ct-btn:hover {
+    background: var(--hmi-hlab-bg) !important;
+    border-color: var(--hmi-hlab-border) !important;
+    color: #8df4ff !important;
+  }
+  #pageCards .ct-btn.active {
+    background: var(--hmi-hlab-bg) !important;
+    border: 1px solid #22d3ee !important;
+    border-left: 3px solid #22d3ee !important;
+    color: #8df4ff !important;
+    box-shadow: inset 0 0 12px rgba(34, 211, 238, 0.16) !important;
+  }
+  #pageCards .ct-btn .ct-cnt {
+    border-radius: 4px !important;
+    background: #06101c !important;
+    border: 1px solid #175a76 !important;
+    color: #8df4ff !important;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+  }
+
+  #pageCards .cd-head {
+    padding-bottom: 11px !important;
+    margin-bottom: 12px !important;
+    border-bottom: 1px solid var(--hmi-solid-div) !important;
+  }
+  #pageCards .cd-head-row {
+    display: flex !important;
+    align-items: baseline !important;
+    gap: 10px !important;
+    flex-wrap: wrap !important;
+  }
+  #pageCards .cd-sec {
+    margin-bottom: 12px !important;
+  }
+  #pageCards .cd-sec > h3 {
+    display: flex !important;
+    align-items: baseline !important;
+    gap: 8px !important;
+    flex-wrap: wrap !important;
+    margin: 0 0 9px !important;
+    padding: 0 0 7px !important;
+    border-bottom: 1px dashed var(--hmi-dash) !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    color: #9fc6da !important;
+  }
+  #pageCards .cd-sec > h3 .en {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.12em !important;
+    color: #22d3ee !important;
+    text-transform: uppercase !important;
+  }
+  #pageCards .cd-sec > h3 .zh {
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    color: #9fc6da !important;
+    letter-spacing: 0.04em !important;
+  }
+  #pageCards .cd-sec > h3 .dot {
+    margin-left: auto !important;
+    align-self: center !important;
+    width: 7px !important;
+    height: 7px !important;
+    border-radius: 50% !important;
+    background: #34d399 !important;
+    box-shadow: 0 0 6px rgba(52, 211, 153, 0.9) !important;
+  }
+
+  /* Basic info boxes (.cd-box) -> stacked .hlab + .hv cells matching .cond-card */
+  #pageCards .cd-kv {
+    gap: 8px !important;
+  }
+  #pageCards .cd-box {
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+  }
+  #pageCards .cd-box .k {
+    background: var(--hmi-hlab-bg) !important;
+    color: var(--hmi-hlab-color) !important;
+    border: 1px solid var(--hmi-hlab-border) !important;
+    border-left: 3px solid var(--hmi-hlab-accent) !important;
+    border-radius: 5px !important;
+    padding: 4px 8px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    line-height: 1.25 !important;
+    text-align: center !important;
+    margin: 0 !important;
+  }
+  #pageCards .cd-box .v {
+    background: var(--hmi-hv-bg) !important;
+    color: var(--hmi-hv-color) !important;
+    border: 1px solid var(--hmi-hv-border) !important;
+    border-radius: 5px !important;
+    padding: 6px 8px !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    line-height: 1.4 !important;
+    box-shadow: var(--hmi-hv-shadow) !important;
+    flex: 1 1 auto !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    word-break: break-word !important;
+  }
+  #pageCards .cd-item {
+    border-radius: 5px !important;
+    background: var(--hmi-hv-bg) !important;
+    border: 1px solid var(--hmi-hv-border) !important;
+    box-shadow: var(--hmi-hv-shadow) !important;
+  }
+  #pageCards .cd-item:hover,
+  #pageCards .cd-item:focus-visible {
+    background: var(--hmi-hlab-bg) !important;
+    border-color: #22d3ee !important;
+  }
+  #pageCards .cd-switcher {
+    border-radius: 8px !important;
+    background: var(--hmi-panel-bg) !important;
+    border: 1px solid var(--hmi-panel-border) !important;
+  }
+  #pageCards .finish-badge {
+    border-radius: 5px !important;
+  }
+
+  /* Responsive tightening for narrow mobile (360 / 390 / 520px) -> 0 overflow */
+  @media (max-width: 600px) {
+    .hmi-en {
+      font-size: 11px !important;
+      letter-spacing: 0.1em !important;
+      white-space: normal !important;
+    }
+    #defectSection,
+    #recordSection,
+    #pageCards .cards-sidebar,
+    #pageCards .cards-detail {
+      padding: 12px 10px 14px !important;
+    }
+    #pageCalc .inputs label.f > span,
+    #pageCalc .inputs .finish-row legend {
+      font-size: 12px !important;
+      padding: 3px 4px !important;
+    }
+    #pageCalc .inputs input[type="number"],
+    #pageCalc .inputs input[type="text"],
+    #pageCalc .inputs select,
+    #pageCalc .inputs .f .roval {
+      font-size: 13px !important;
+    }
+    #matBody .matinfo dl,
+    #machBody .matinfo dl {
+      grid-template-columns: minmax(76px, auto) minmax(0, 1fr) !important;
+    }
+  }
+}
 </style>
 </head>
 <body>
@@ -2141,6 +3584,7 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
       iframeReady=true;
       removeIframeExportJsonBtn();
       removeIframeRestoreInitBtn();
+      attachIframeV466Hooks();
       upgradeUpperParamHeader();
       placeVersionBar();
       observeUpperCondCard();
@@ -2168,6 +3612,7 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
       }
       removeIframeExportJsonBtn();
       removeIframeRestoreInitBtn();
+      attachIframeV466Hooks();
       placeVersionBar();
       renderVersionBar();
     }
@@ -2214,6 +3659,217 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
         var txt=(b.textContent||"").replace(/\s+/g," ").trim();
         if((txt===targetLbl||txt.indexOf(targetLbl)>=0)&&b.parentNode) b.parentNode.removeChild(b);
       });
+    }catch(_){}
+  }
+  /* v467: Keep #btnConfirmDefect disabled with dashed faded style and original label
+     (no locked text/icon or #confirmHint locked notice) after first confirmed defect
+     adjustment; keep v466 #moldList/#matList filtering, bootchunks & defectB64 untouched. */
+  var CONFIRM_BTN_ORIG_TEXT="確認缺陷，更新上方參數";
+  var isSyncingIframeConfirm=false;
+  var isSyncingIframeDiag=false;
+  var iframeV466Mo=null;
+
+  function isIframeConfirmLocked(eng){
+    if(!eng||!eng.state) return false;
+    var st=eng.state;
+    return !!(st.round>=1||st.finished);
+  }
+
+  function syncIframeConfirmLock(){
+    if(isSyncingIframeConfirm) return;
+    try{
+      var fw=frame&&frame.contentWindow;
+      var fd=frame&&frame.contentDocument;
+      var eng=fw&&fw.__defectEngine;
+      if(!fd||!eng||!eng.state) return;
+      var btn=fd.getElementById("btnConfirmDefect");
+      if(!btn) return;
+      var st=eng.state;
+      var locked=isIframeConfirmLocked(eng);
+      var selKeys=st.selectedDefects?Object.keys(st.selectedDefects):[];
+      isSyncingIframeConfirm=true;
+      try{
+        if(btn.textContent!==CONFIRM_BTN_ORIG_TEXT) btn.textContent=CONFIRM_BTN_ORIG_TEXT;
+        if(btn.title) btn.removeAttribute("title");
+        if(locked){
+          if(!btn.disabled) btn.disabled=true;
+          if(!btn.classList.contains("is-confirm-locked")) btn.classList.add("is-confirm-locked");
+          if(btn.dataset.confirmLocked!=="1") btn.dataset.confirmLocked="1";
+          if(btn.getAttribute("aria-disabled")!=="true") btn.setAttribute("aria-disabled","true");
+        }else{
+          if(btn.classList.contains("is-confirm-locked")) btn.classList.remove("is-confirm-locked");
+          if(btn.dataset.confirmLocked!=="0") btn.dataset.confirmLocked="0";
+          if(btn.hasAttribute("aria-disabled")) btn.removeAttribute("aria-disabled");
+          var shouldDisable=!(st.syncedFromUpper&&selKeys.length>0);
+          if(btn.disabled!==shouldDisable) btn.disabled=shouldDisable;
+        }
+      }finally{
+        isSyncingIframeConfirm=false;
+      }
+    }catch(_){}
+  }
+
+  function filterCheckItemForSubtype(defKey,subtypeCode,rawText){
+    var sub=String(subtypeCode||"").toUpperCase();
+    var txt=String(rawText||"").trim();
+    if(!txt) return null;
+    var hadPeriod=txt.charAt(txt.length-1)==="。";
+    var clauses=txt.split("；");
+    var kept=[];
+    for(var i=0;i<clauses.length;i++){
+      var cl=clauses[i].trim();
+      if(!cl) continue;
+      var tagM=cl.match(/^[^\u4e00-\u9fffA-Za-z0-9]*([A-D](?:\/[A-D])*)\s*型/);
+      if(tagM){
+        var codes=tagM[1].split("/");
+        if(codes.indexOf(sub)<0) continue;
+        kept.push(cl);
+        continue;
+      }
+      if(defKey==="silver"&&cl.indexOf("30/30 空射看起泡聲響")>=0){
+        if(sub!=="A"&&sub!=="C") continue;
+        kept.push(cl);
+        continue;
+      }
+      var cleaned=cl.replace(/（([A-D](?:\/[A-D])*)\s*型[^）]*）/g,function(full,grp){
+        return grp.split("/").indexOf(sub)>=0?full:"";
+      }).trim();
+      if(cleaned) kept.push(cleaned);
+    }
+    if(!kept.length) return null;
+    var out=kept.join("；");
+    if(hadPeriod&&out.charAt(out.length-1)!=="。") out+="。";
+    return out;
+  }
+
+  function renderFilteredDiagList(fd,listId,items,emptyMsg){
+    var ul=fd.getElementById(listId);
+    if(!ul) return;
+    var card=ul.parentElement;
+    var emptyEl=card?card.querySelector('.diag-empty[data-for="'+listId+'"]'):null;
+    if(!emptyEl&&card){
+      emptyEl=fd.createElement("div");
+      emptyEl.className="diag-empty";
+      emptyEl.setAttribute("data-for",listId);
+      card.appendChild(emptyEl);
+    }
+    var nextHtml=items.map(function(x){return "<li>"+esc(x)+"</li>";}).join("");
+    if(ul.innerHTML!==nextHtml) ul.innerHTML=nextHtml;
+    var isEmpty=(items.length===0);
+    if(ul.hidden!==isEmpty) ul.hidden=isEmpty;
+    if(emptyEl){
+      if(emptyEl.hidden!==!isEmpty) emptyEl.hidden=!isEmpty;
+      var targetEmpty=isEmpty?emptyMsg:"";
+      if(emptyEl.textContent!==targetEmpty) emptyEl.textContent=targetEmpty;
+    }
+  }
+
+  function filterIframeDiagChecks(){
+    if(isSyncingIframeDiag) return;
+    try{
+      var fw=frame&&frame.contentWindow;
+      var fd=frame&&frame.contentDocument;
+      var eng=fw&&fw.__defectEngine;
+      if(!fd||!eng||!eng.state||!eng.DEFECTS) return;
+      var sel=eng.state.selectedDefects||{};
+      var selKeys=Object.keys(sel);
+      var defs=eng.DEFECTS;
+      var molds=[], mats=[];
+      var multi=(selKeys.length>1);
+      for(var i=0;i<selKeys.length;i++){
+        var k=selKeys[i];
+        var d=defs[k];
+        if(!d) continue;
+        var sub=sel[k]&&sel[k].subtype?sel[k].subtype:(d.subtypes&&d.subtypes[0]?d.subtypes[0].code:"");
+        var prefix=multi?("【"+d.name+"】"):"";
+        var mc=Array.isArray(d.moldChecks)?d.moldChecks:[];
+        for(var j=0;j<mc.length;j++){
+          var fm=filterCheckItemForSubtype(k,sub,mc[j]);
+          if(fm){
+            var lm=prefix+fm;
+            if(molds.indexOf(lm)<0) molds.push(lm);
+          }
+        }
+        var mtc=Array.isArray(d.matChecks)?d.matChecks:[];
+        for(var m=0;m<mtc.length;m++){
+          var ft=filterCheckItemForSubtype(k,sub,mtc[m]);
+          if(ft){
+            var lt=prefix+ft;
+            if(mats.indexOf(lt)<0) mats.push(lt);
+          }
+        }
+      }
+      var moldEmpty=selKeys.length===0?"尚未勾選缺陷，無對應檢查項目。":"目前所選缺陷子項無對應修模檢查項目。";
+      var matEmpty=selKeys.length===0?"尚未勾選缺陷，無對應檢查項目。":"目前所選缺陷子項無對應塑料／烘料檢查項目。";
+      isSyncingIframeDiag=true;
+      try{
+        renderFilteredDiagList(fd,"moldList",molds,moldEmpty);
+        renderFilteredDiagList(fd,"matList",mats,matEmpty);
+      }finally{
+        isSyncingIframeDiag=false;
+      }
+      if(typeof eng.postHeight==="function") eng.postHeight();
+    }catch(_){}
+  }
+
+  function attachIframeV466Hooks(){
+    try{
+      var fd=frame&&frame.contentDocument;
+      if(!fd) return;
+      if(fd.head&&!fd.getElementById("v466DefectEnhancements")){
+        var st=fd.createElement("style");
+        st.id="v466DefectEnhancements";
+        st.textContent=
+          "#btnConfirmDefect{max-width:100%;white-space:normal;text-align:center;line-height:1.35;}"
+          +"#btnConfirmDefect.is-confirm-locked,#btnConfirmDefect.is-confirm-locked:hover,#btnConfirmDefect.is-confirm-locked:disabled{"
+            +"background:rgba(30,41,59,0.38)!important;"
+            +"border:1.5px dashed rgba(148,163,184,0.85)!important;"
+            +"color:#cbd5e1!important;"
+            +"box-shadow:none!important;"
+            +"opacity:0.55!important;"
+            +"cursor:not-allowed!important;"
+            +"transform:none!important;"
+            +"filter:none!important;"
+          +"}"
+          +".diag-empty{margin:0;padding:6px 2px 2px;font-size:12.5px;color:#94a3b8;line-height:1.45;}"
+          +".diag-list[hidden],.diag-empty[hidden]{display:none!important;}";
+        fd.head.appendChild(st);
+      }
+      if(!fd.documentElement.dataset.v466HooksAttached){
+        fd.documentElement.dataset.v466HooksAttached="1";
+        fd.addEventListener("click",function(ev){
+          if(ev.target&&ev.target.closest&&ev.target.closest("#btnConfirmDefect")){
+            var curEng=frame&&frame.contentWindow&&frame.contentWindow.__defectEngine;
+            if(isIframeConfirmLocked(curEng)){
+              ev.preventDefault();
+              ev.stopImmediatePropagation();
+              syncIframeConfirmLock();
+              return false;
+            }
+          }
+        },true);
+        fd.addEventListener("click",function(){
+          syncIframeConfirmLock();
+          filterIframeDiagChecks();
+        },false);
+        if(typeof MutationObserver!=="undefined"){
+          if(iframeV466Mo){ try{ iframeV466Mo.disconnect(); }catch(_){} }
+          iframeV466Mo=new MutationObserver(function(){
+            syncIframeConfirmLock();
+            filterIframeDiagChecks();
+          });
+          var btn=fd.getElementById("btnConfirmDefect");
+          var ml=fd.getElementById("moldList");
+          var mtl=fd.getElementById("matList");
+          var sdl=fd.getElementById("selDetailList");
+          if(btn) iframeV466Mo.observe(btn,{attributes:true,attributeFilter:["disabled","class"]});
+          if(ml) iframeV466Mo.observe(ml,{childList:true});
+          if(mtl) iframeV466Mo.observe(mtl,{childList:true});
+          if(sdl) iframeV466Mo.observe(sdl,{childList:true});
+        }
+      }
+      syncIframeConfirmLock();
+      filterIframeDiagChecks();
     }catch(_){}
   }
 
@@ -2386,6 +4042,28 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     var el=document.getElementById("clampDivergenceBar");
     if(el&&el.parentNode) el.parentNode.removeChild(el);
   }
+  /* v466: Simplify #clampWarnBar display text to a single concise notice when visible;
+     keep hidden/empty when machine tonnage is sufficient, without touching bootchunk logic. */
+  var CLAMP_WARN_SHORT_TEXT="選用機台噸數不足請更換";
+  var clampWarnMo=null;
+  function simplifyClampWarnBar(){
+    var el=document.getElementById("clampWarnBar");
+    if(!el) return;
+    if(!el.dataset.clampWarnObserved&&typeof MutationObserver!=="undefined"){
+      el.dataset.clampWarnObserved="1";
+      clampWarnMo=new MutationObserver(function(){ simplifyClampWarnBar(); });
+      clampWarnMo.observe(el,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["hidden","class"]});
+    }
+    if(el.hidden){
+      if(el.textContent!=="") el.textContent="";
+      return;
+    }
+    var cur=(el.textContent||"").trim();
+    if(!cur) return;
+    if(el.textContent!==CLAMP_WARN_SHORT_TEXT){
+      el.textContent=CLAMP_WARN_SHORT_TEXT;
+    }
+  }
   function bindBorrowLabelListener(){
     var gs=document.getElementById("gradeSel");
     if(gs&&!gs.dataset.borrowListenerBound){
@@ -2399,6 +4077,7 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     removeAbsTeLockNote();
     removeClampPhysicsCard();
     removeClampDivergenceBar();
+    simplifyClampWarnBar();
     removeCondLeds();
     alignUnitLabels();
     simplifyMaterialBorrowLabel();
@@ -2409,6 +4088,7 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
       removeAbsTeLockNote();
       removeClampPhysicsCard();
       removeClampDivergenceBar();
+      simplifyClampWarnBar();
       removeCondLeds();
       alignUnitLabels();
       simplifyMaterialBorrowLabel();
@@ -2438,6 +4118,7 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     removeAbsTeLockNote();
     removeClampPhysicsCard();
     removeClampDivergenceBar();
+    simplifyClampWarnBar();
     removeCondLeds();
     alignUnitLabels();
     bindBorrowLabelListener();
@@ -2621,6 +4302,377 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     isCollapsed:function(){ return collapsed; },
     setCollapsed:applyProdCollapse,
     toggle:function(){ applyProdCollapse(!collapsed); }
+  };
+})();
+</script>
+<script id="v468ParamStyleScript">
+/* v468: Mirror .cond-card (Parameter Table) layout, English cyan sub-labels,
+   .hpanel sub-panels with green status dots & dashed dividers across the left
+   column, defect diagnosis iframe, tuning record, and condition cards page.
+   Display-only; does not modify calculation, bootchunks, or defectB64. */
+(function(){
+  var IFRAME_STYLE_ID="v468IframeParamStyle";
+  var IFRAME_CSS=[
+    "html,body{background-color:#0b1521!important;background-image:repeating-linear-gradient(0deg,rgba(125,211,252,0.043) 0px,rgba(125,211,252,0.043) 1px,transparent 1px,transparent 28px),repeating-linear-gradient(90deg,rgba(125,211,252,0.043) 0px,rgba(125,211,252,0.043) 1px,transparent 1px,transparent 28px)!important;color:#e6f4fb!important;}",
+    ".container{padding:4px 2px 6px!important;gap:12px!important;max-width:100%!important;}",
+    /* Sub-panels (.shell -> mirrors .hpanel) */
+    ".shell{position:relative!important;background:linear-gradient(180deg,#16222e 0%,#0c141d 100%)!important;border:1px solid #23465c!important;border-radius:8px!important;padding:12px 12px 12px!important;box-shadow:inset 0 1px 0 rgba(125,211,252,0.14),inset 0 0 24px rgba(34,211,238,0.04),0 2px 6px rgba(2,10,18,0.4)!important;}",
+    ".shell::before{content:''!important;position:absolute!important;top:0!important;left:10px!important;right:10px!important;height:2px!important;border-radius:0 0 2px 2px!important;background:linear-gradient(90deg,transparent,rgba(34,211,238,0.65),transparent)!important;pointer-events:none!important;}",
+    ".shell-hd{border-bottom:1px dashed rgba(103,232,249,0.22)!important;margin-bottom:10px!important;padding-bottom:8px!important;}",
+    ".shell-title{font-size:14px!important;font-weight:600!important;color:#9fc6da!important;letter-spacing:0.04em!important;gap:8px!important;flex-wrap:wrap!important;}",
+    ".v468-en{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important;font-size:12px!important;font-weight:600!important;letter-spacing:0.12em!important;color:#22d3ee!important;text-transform:uppercase!important;}",
+    ".v468-dot{display:inline-block!important;width:7px!important;height:7px!important;border-radius:50%!important;background:#34d399!important;box-shadow:0 0 6px rgba(52,211,153,0.9)!important;flex:0 0 auto!important;}",
+    ".shell-hd .row-wrap{display:flex!important;align-items:center!important;gap:8px!important;}",
+    /* 4 Shop-floor defect groups -> nested .hpanel with preserved semantic top accent */
+    ".group-grid{gap:10px!important;}",
+    ".group-box{position:relative!important;background:linear-gradient(180deg,#121f2c 0%,#0a131d 100%)!important;border:1px solid #23465c!important;border-radius:8px!important;padding:10px!important;box-shadow:inset 0 1px 0 rgba(125,211,252,0.1),0 2px 6px rgba(2,10,18,0.35)!important;}",
+    ".group-box.g1{border-top:3px solid #38bdf8!important;}",
+    ".group-box.g2{border-top:3px solid #fb923c!important;}",
+    ".group-box.g3{border-top:3px solid #f87171!important;}",
+    ".group-box.g4{border-top:3px solid #34d399!important;}",
+    ".group-hd{padding-bottom:6px!important;margin-bottom:2px!important;border-bottom:1px dashed rgba(103,232,249,0.22)!important;font-size:13.5px!important;font-weight:600!important;color:#cdeffb!important;gap:6px!important;flex-wrap:wrap!important;}",
+    ".group-hd > span:first-child{display:inline-flex!important;align-items:baseline!important;gap:7px!important;}",
+    ".group-box.g1 .group-hd > span:first-child::before{content:'FILLING';font-family:ui-monospace,monospace;font-size:11px;font-weight:600;letter-spacing:0.12em;color:#22d3ee;}",
+    ".group-box.g2 .group-hd > span:first-child::before{content:'FLASH / EJECT';font-family:ui-monospace,monospace;font-size:11px;font-weight:600;letter-spacing:0.12em;color:#22d3ee;}",
+    ".group-box.g3 .group-hd > span:first-child::before{content:'WELD / BURN';font-family:ui-monospace,monospace;font-size:11px;font-weight:600;letter-spacing:0.12em;color:#22d3ee;}",
+    ".group-box.g4 .group-hd > span:first-child::before{content:'SURFACE';font-family:ui-monospace,monospace;font-size:11px;font-weight:600;letter-spacing:0.12em;color:#22d3ee;}",
+    ".group-hd::after{content:'';width:6px;height:6px;border-radius:50%;background:#34d399;box-shadow:0 0 5px rgba(52,211,153,0.85);flex:0 0 auto;}",
+    ".group-q{color:#93b4cc!important;margin-left:auto!important;font-size:11.5px!important;}",
+    /* Defect selection tiles -> mirror .hv cells */
+    ".defect-tiles{gap:6px!important;}",
+    ".defect-card{background:linear-gradient(180deg,#050b12 0%,#0a141f 100%)!important;border:1px solid #175a76!important;border-radius:5px!important;padding:8px 9px!important;box-shadow:inset 0 0 14px rgba(34,211,238,0.08),inset 0 2px 5px rgba(0,0,0,0.55)!important;color:#cdeffb!important;}",
+    ".defect-card:hover{border-color:#22d3ee!important;background:linear-gradient(180deg,#0c1e2e 0%,#091623 100%)!important;}",
+    ".defect-card.selected{background:linear-gradient(180deg,#132635 0%,#0e1d2b 100%)!important;border:1px solid #22d3ee!important;border-left:3px solid #22d3ee!important;box-shadow:inset 0 0 14px rgba(34,211,238,0.18),0 0 10px rgba(34,211,238,0.14)!important;}",
+    ".defect-name{color:#cdeffb!important;font-size:13.5px!important;font-weight:700!important;}",
+    ".defect-card.selected .defect-name{color:#8df4ff!important;text-shadow:0 0 8px rgba(103,232,249,0.4)!important;}",
+    ".defect-hint{color:#93b4cc!important;font-size:11.5px!important;}",
+    ".defect-chk{border-radius:4px!important;border:1px solid #175a76!important;background:#050b12!important;}",
+    ".defect-card.selected .defect-chk{background:#22d3ee!important;border-color:#22d3ee!important;color:#04101d!important;}",
+    /* Selected defect subtype & severity panel -> .hpanel + .hlab + .hv */
+    ".sel-detail-card{position:relative!important;background:linear-gradient(180deg,#16222e 0%,#0c141d 100%)!important;border:1px solid #23465c!important;border-radius:8px!important;padding:11px 12px!important;box-shadow:inset 0 1px 0 rgba(125,211,252,0.14),0 2px 6px rgba(2,10,18,0.4)!important;}",
+    ".sel-detail-card::before{content:''!important;position:absolute!important;top:0!important;left:10px!important;right:10px!important;height:2px!important;border-radius:0 0 2px 2px!important;background:linear-gradient(90deg,transparent,rgba(34,211,238,0.65),transparent)!important;pointer-events:none!important;}",
+    ".sel-detail-hd{padding-bottom:7px!important;border-bottom:1px dashed rgba(103,232,249,0.22)!important;}",
+    ".sel-detail-hd strong{color:#cdeffb!important;font-size:13.5px!important;font-weight:600!important;}",
+    ".sel-detail-hd strong::before{content:'SUBTYPE';font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;font-weight:600;letter-spacing:0.12em;color:#22d3ee;margin-right:7px;}",
+    ".boundary-line{background:linear-gradient(180deg,#132635 0%,#0e1d2b 100%)!important;border:1px solid #1d435c!important;border-left:3px solid #22d3ee!important;border-radius:5px!important;color:#cdeffb!important;padding:5px 9px!important;font-size:12px!important;}",
+    ".sub-btn,.sev-btn{background:linear-gradient(180deg,#050b12 0%,#0a141f 100%)!important;border:1px solid #175a76!important;border-radius:5px!important;color:#cdeffb!important;box-shadow:inset 0 0 10px rgba(34,211,238,0.08),inset 0 2px 4px rgba(0,0,0,0.5)!important;font-weight:600!important;}",
+    ".sub-btn:hover,.sev-btn:hover{border-color:#22d3ee!important;color:#8df4ff!important;}",
+    ".sub-btn.active{background:linear-gradient(180deg,#132635 0%,#0e1d2b 100%)!important;border:1px solid #22d3ee!important;border-left:3px solid #22d3ee!important;color:#8df4ff!important;box-shadow:inset 0 0 14px rgba(34,211,238,0.18)!important;}",
+    ".sev-btn.active-L{background:rgba(16,185,129,0.2)!important;border-color:#10b981!important;color:#6ee7b7!important;}",
+    ".sev-btn.active-M{background:rgba(245,158,11,0.2)!important;border-color:#f59e0b!important;color:#fde68a!important;}",
+    ".sev-btn.active-S{background:rgba(239,68,68,0.2)!important;border-color:#f87171!important;color:#fecaca!important;}",
+    ".confirm-bar{border-top:1px dashed rgba(103,232,249,0.22)!important;padding-top:10px!important;margin-top:10px!important;}",
+    /* Buttons & pills -> crisp 5px HMI shape */
+    ".btn{border-radius:5px!important;background:linear-gradient(180deg,#132635 0%,#0e1d2b 100%)!important;border:1px solid #1d435c!important;color:#cdeffb!important;}",
+    ".btn:hover{border-color:#22d3ee!important;color:#8df4ff!important;}",
+    ".btn-primary{background:linear-gradient(180deg,#0277b5 0%,#035685 100%)!important;border:1px solid #22d3ee!important;color:#f8fafc!important;box-shadow:inset 0 1px 0 rgba(125,211,252,0.25),0 2px 10px rgba(34,211,238,0.22)!important;}",
+    ".btn-cyan{background:linear-gradient(180deg,#132635 0%,#0e1d2b 100%)!important;border:1px solid rgba(34,211,238,0.65)!important;color:#8df4ff!important;}",
+    ".btn-ok{background:linear-gradient(180deg,#059669 0%,#047857 100%)!important;border:1px solid #10b981!important;color:#f8fafc!important;}",
+    ".btn-amber{background:rgba(245,158,11,0.18)!important;border:1px solid #f59e0b!important;color:#fde68a!important;}",
+    ".btn-danger{background:rgba(239,68,68,0.18)!important;border:1px solid #f87171!important;color:#fecaca!important;}",
+    ".pill{border-radius:5px!important;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important;}",
+    /* Summary strip & delta chips */
+    ".summary-strip{background:linear-gradient(180deg,#050b12 0%,#0a141f 100%)!important;border:1px solid #175a76!important;border-radius:8px!important;box-shadow:inset 0 0 14px rgba(34,211,238,0.08),inset 0 2px 5px rgba(0,0,0,0.55)!important;padding:10px 12px!important;}",
+    ".delta-chip,.conflict-chip{border-radius:5px!important;}",
+    /* 4 Post-trial Action Buttons -> 8px .hpanel shell + 3px semantic left bar */
+    ".action4-grid{gap:8px!important;margin-top:12px!important;}",
+    ".act4-btn{border-radius:8px!important;padding:10px 12px!important;border-width:1px 1px 1px 3px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,0.06),0 2px 6px rgba(2,10,18,0.35)!important;}",
+    ".act4-ok{background:linear-gradient(180deg,rgba(16,185,129,0.18) 0%,rgba(6,78,59,0.28) 100%)!important;border-color:rgba(16,185,129,0.55)!important;border-left-color:#10b981!important;}",
+    ".act4-next{background:linear-gradient(180deg,rgba(34,211,238,0.16) 0%,rgba(12,74,110,0.28) 100%)!important;border-color:rgba(34,211,238,0.55)!important;border-left-color:#22d3ee!important;}",
+    ".act4-over{background:linear-gradient(180deg,rgba(245,158,11,0.16) 0%,rgba(120,53,15,0.28) 100%)!important;border-color:rgba(245,158,11,0.55)!important;border-left-color:#f59e0b!important;}",
+    ".act4-other{background:linear-gradient(180deg,rgba(167,139,250,0.16) 0%,rgba(76,29,149,0.28) 100%)!important;border-color:rgba(167,139,250,0.55)!important;border-left-color:#a78bfa!important;}",
+    ".over-drawer,.final-card{border-radius:8px!important;}",
+    /* Mold & Material Check Cards -> mirror .hpanel + .hpanel-tag */
+    ".diag-2col{gap:10px!important;margin-top:12px!important;}",
+    ".diag-card{position:relative!important;background:linear-gradient(180deg,#16222e 0%,#0c141d 100%)!important;border:1px solid #23465c!important;border-radius:8px!important;padding:11px 12px!important;box-shadow:inset 0 1px 0 rgba(125,211,252,0.14),inset 0 0 24px rgba(34,211,238,0.04),0 2px 6px rgba(2,10,18,0.4)!important;}",
+    ".diag-card::before{content:''!important;position:absolute!important;top:0!important;left:10px!important;right:10px!important;height:2px!important;border-radius:0 0 2px 2px!important;background:linear-gradient(90deg,transparent,rgba(34,211,238,0.65),transparent)!important;pointer-events:none!important;}",
+    ".diag-card h4{display:flex!important;align-items:baseline!important;gap:8px!important;flex-wrap:wrap!important;margin:0 0 8px!important;padding-bottom:7px!important;border-bottom:1px dashed rgba(103,232,249,0.22)!important;font-size:14px!important;font-weight:600!important;color:#9fc6da!important;letter-spacing:0.04em!important;}",
+    ".diag-card h4 .v468-dot{margin-left:auto!important;align-self:center!important;}",
+    ".diag-list{color:#cdeffb!important;font-size:13px!important;}"
+  ].join("\n");
+
+  function mkEl(doc,tag,cls,txt){
+    var e=doc.createElement(tag);
+    if(cls) e.className=cls;
+    if(txt!=null) e.textContent=txt;
+    return e;
+  }
+
+  function ensureEnSpan(parent,text,afterEl){
+    if(!parent||parent.querySelector(":scope > .hmi-en")) return;
+    var sp=mkEl(parent.ownerDocument,"span","hmi-en",text);
+    sp.setAttribute("aria-hidden","true");
+    if(afterEl&&afterEl.parentNode===parent){
+      parent.insertBefore(sp,afterEl.nextSibling);
+    }else{
+      parent.appendChild(sp);
+    }
+  }
+
+  function ensureSubTag(panel,enText,zhText){
+    if(!panel||panel.querySelector(":scope > .hmi-sub-tag")) return;
+    var tag=mkEl(panel.ownerDocument,"div","hmi-sub-tag");
+    var en=mkEl(panel.ownerDocument,"span","en",enText);
+    var zh=mkEl(panel.ownerDocument,"span","zh",zhText);
+    var dot=mkEl(panel.ownerDocument,"span","dot");
+    dot.setAttribute("aria-hidden","true");
+    tag.appendChild(en);
+    tag.appendChild(zh);
+    tag.appendChild(dot);
+    panel.insertBefore(tag,panel.firstChild);
+  }
+
+  function decorateOuter(){
+    /* 0. Top header subtitle */
+    var h1=document.querySelector("header.top h1");
+    if(h1) ensureEnSpan(h1,"INJECTION HMI");
+
+    /* 1. Left column: 1 塑料 MATERIAL */
+    var matBtn=document.getElementById("matFoldBtn");
+    if(matBtn){
+      var matTitle=matBtn.querySelector(".ftitle");
+      ensureEnSpan(matBtn,"MATERIAL",matTitle);
+    }
+    var gradeBox=document.getElementById("gradeBox");
+    if(gradeBox) ensureSubTag(gradeBox,"RESIN SELECT","塑料選擇");
+    var matBody=document.getElementById("matBody");
+    var matInfoWrap=matBody&&matBody.querySelector(".matinfo");
+    if(matInfoWrap) ensureSubTag(matInfoWrap,"RESIN SPEC","物性參數");
+
+    /* 2. Left column: 2 產品與流道 PRODUCT & RUNNER */
+    var prodLeft=document.querySelector("#prodRunnerCard > h2.prod-hd .prod-hd-left");
+    if(prodLeft) ensureEnSpan(prodLeft,"PRODUCT & RUNNER");
+
+    var prodBody=document.getElementById("prodRunnerBody");
+    var stepFoldBtn=document.getElementById("stepFoldBtn");
+    var stepBody=document.getElementById("stepBody");
+    var topViewWrap=document.getElementById("topViewWrap");
+    if(prodBody&&stepFoldBtn&&!document.getElementById("stepCadPanel")){
+      var cadPanel=mkEl(document,"div","hmi-subpanel");
+      cadPanel.id="stepCadPanel";
+      prodBody.insertBefore(cadPanel,stepFoldBtn);
+      cadPanel.appendChild(stepFoldBtn);
+      if(stepBody) cadPanel.appendChild(stepBody);
+      if(topViewWrap) cadPanel.appendChild(topViewWrap);
+    }
+    if(stepFoldBtn){
+      if(!stepFoldBtn.querySelector(".hmi-en")){
+        var cadEn=mkEl(document,"span","hmi-en","3D CAD");
+        cadEn.setAttribute("aria-hidden","true");
+        stepFoldBtn.insertBefore(cadEn,stepFoldBtn.firstChild);
+      }
+      if(!stepFoldBtn.querySelector(".hmi-dot")){
+        var cadDot=mkEl(document,"span","hmi-dot");
+        cadDot.setAttribute("aria-hidden","true");
+        var chev=stepFoldBtn.querySelector(".fchev");
+        if(chev) stepFoldBtn.insertBefore(cadDot,chev);
+        else stepFoldBtn.appendChild(cadDot);
+      }
+    }
+    var stepProdFields=document.getElementById("stepProdFields");
+    if(stepProdFields) ensureSubTag(stepProdFields,"GEOMETRY & RUNNER","尺寸與流道參數");
+
+    /* 3. Left column: 3 機台 MACHINE */
+    var machBtn=document.getElementById("machFoldBtn");
+    if(machBtn){
+      var machTitle=machBtn.querySelector(".ftitle");
+      ensureEnSpan(machBtn,"MACHINE",machTitle);
+    }
+    var machBody=document.getElementById("machBody");
+    if(machBody&&!document.getElementById("machSelectPanel")){
+      var machInfoWrap=machBody.querySelector(".matinfo");
+      var mPanel=mkEl(document,"div","hmi-subpanel");
+      mPanel.id="machSelectPanel";
+      var toMove=[];
+      for(var i=0;i<machBody.children.length;i++){
+        var ch=machBody.children[i];
+        if(ch===machInfoWrap) break;
+        if(ch.tagName==="INPUT"&&ch.type==="hidden") continue;
+        toMove.push(ch);
+      }
+      if(toMove.length){
+        machBody.insertBefore(mPanel,toMove[0]);
+        for(var j=0;j<toMove.length;j++) mPanel.appendChild(toMove[j]);
+        ensureSubTag(mPanel,"MACHINE SELECT","機台選擇");
+      }
+    }
+    var machInfoWrap2=machBody&&machBody.querySelector(".matinfo");
+    if(machInfoWrap2) ensureSubTag(machInfoWrap2,"MACHINE SPEC","機台規格");
+
+    /* 4. Defect Diagnosis Outer Section Header */
+    var defHdDiv=document.querySelector("#defectSection .defect-hd > div");
+    if(defHdDiv){
+      var defH2=defHdDiv.querySelector("h2");
+      ensureEnSpan(defHdDiv,"DEFECT DIAGNOSIS",defH2);
+    }
+
+    /* 5. Tuning Record Outer Section Header + Inner #condVersionBar sub-tag */
+    var recHdLeft=document.querySelector("#recordSection .record-hd-left");
+    if(recHdLeft){
+      var recH2=recHdLeft.querySelector("h2");
+      ensureEnSpan(recHdLeft,"TUNING RECORD",recH2);
+    }
+    var vBar=document.getElementById("condVersionBar");
+    if(vBar) ensureSubTag(vBar,"MOLD HISTORY","模次版本與調整明細");
+
+    /* 6. Condition Cards Sidebar Header + Tree Sub-panel */
+    var cardsSide=document.querySelector("#pageCards .cards-sidebar");
+    if(cardsSide&&!cardsSide.querySelector(":scope > .cards-side-title-hd")){
+      var shd=mkEl(document,"div","cards-side-title-hd");
+      var sh2=mkEl(document,"h2","","成型條件卡");
+      var sen=mkEl(document,"span","hmi-en","CONDITION CARDS");
+      sen.setAttribute("aria-hidden","true");
+      shd.appendChild(sh2);
+      shd.appendChild(sen);
+      cardsSide.insertBefore(shd,cardsSide.firstChild);
+    }
+    var cardsSideBody=document.getElementById("cardsSideBody");
+    if(cardsSideBody) ensureSubTag(cardsSideBody,"CATALOG TREE","產品系列分類樹");
+
+    decorateCardsDetail();
+  }
+
+  var isDecoratingCards=false;
+  function decorateCardsDetail(){
+    if(isDecoratingCards) return;
+    var detail=document.getElementById("cardsDetail");
+    if(!detail) return;
+    isDecoratingCards=true;
+    try{
+      var cdHead=detail.querySelector(".cd-head");
+      if(cdHead&&!cdHead.querySelector(".hmi-en")){
+        var h2=cdHead.querySelector("h2");
+        if(h2&&h2.parentElement){
+          var row=mkEl(document,"div","cd-head-row");
+          h2.parentElement.insertBefore(row,h2);
+          row.appendChild(h2);
+          var en=mkEl(document,"span","hmi-en","CARD DETAIL");
+          en.setAttribute("aria-hidden","true");
+          row.appendChild(en);
+        }
+      }
+      var secs=detail.querySelectorAll(".cd-sec");
+      for(var i=0;i<secs.length;i++){
+        var h3=secs[i].querySelector(":scope > h3");
+        if(!h3||h3.dataset.v468Done==="1") continue;
+        var rawTxt=(h3.textContent||"").trim();
+        var enLbl="CARD INFO";
+        if(rawTxt.indexOf("基本識別")>=0) enLbl="BASIC INFO";
+        else if(rawTxt.indexOf("條件卡")>=0||rawTxt.indexOf("清單")>=0) enLbl="CARD LIST";
+        else if(rawTxt.indexOf("系列")>=0) enLbl="SERIES OVERVIEW";
+        h3.textContent="";
+        var sEn=mkEl(document,"span","en",enLbl);
+        var sZh=mkEl(document,"span","zh",rawTxt);
+        var sDot=mkEl(document,"span","dot");
+        sDot.setAttribute("aria-hidden","true");
+        h3.appendChild(sEn);
+        h3.appendChild(sZh);
+        h3.appendChild(sDot);
+        h3.dataset.v468Done="1";
+      }
+    }finally{
+      isDecoratingCards=false;
+    }
+  }
+
+  function decorateDefectIframe(){
+    try{
+      var frame=document.getElementById("defectFrame");
+      var fd=frame&&frame.contentDocument;
+      var fw=frame&&frame.contentWindow;
+      if(!fd||!fd.head||!fd.body) return;
+      var added=false;
+      if(!fd.getElementById(IFRAME_STYLE_ID)){
+        var st=fd.createElement("style");
+        st.id=IFRAME_STYLE_ID;
+        st.textContent=IFRAME_CSS;
+        fd.head.appendChild(st);
+        added=true;
+      }
+      var secDefTitle=fd.querySelector("#secDefect .shell-title");
+      if(secDefTitle&&!secDefTitle.querySelector(".v468-en")){
+        var sp1=mkEl(fd,"span","v468-en","DEFECT SELECT");
+        sp1.setAttribute("aria-hidden","true");
+        secDefTitle.insertBefore(sp1,secDefTitle.firstChild);
+        var rw1=fd.querySelector("#secDefect .shell-hd .row-wrap");
+        if(rw1&&!rw1.querySelector(".v468-dot")){
+          var d1=mkEl(fd,"span","v468-dot");
+          d1.setAttribute("aria-hidden","true");
+          rw1.appendChild(d1);
+        }
+        added=true;
+      }
+      var secOutTitle=fd.querySelector("#secOutput .shell-title");
+      if(secOutTitle&&!secOutTitle.querySelector(".v468-en")){
+        var sp2=mkEl(fd,"span","v468-en","TUNING GUIDE");
+        sp2.setAttribute("aria-hidden","true");
+        secOutTitle.insertBefore(sp2,secOutTitle.firstChild);
+        var rw2=fd.querySelector("#secOutput .shell-hd .row-wrap");
+        if(rw2&&!rw2.querySelector(".v468-dot")){
+          var d2=mkEl(fd,"span","v468-dot");
+          d2.setAttribute("aria-hidden","true");
+          rw2.appendChild(d2);
+        }
+        added=true;
+      }
+      var diagCards=fd.querySelectorAll(".diag-card");
+      for(var i=0;i<diagCards.length;i++){
+        var h4=diagCards[i].querySelector("h4");
+        if(!h4||h4.querySelector(".v468-en")) continue;
+        var isMold=!!diagCards[i].querySelector("#moldList");
+        var enT=isMold?"MOLD CHECK":"RESIN CHECK";
+        var sp=mkEl(fd,"span","v468-en",enT);
+        sp.setAttribute("aria-hidden","true");
+        h4.insertBefore(sp,h4.firstChild);
+        var dot=mkEl(fd,"span","v468-dot");
+        dot.setAttribute("aria-hidden","true");
+        h4.appendChild(dot);
+        added=true;
+      }
+      if(added&&fw&&fw.__defectEngine&&typeof fw.__defectEngine.postHeight==="function"){
+        requestAnimationFrame(function(){
+          try{ fw.__defectEngine.postHeight(); }catch(_){}
+        });
+      }
+    }catch(_){}
+  }
+
+  var cardsMo=null;
+  function initAll(){
+    decorateOuter();
+    decorateDefectIframe();
+    var detail=document.getElementById("cardsDetail");
+    if(detail&&!cardsMo&&typeof MutationObserver!=="undefined"){
+      cardsMo=new MutationObserver(function(){ decorateCardsDetail(); });
+      cardsMo.observe(detail,{childList:true,subtree:true});
+    }
+    var recPanel=document.getElementById("recordPanel");
+    if(recPanel&&!recPanel.dataset.v468Obs&&typeof MutationObserver!=="undefined"){
+      recPanel.dataset.v468Obs="1";
+      var recMo=new MutationObserver(function(){
+        var vBar=document.getElementById("condVersionBar");
+        if(vBar) ensureSubTag(vBar,"MOLD HISTORY","模次版本與調整明細");
+      });
+      recMo.observe(recPanel,{childList:true});
+    }
+  }
+
+  document.addEventListener("qte-boot-done",function(){
+    setTimeout(initAll,0);
+  });
+  window.addEventListener("message",function(e){
+    var d=e&&e.data;
+    if(d&&(d.type==="qte-defect-ready"||d.type==="qte-defect-state")){
+      decorateOuter();
+      decorateDefectIframe();
+    }
+  });
+  var frameEl=document.getElementById("defectFrame");
+  if(frameEl) frameEl.addEventListener("load",function(){ setTimeout(decorateDefectIframe,50); });
+  if(window.__boot&&window.__boot.done) setTimeout(initAll,0);
+  window.__v468ParamStyle={
+    refresh:initAll,
+    refreshIframe:decorateDefectIframe
   };
 })();
 </script>
