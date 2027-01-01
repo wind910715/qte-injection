@@ -4358,29 +4358,22 @@
   #stepBody .uprow > #ocpGateJsonBtn[hidden] {
     display: none !important;
   }
-  #stepBody .v472-step-file-row {
-    display: block !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    margin: 6px 0 0 0 !important;
-    padding: 0 2px !important;
-    text-align: left !important;
-    box-sizing: border-box !important;
-  }
+  /* v473 filename hide: keep .v472-step-file-row & #stepFileName in DOM (aria-hidden, display:none)
+     so bootchunk JS writes never throw; zero footprint so 2D top view attaches right below buttons. */
+  #v472StepFileRow,
+  #stepBody .v472-step-file-row,
+  #stepFileName,
   #stepBody #stepFileName {
-    display: block !important;
-    width: 100% !important;
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
     min-width: 0 !important;
+    min-height: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
-    text-align: left !important;
-    font-size: 13px !important;
-    line-height: 1.4 !important;
-    color: #9db9c9 !important;
-    overflow-wrap: anywhere !important;
-    word-break: break-word !important;
-    text-shadow: none !important;
-    font-family: "Segoe UI", "Microsoft JhengHei", "Noto Sans TC", system-ui, -apple-system, sans-serif !important;
+    border: 0 !important;
+    overflow: hidden !important;
+    visibility: hidden !important;
   }
   @media (max-width: 420px) {
     #stepBody .uprow {
@@ -4653,6 +4646,434 @@
       min-height: 92px !important;
       padding: 12px 10px !important;
     }
+  }
+
+  /* v473 Task 2: Hide .step number badges in top 3 zone headers (keep in DOM for JS safety) */
+  #pageCalc .inputs > section.card > #matFoldBtn .step,
+  #pageCalc .inputs > section.card > #machFoldBtn .step,
+  #pageCalc .inputs > #prodRunnerCard > h2.prod-hd .step {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: hidden !important;
+    visibility: hidden !important;
+  }
+
+  /* v473 Task 1: Pair 平均肉厚 (#inT) + 冷流道投影面積 (#inRunnerProj) in .row4 */
+  #stepProdFields .row4 > label.f.v473-pair-thickness,
+  #stepProdFields .row4 > label.f.v473-pair-runner {
+    grid-column: auto !important;
+    margin-bottom: 0 !important;
+    min-width: 0 !important;
+  }
+  /* v473 runner unit cm²: keep equal-height stretched pills matching sibling .row4 labels (font, baseline, padding) */
+  #pageCalc .inputs #stepProdFields .row4 > label.f.v473-pair-thickness > span:not(.roval),
+  #pageCalc .inputs #stepProdFields .row4 > label.f.v473-pair-runner > span:not(.roval) {
+    flex: 1 1 auto !important;
+    align-items: baseline !important;
+    justify-content: center !important;
+    text-align: center !important;
+    box-sizing: border-box !important;
+    min-width: 0 !important;
+  }
+  #pageCalc .inputs #stepProdFields .row4 > label.f.v473-pair-runner > span:not(.roval) .u {
+    display: inline !important;
+    font-family: inherit !important;
+    font-size: inherit !important;
+    font-weight: 500 !important;
+    line-height: inherit !important;
+    vertical-align: baseline !important;
+  }
+  /* Equal-height, centered value boxes for both paired inputs */
+  #pageCalc .inputs #stepProdFields .row4 > label.f.v473-pair-thickness > input,
+  #pageCalc .inputs #stepProdFields .row4 > label.f.v473-pair-runner > input {
+    flex: 0 0 auto !important;
+    margin-top: 0 !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    padding: 6px 6px !important;
+    line-height: 1.3 !important;
+    text-align: center !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  #pageCalc .inputs #stepProdFields .row4 > #runnerProjErr {
+    grid-column: 1 / -1 !important;
+    margin-top: 0 !important;
+  }
+  #pageCalc .inputs #stepProdFields .row4 > #runnerProjErr[hidden] {
+    display: none !important;
+  }
+  #pageCalc .inputs #stepProdFields > .runner-proj-wrap.v473-empty-runner-wrap {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: hidden !important;
+    visibility: hidden !important;
+  }
+  @media (max-width: 600px) {
+    #pageCalc .inputs #stepProdFields .row4 > label.f.v473-pair-runner > input::placeholder {
+      font-size: 10.5px !important;
+    }
+  }
+  @media (max-width: 380px) {
+    #pageCalc .inputs #stepProdFields .row4 > label.f.v473-pair-runner > span:not(.roval) {
+      font-size: 11px !important;
+      padding: 3px 2px !important;
+    }
+    #pageCalc .inputs #stepProdFields .row4 > label.f.v473-pair-runner > input::placeholder {
+      font-size: 9.5px !important;
+    }
+  }
+
+  /* v473 Task 3: Unified zone title font, baseline, left-edge alignment (mat / mach / prod) */
+  #pageCalc .inputs > section.card > #matFoldBtn,
+  #pageCalc .inputs > section.card > #machFoldBtn,
+  #pageCalc .inputs > #prodRunnerCard > h2.prod-hd {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: baseline !important;
+    justify-content: flex-start !important;
+    gap: 6px 8px !important;
+    width: 100% !important;
+    min-height: 34px !important;
+    padding: 0 0 9px 0 !important;
+    margin: 0 0 10px 0 !important;
+    text-align: left !important;
+    font-family: "Segoe UI", "Microsoft JhengHei", "Noto Sans TC", system-ui, -apple-system, sans-serif !important;
+    font-size: 16.5px !important;
+    line-height: 1.3 !important;
+    border: none !important;
+    border-bottom: 1px solid var(--hmi-solid-div, rgba(103, 232, 249, 0.24)) !important;
+    border-radius: 0 !important;
+    box-sizing: border-box !important;
+  }
+  #pageCalc .inputs > #prodRunnerCard > h2.prod-hd .prod-hd-left {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: baseline !important;
+    justify-content: flex-start !important;
+    gap: 6px 8px !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  #pageCalc .inputs > section.card > #matFoldBtn .ftitle,
+  #pageCalc .inputs > section.card > #machFoldBtn .ftitle,
+  #pageCalc .inputs > #prodRunnerCard > h2.prod-hd .v472-prod-title {
+    font-family: "Segoe UI", "Microsoft JhengHei", "Noto Sans TC", system-ui, -apple-system, sans-serif !important;
+    font-size: 16.5px !important;
+    font-weight: 800 !important;
+    line-height: 1.3 !important;
+    letter-spacing: 0.03em !important;
+    color: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.9) !important;
+  }
+  #pageCalc .inputs > section.card > #matFoldBtn .hmi-en,
+  #pageCalc .inputs > section.card > #machFoldBtn .hmi-en,
+  #pageCalc .inputs > #prodRunnerCard > h2.prod-hd .hmi-en {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    line-height: 1.3 !important;
+    letter-spacing: 0.1em !important;
+    color: #66eeff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    text-shadow: none !important;
+  }
+  @media (max-width: 600px) {
+    #pageCalc .inputs > section.card > #matFoldBtn .hmi-en,
+    #pageCalc .inputs > section.card > #machFoldBtn .hmi-en,
+    #pageCalc .inputs > #prodRunnerCard > h2.prod-hd .hmi-en {
+      font-size: 11px !important;
+      letter-spacing: 0.08em !important;
+    }
+  }
+  #pageCalc .inputs > section.card > #matFoldBtn .fsum,
+  #pageCalc .inputs > section.card > #machFoldBtn .fsum {
+    font-family: "Segoe UI", "Microsoft JhengHei", "Noto Sans TC", system-ui, -apple-system, sans-serif !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    line-height: 1.3 !important;
+    text-shadow: none !important;
+  }
+
+  /* v473 Task 4: Unify middle (#prodRunnerCard) + right (#v472GeoCol) into one seamless outer box (zero divider) */
+  #pageCalc .inputs {
+    column-gap: 0 !important;
+    row-gap: 14px !important;
+  }
+  #pageCalc .inputs > section.card.v472-zone-mat,
+  #pageCalc .inputs > section.card.v472-zone-mach {
+    border: 1px solid #326a8d !important;
+    border-radius: 12px !important;
+    padding: 12px !important;
+    margin: 0 14px 0 0 !important;
+    background: linear-gradient(180deg, #0b1522 0%, #060d16 100%) !important;
+    box-shadow: inset 0 1px 0 rgba(125, 211, 252, 0.16) !important;
+  }
+  #pageCalc .inputs > .inputs-foot {
+    margin: 0 14px 0 0 !important;
+    padding: 4px 0 0 0 !important;
+  }
+  #pageCalc .inputs > section.card.v472-zone-prod {
+    border-top: 1px solid #326a8d !important;
+    border-left: 1px solid #326a8d !important;
+    border-bottom: 1px solid #326a8d !important;
+    border-right: 0 none transparent !important;
+    border-radius: 12px 0 0 12px !important;
+    padding: 12px 7px 12px 12px !important;
+    margin: 0 !important;
+    background: linear-gradient(180deg, #0b1522 0%, #060d16 100%) !important;
+    box-shadow: inset 0 1px 0 rgba(125, 211, 252, 0.16) !important;
+  }
+  #pageCalc .inputs > section.card.v472-zone-prod::before {
+    display: none !important;
+    content: none !important;
+  }
+  #pageCalc .inputs > #v472GeoCol.v472-zone-geo {
+    position: relative !important;
+    border-top: 1px solid #326a8d !important;
+    border-right: 1px solid #326a8d !important;
+    border-bottom: 1px solid #326a8d !important;
+    border-left: 0 none transparent !important;
+    border-radius: 0 12px 12px 0 !important;
+    padding: 56px 12px 12px 7px !important;
+    margin: 0 !important;
+    background: linear-gradient(180deg, #0b1522 0%, #060d16 100%) !important;
+    box-shadow: inset 0 1px 0 rgba(125, 211, 252, 0.16) !important;
+  }
+  @media (min-width: 901px) {
+    #pageCalc .inputs > #prodRunnerCard > h2.prod-hd {
+      height: 34px !important;
+      width: calc(100% + 7px) !important;
+      margin-right: -7px !important;
+      padding-right: 7px !important;
+    }
+    #pageCalc .inputs > #v472GeoCol.v472-zone-geo::before {
+      content: "" !important;
+      position: absolute !important;
+      top: 45px !important;
+      left: 0 !important;
+      right: 12px !important;
+      height: 1px !important;
+      background: var(--hmi-solid-div, rgba(103, 232, 249, 0.24)) !important;
+      pointer-events: none !important;
+    }
+  }
+  @media (max-width: 900px) {
+    #pageCalc .inputs {
+      grid-template-columns: 1fr !important;
+      grid-template-rows: auto !important;
+      gap: 0 !important;
+      row-gap: 0 !important;
+      column-gap: 0 !important;
+    }
+    #pageCalc .inputs > section.card.v472-zone-mat {
+      border: 1px solid #326a8d !important;
+      border-radius: 12px !important;
+      padding: 10px 8px !important;
+      margin: 0 !important;
+      background: #08121e !important;
+      background-image: none !important;
+      box-shadow: inset 0 1px 0 rgba(125, 211, 252, 0.16) !important;
+    }
+    #pageCalc .inputs > section.card.v472-zone-mach {
+      border: 1px solid #326a8d !important;
+      border-radius: 12px !important;
+      padding: 10px 8px !important;
+      margin: 12px 0 0 0 !important;
+      background: #08121e !important;
+      background-image: none !important;
+      box-shadow: inset 0 1px 0 rgba(125, 211, 252, 0.16) !important;
+    }
+    #pageCalc .inputs > section.card.v472-zone-prod {
+      border-top: 1px solid #326a8d !important;
+      border-left: 1px solid #326a8d !important;
+      border-right: 1px solid #326a8d !important;
+      border-bottom: 0 none transparent !important;
+      border-radius: 12px 12px 0 0 !important;
+      padding: 10px 8px 10px 8px !important;
+      margin: 12px 0 0 0 !important;
+      background: #08121e !important;
+      background-image: none !important;
+      box-shadow: inset 0 1px 0 rgba(125, 211, 252, 0.16) !important;
+    }
+    #pageCalc .inputs > #v472GeoCol.v472-zone-geo {
+      border-top: 0 none transparent !important;
+      border-left: 1px solid #326a8d !important;
+      border-right: 1px solid #326a8d !important;
+      border-bottom: 1px solid #326a8d !important;
+      border-radius: 0 0 12px 12px !important;
+      padding: 0 8px 10px 8px !important;
+      margin: 0 !important;
+      background: #08121e !important;
+      background-image: none !important;
+      box-shadow: none !important;
+    }
+    #pageCalc .inputs > #v472GeoCol.v472-zone-geo::before {
+      display: none !important;
+      content: none !important;
+    }
+    #pageCalc .inputs > #prodRunnerCard > h2.prod-hd {
+      width: 100% !important;
+      height: auto !important;
+      margin-right: 0 !important;
+      padding-right: 0 !important;
+    }
+    #pageCalc .inputs > .inputs-foot {
+      margin: 12px 0 0 0 !important;
+      padding: 0 !important;
+    }
+  }
+  @media (max-width: 600px) {
+    #pageCalc .inputs #v472GeoCol > #stepProdFields {
+      padding: 9px 6px 8px !important;
+    }
+  }
+  @media (max-width: 380px) {
+    #pageCalc .inputs #v472GeoCol > #stepProdFields {
+      padding: 9px 4px 8px !important;
+    }
+  }
+
+  /* v473 Task 5: Collapsible RESIN SELECT (#gradeBox) & MACHINE SELECT (#machSelectPanel) */
+  .hmi-sub-tag.v473-select-toggle {
+    cursor: pointer !important;
+    user-select: none !important;
+  }
+  .hmi-sub-tag.v473-select-toggle:focus-visible {
+    outline: 2px solid #22d3ee !important;
+    outline-offset: 2px !important;
+    border-radius: 4px !important;
+  }
+  .hmi-sub-tag.v473-select-toggle .v473-sel-chev {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin-left: 6px !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+    color: #a5f3fc !important;
+    flex: 0 0 auto !important;
+    align-self: center !important;
+    text-shadow: none !important;
+  }
+  .hmi-sub-tag.v473-select-toggle:hover .v473-sel-chev {
+    color: #f0fdff !important;
+  }
+  #pageCalc .inputs #gradeBox.v473-select-collapsed,
+  #pageCalc .inputs #machSelectPanel.v473-select-collapsed {
+    padding: 9px 10px !important;
+    min-height: 0 !important;
+    height: auto !important;
+  }
+  #pageCalc .inputs #gradeBox.v473-select-collapsed > .hmi-sub-tag,
+  #pageCalc .inputs #machSelectPanel.v473-select-collapsed > .hmi-sub-tag {
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    line-height: 1.3 !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    border-bottom: none !important;
+  }
+  #pageCalc .inputs #gradeBox.v473-select-collapsed > :not(.hmi-sub-tag),
+  #pageCalc .inputs #machSelectPanel.v473-select-collapsed > :not(.hmi-sub-tag),
+  #pageCalc .inputs #gradeBox.v473-select-collapsed > label.f,
+  #pageCalc .inputs #machSelectPanel.v473-select-collapsed > label.f {
+    display: none !important;
+  }
+  #matBody > .matinfo,
+  #machBody > .matinfo {
+    margin-top: 10px !important;
+  }
+
+  /* v473 Task 6: Outer scrollbar & scroll-anchoring stability */
+  html {
+    scrollbar-gutter: stable;
+    overflow-anchor: none !important;
+  }
+  body,
+  #pageCalc .results,
+  #defectSection,
+  #defectFrame,
+  #recordSection {
+    overflow-anchor: none !important;
+  }
+
+  /* v473 Task 8: Visual polish — 3D CAD single-row header dot, muted non-numeric #inGateDiaText, & mobile MACHINE SPEC dt/dd balance */
+  #stepCadPanel > #stepFoldBtn {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+  #stepCadPanel > #stepFoldBtn .hmi-en,
+  #stepCadPanel > #stepFoldBtn .ftitle,
+  #stepCadPanel > #stepFoldBtn .hmi-dot {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+  }
+  #stepCadPanel > #stepFoldBtn .fsum {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    text-align: right !important;
+  }
+  #pageCalc .inputs #inGateDiaText.v473-ro-na {
+    color: #9db9c9 !important;
+    font-weight: 500 !important;
+    text-shadow: none !important;
+  }
+  @media (max-width: 600px) {
+    #machBody .matinfo dl {
+      grid-template-columns: minmax(72px, 38%) minmax(0, 1fr) !important;
+    }
+    #machBody .matinfo dt {
+      white-space: normal !important;
+      overflow-wrap: anywhere !important;
+    }
+    #machBody .matinfo dd {
+      overflow-wrap: break-word !important;
+    }
+  }
+
+  /* v473 topview hide: hide entire #v472TopViewPanel (title, placeholder, #topViewWrap)
+     when no 3D file is scanned; MutationObserver syncs to #topViewWrap hidden/class/style.
+     Surface finish (#v472FinishPanel) remains independent and visible. */
+  #v472TopViewPanel.v473-topview-hidden {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: hidden !important;
+    visibility: hidden !important;
   }
 }
 </style>
@@ -7073,7 +7494,12 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     lastKnownSteps: 0,
     lastJumpScrollY: null,
     lastCalcJumpScrollY: null,
-    orangeSnapMold: null
+    orangeSnapMold: null,
+    resinSelectCollapsed: false,
+    machSelectCollapsed: false,
+    lastGradeVal: "",
+    lastMachVal: "",
+    overDefectByTable: {}
   };
 
   var isSyncingIframe = false;
@@ -7086,6 +7512,10 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
   var orangeSnap = { mold: null, vals: null };
   var recordMo = null;
   var recordTimer = null;
+  var selectMo = null;
+  var gateDiaMo = null;
+  var topViewMo = null;
+  var topViewObservedEl = null;
 
   function setClass(el, cls, want){
     if(!el) return;
@@ -7113,8 +7543,29 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     "#defectGroupGrid[data-v472-active-tab=\"1\"] > .group-box:not(:nth-child(2)),",
     "#defectGroupGrid[data-v472-active-tab=\"2\"] > .group-box:not(:nth-child(3)),",
     "#defectGroupGrid[data-v472-active-tab=\"3\"] > .group-box:not(:nth-child(4)){display:none!important;}",
+    /* v473 Task 6: Defect selection stability (zero jump/flicker/scroll shift across tab/check/uncheck/sub/sev) */
+    "html,body,#secDefect,#defectGroupGrid,#selDetailList{overflow-anchor:none!important;}",
+    ".defect-card,.defect-card *,.defect-chk,.sub-btn,.sev-btn,.v471-tab-btn,#btnConfirmDefect,#btnClearSel,.act4-btn,.v473-over-defect-btn{transition:none!important;}",
+    ".defect-card:hover,.btn-primary:hover,.act4-btn:hover{transform:none!important;}",
+    "#secDefect > .shell-hd{min-height:46px!important;align-items:center!important;}",
+    "#modeBadge{white-space:nowrap!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;}",
+    "#defectGroupGrid > .group-box{min-height:188px!important;box-sizing:border-box!important;}",
+    "#selDetailList{height:420px!important;min-height:420px!important;max-height:420px!important;overflow-y:auto!important;scrollbar-gutter:stable!important;margin-top:10px!important;padding-right:2px!important;box-sizing:border-box!important;gap:10px!important;}",
+    "#selDetailList:empty{display:flex!important;align-items:center!important;justify-content:center!important;border:1px dashed rgba(103,232,249,0.24)!important;border-radius:10px!important;background:rgba(5,12,21,0.55)!important;padding:12px!important;}",
+    "#selDetailList:empty::before{content:\"請於上方勾選 1～2 項缺陷，即可選擇子項與嚴重度\";color:#7da3b9!important;font-size:12.5px!important;font-weight:600!important;text-align:center!important;line-height:1.45!important;}",
+    "#selDetailList::-webkit-scrollbar{width:6px;}",
+    "#selDetailList::-webkit-scrollbar-track{background:rgba(6,15,26,0.6);border-radius:4px;}",
+    "#selDetailList::-webkit-scrollbar-thumb{background:rgba(56,189,248,0.45);border-radius:4px;}",
+    ".confirm-bar{min-height:54px!important;margin-top:10px!important;padding-top:10px!important;align-items:center!important;}",
+    "#confirmHint{min-height:18px!important;line-height:1.4!important;}",
     ".sel-detail-card .sev-def{min-height:36px!important;box-sizing:border-box!important;}",
-    ".defect-card,.sub-btn,.sev-btn{transition:background-color 0.12s,border-color 0.12s,color 0.12s!important;}",
+    /* v473 Task 7: Overcorrection single-suppress & composite direct defect picker */
+    "#overDrawer.v473-over-single-suppressed{display:none!important;}",
+    "#overDrawer{margin-top:10px!important;padding:11px 12px!important;border-radius:10px!important;border:1px solid rgba(251,146,60,0.65)!important;background:rgba(67,30,3,0.34)!important;box-sizing:border-box!important;}",
+    "#overDrawer .over-drawer-title{font-size:13px!important;font-weight:800!important;color:#fdba74!important;margin-bottom:8px!important;text-shadow:none!important;}",
+    "#overOptions.v473-over-composite-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;width:100%!important;}",
+    ".v473-over-defect-btn{width:100%!important;min-height:42px!important;padding:8px 10px!important;border-radius:8px!important;border:1.5px solid #fb923c!important;background:linear-gradient(180deg,rgba(154,52,18,0.48) 0%,rgba(67,20,7,0.72) 100%)!important;color:#ffedd5!important;font-size:13px!important;font-weight:700!important;line-height:1.3!important;text-align:center!important;cursor:pointer!important;text-shadow:none!important;}",
+    ".v473-over-defect-btn:hover{border-color:#fdba74!important;background:linear-gradient(180deg,rgba(194,65,12,0.62) 0%,rgba(124,45,18,0.82) 100%)!important;color:#ffffff!important;}",
     /* Parameter Guide (#secOutput) header: title + right buttons on one row */
     "#secOutput > .shell-hd{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;flex-wrap:nowrap!important;}",
     "#secOutput > .shell-hd .shell-title{display:inline-flex!important;align-items:center!important;gap:6px!important;flex-wrap:nowrap!important;white-space:nowrap!important;min-width:0!important;font-size:15.5px!important;}",
@@ -7153,8 +7604,14 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     /* Mobile/narrow iframe responsive */
     "@media (max-width:460px){",
       ".v471-tab-bar{grid-template-columns:repeat(2,minmax(0,1fr))!important;}",
-      "#secDefect > .shell-hd{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;column-gap:8px!important;}",
-      "#secDefect > .shell-hd > .shell-title{min-width:0!important;}",
+      "#defectGroupGrid > .group-box{min-height:318px!important;}",
+      "#selDetailList{height:304px!important;min-height:304px!important;max-height:304px!important;}",
+      "#overOptions.v473-over-composite-grid{grid-template-columns:1fr!important;}",
+      "#secDefect > .shell-hd{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:end!important;column-gap:8px!important;min-height:86px!important;}",
+      "#secDefect > .shell-hd > .shell-title{min-width:0!important;min-height:74px!important;align-content:space-between!important;align-items:center!important;}",
+      "#secDefect > .shell-hd > .shell-title > .v468-en{flex:0 0 100%!important;}",
+      "#secDefect > .shell-hd > .shell-title > span:not(.v468-en):not(#modeBadge){flex:0 0 100%!important;white-space:nowrap!important;}",
+      "#secDefect > .shell-hd > .shell-title > #modeBadge{flex:0 0 auto!important;white-space:nowrap!important;margin-bottom:4px!important;}",
       "#secDefect > .shell-hd > .row-wrap{grid-column:2!important;justify-self:end!important;align-self:end!important;flex-wrap:nowrap!important;margin:0!important;}",
       "#btnClearSel{white-space:nowrap!important;}",
       "#secOutput > .shell-hd .shell-title{font-size:14px!important;}",
@@ -7296,6 +7753,7 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     if(calcBtn && !calcBtn.dataset.v471AutoCollapseBound){
       calcBtn.dataset.v471AutoCollapseBound = "1";
       calcBtn.addEventListener("click", function(){
+        state.overDefectByTable = {};
         setTimeout(function(){
           if(hasAllInputsAndCalc()){
             state.userManualOpen = false;
@@ -7312,13 +7770,39 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
       }, false);
     }
 
-    /* Hook Reset button to re-expand input setup cleanly */
+    /* Hook Init Param Table button to clear overcorrection defect labels */
+    var initParamBtn = document.getElementById("btnInitParamTable");
+    if(initParamBtn && !initParamBtn.dataset.v473OverClearBound){
+      initParamBtn.dataset.v473OverClearBound = "1";
+      initParamBtn.addEventListener("click", function(){
+        state.overDefectByTable = {};
+      }, true);
+    }
+
+    /* Hook Reset button to re-expand input setup and select panels cleanly */
     var resetBtn = document.querySelector("#pageCalc .inputs-foot button:not(#calcExportBtn)");
     if(resetBtn && !resetBtn.dataset.v471ResetBound){
       resetBtn.dataset.v471ResetBound = "1";
       resetBtn.addEventListener("click", function(){
         state.userManualOpen = false;
+        state.overDefectByTable = {};
         setInputCollapsed(false, { manual: false });
+        state.lastGradeVal = "";
+        state.lastMachVal = "";
+        setSelectPanelCollapsed("resin", false);
+        setSelectPanelCollapsed("mach", false);
+        setTimeout(function(){
+          var gs = document.getElementById("gradeSel");
+          var ms = document.getElementById("machSel");
+          if(!gs || !String(gs.value || "").trim()){
+            state.lastGradeVal = "";
+            setSelectPanelCollapsed("resin", false);
+          }
+          if(!ms || !String(ms.value || "").trim()){
+            state.lastMachVal = "";
+            setSelectPanelCollapsed("mach", false);
+          }
+        }, 30);
       }, false);
     }
 
@@ -7574,6 +8058,10 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
       }
       var defectStr = pillEl ? (pillEl.textContent || "").trim() : "";
       defectStr = defectStr.replace(/\(/g, "（").replace(/\)/g, "）");
+      var overPicked = state.overDefectByTable[curMoldNo];
+      if(overPicked && defectStr.indexOf("過多修正") < 0){
+        defectStr = defectStr ? (defectStr + "・過多修正：" + overPicked) : ("過多修正：" + overPicked);
+      }
       var mergedText = defectStr ? (moldStr + "　" + defectStr) : moldStr;
 
       var lineEl = outSum.querySelector(":scope > .v471-mold-defect-line");
@@ -7675,8 +8163,116 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
       if(matCard) setClass(matCard, "v471-diag-hidden", !hasMat);
 
       var visibleCount = (hasMold ? 1 : 0) + (hasMat ? 1 : 0);
-      setClass(diagWrap, "v471-diag-hidden", visibleCount === 0);
-      setClass(diagWrap, "v471-diag-single", visibleCount === 1);
+      if(visibleCount === 0){
+        setClass(diagWrap, "v471-diag-hidden", true);
+        setClass(diagWrap, "v471-diag-single", false);
+      }else{
+        setClass(diagWrap, "v471-diag-hidden", false);
+        setClass(diagWrap, "v471-diag-single", visibleCount === 1);
+      }
+    }
+    /* v473 Task 7: ensure overDrawer never pops open in single-defect mode, and stays clean in composite mode */
+    var drawer = fd.getElementById("overDrawer");
+    var selKeysNow = eng && eng.state && eng.state.selectedDefects ? Object.keys(eng.state.selectedDefects) : [];
+    if(drawer){
+      if(selKeysNow.length <= 1){
+        setClass(drawer, "v473-over-single-suppressed", true);
+        if(!drawer.classList.contains("hidden")) drawer.classList.add("hidden");
+      }else{
+        setClass(drawer, "v473-over-single-suppressed", false);
+        if(!drawer.classList.contains("hidden")){
+          syncOverDrawerComposite(fd, eng);
+        }
+      }
+    }
+  }
+
+  /* v473 Task 7: Single defect -> direct half-step rollback (no drawer);
+     Composite 2 defects -> drawer lists exact 2 defects, click directly rolls back half-step -> new mold */
+  function runOverHalfStep(fd, eng, pickedKey){
+    if(!eng || !eng.state || typeof eng.applyOverAdjustment !== "function") return;
+    var st = eng.state;
+    var prevSteps = Number(st.totalSteps || 0);
+    var prevSnaps = st.tableSnapshots ? st.tableSnapshots.length : 0;
+    var dName = (pickedKey && eng.DEFECTS && eng.DEFECTS[pickedKey]) ? eng.DEFECTS[pickedKey].name : "";
+    eng.applyOverAdjustment("half_only");
+    var added = Number(st.totalSteps || 0) > prevSteps || (st.tableSnapshots ? st.tableSnapshots.length : 0) > prevSnaps;
+    var drawer = fd.getElementById("overDrawer");
+    if(drawer){
+      drawer.classList.add("hidden");
+      if(!pickedKey) drawer.classList.add("v473-over-single-suppressed");
+    }
+    if(added && dName){
+      var tableNo = st.tableSnapshots && st.tableSnapshots.length ? st.tableSnapshots.length : (st.totalSteps + 1);
+      state.overDefectByTable[tableNo] = dName;
+      var newTitle = "過調修正（" + dName + "・第 " + st.bisectionCount + " 次半步回折）";
+      var newNote = dName + "調整過多半步回折：" + (st.lastStrategyNote || "上一輪變動退回一半。");
+      st.lastStrategyNote = newNote;
+      if(st.history && st.history.length){
+        var lh = st.history[st.history.length - 1];
+        lh.title = newTitle;
+        lh.note = newNote;
+        lh.overDefect = pickedKey;
+      }
+      if(st.tableSnapshots && st.tableSnapshots.length){
+        var ls = st.tableSnapshots[st.tableSnapshots.length - 1];
+        ls.title = newTitle;
+        ls.note = newNote;
+      }
+      var firstHist = fd.querySelector("#histList .hist-item");
+      if(firstHist){
+        var strongEl = firstHist.querySelector("strong");
+        if(strongEl && strongEl.textContent && strongEl.textContent.indexOf("過調修正（第") >= 0){
+          strongEl.textContent = strongEl.textContent.replace("過調修正（第", "過調修正（" + dName + "・第");
+        }
+        var divs = firstHist.querySelectorAll(":scope > div");
+        if(divs.length >= 2){
+          divs[divs.length - 1].textContent = newNote;
+        }
+      }
+    }
+    try{
+      syncIframeOutputSection(fd, eng);
+    }catch(_){}
+    setTimeout(function(){
+      syncIframeHeight();
+      scheduleOrangeSync();
+      scheduleRecordRelabel();
+    }, 30);
+  }
+
+  function syncOverDrawerComposite(fd, eng){
+    var drawer = fd.getElementById("overDrawer");
+    var optBox = fd.getElementById("overOptions");
+    if(!drawer || !optBox || !eng || !eng.state) return;
+    var selKeys = Object.keys(eng.state.selectedDefects || {});
+    if(selKeys.length !== 2) return;
+    var titleEl = drawer.querySelector(".over-drawer-title");
+    if(titleEl && titleEl.textContent !== "⚖️ 請選擇哪一個問題點調整過多："){
+      titleEl.textContent = "⚖️ 請選擇哪一個問題點調整過多：";
+    }
+    setClass(optBox, "v473-over-composite-grid", true);
+    var sig = selKeys.join("|");
+    if(optBox.dataset.v473OverSig === sig && optBox.querySelectorAll(".v473-over-defect-btn").length === 2){
+      return;
+    }
+    optBox.dataset.v473OverSig = sig;
+    optBox.innerHTML = "";
+    for(var i = 0; i < selKeys.length; i++){
+      (function(k){
+        var dName = (eng.DEFECTS && eng.DEFECTS[k]) ? eng.DEFECTS[k].name : k;
+        var btn = fd.createElement("button");
+        btn.type = "button";
+        btn.className = "btn v473-over-defect-btn";
+        btn.setAttribute("data-v473-over-def", k);
+        btn.textContent = "↩ " + dName + "（半步回折）";
+        btn.addEventListener("click", function(ev){
+          ev.preventDefault();
+          ev.stopPropagation();
+          runOverHalfStep(fd, eng, k);
+        });
+        optBox.appendChild(btn);
+      })(selKeys[i]);
     }
   }
 
@@ -7758,8 +8354,41 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
           };
         }
 
-        /* Capture confirm button click for mobile auto-jump to parameter table */
+        /* Capture confirm button click for mobile auto-jump & #btnActOver for Task 7 direct single / composite defect picker */
         fd.addEventListener("click", function(ev){
+          var overBtn = ev.target && ev.target.closest ? ev.target.closest("#btnActOver") : null;
+          if(overBtn){
+            var engNow = fw && fw.__defectEngine;
+            var selNow = (engNow && engNow.state && engNow.state.selectedDefects) ? Object.keys(engNow.state.selectedDefects) : [];
+            if(selNow.length === 1){
+              ev.preventDefault();
+              ev.stopImmediatePropagation();
+              runOverHalfStep(fd, engNow, null);
+              return;
+            }else if(selNow.length === 2){
+              ev.preventDefault();
+              ev.stopImmediatePropagation();
+              var dr = fd.getElementById("overDrawer");
+              if(dr){
+                setClass(dr, "v473-over-single-suppressed", false);
+                var willOpen = dr.classList.contains("hidden");
+                dr.classList.toggle("hidden", !willOpen);
+                if(willOpen) syncOverDrawerComposite(fd, engNow);
+              }
+              setTimeout(syncIframeHeight, 30);
+              return;
+            }
+          }
+          var resetBtnIf = ev.target && ev.target.closest ? ev.target.closest("#btnResetAll") : null;
+          if(resetBtnIf){
+            state.overDefectByTable = {};
+          }
+          var undoBtnIf = ev.target && ev.target.closest ? ev.target.closest("#btnUndo") : null;
+          if(undoBtnIf){
+            var engU = fw && fw.__defectEngine;
+            var curNo = (engU && engU.state && engU.state.tableSnapshots) ? engU.state.tableSnapshots.length : 0;
+            if(curNo > 1) delete state.overDefectByTable[curNo];
+          }
           var subOrSev = ev.target && ev.target.closest ? ev.target.closest(".sub-btn, .sev-btn") : null;
           if(subOrSev){
             return;
@@ -7903,6 +8532,14 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     if(mold === "1"){
       for(var j = 0; j < cells.length; j++) cells[j].classList.remove("defect-updated");
     }else if(orangeSnap.vals && orangeSnap.vals.length === vals.length){
+      var allSame = true;
+      for(var c = 0; c < vals.length; c++){
+        if(vals[c] !== orangeSnap.vals[c]){ allSame = false; break; }
+      }
+      if(allSame && orangeCount > 0){
+        /* Guard async race: #moldSelect switched before cell values finished painting */
+        return;
+      }
       for(var k = 0; k < cells.length; k++){
         if(vals[k] === orangeSnap.vals[k]) cells[k].classList.remove("defect-updated");
       }
@@ -7971,6 +8608,22 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
       if(!el.getAttribute("title")) el.setAttribute("title", label);
       if(!el.getAttribute("aria-label")) el.setAttribute("aria-label", label);
     }
+    /* v473 Task 7: annotate composite overcorrection defect name inside #recordSection rows */
+    var rows = rec.querySelectorAll(".rec-adj-row");
+    for(var r = 0; r < rows.length; r++){
+      var chip = rows[r].querySelector(".rec-adj-mold.v471-mold-chip");
+      if(!chip) continue;
+      var mNo = parseInt((chip.textContent || "").trim(), 10);
+      var dName = state.overDefectByTable[mNo];
+      if(!dName) continue;
+      var txtNodes = document.createTreeWalker(rows[r], 4, null);
+      var tn;
+      while((tn = txtNodes.nextNode())){
+        if(tn.nodeValue && tn.nodeValue.indexOf("過調修正（第") >= 0){
+          tn.nodeValue = tn.nodeValue.replace("過調修正（第", "過調修正（" + dName + "・第");
+        }
+      }
+    }
   }
   function scheduleRecordRelabel(){
     if(recordTimer) return;
@@ -8012,6 +8665,9 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     if(matStep && matStep.textContent.trim() !== "1") matStep.textContent = "1";
     if(machStep && machStep.textContent.trim() !== "2") machStep.textContent = "2";
     if(prodStep && prodStep.textContent.trim() !== "3") prodStep.textContent = "3";
+    if(matStep && matStep.getAttribute("aria-hidden") !== "true") matStep.setAttribute("aria-hidden", "true");
+    if(machStep && machStep.getAttribute("aria-hidden") !== "true") machStep.setAttribute("aria-hidden", "true");
+    if(prodStep && prodStep.getAttribute("aria-hidden") !== "true") prodStep.setAttribute("aria-hidden", "true");
 
     var prodLeft = document.querySelector("#prodRunnerCard > h2.prod-hd .prod-hd-left");
     if(prodLeft && !prodLeft.querySelector(".v472-prod-title")){
@@ -8044,9 +8700,9 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     }
   }
 
-  /* v472 round3: keep #stepStatus in DOM (aria-hidden, CSS display:none) so bootchunk writes never throw;
-     keep #stepClearBtn / #stepCancelBtn in .uprow beside #stepPickBtn;
-     move #stepFileName to a dedicated row right below .uprow. */
+  /* v472 round3 + v473 filename hide: keep #stepStatus, .v472-step-file-row, and #stepFileName in DOM
+     (aria-hidden, CSS display:none) so bootchunk writes never throw; keep #stepClearBtn / #stepCancelBtn
+     in .uprow beside #stepPickBtn with 2D top view directly attached below. */
   function fixStepUploadLayout(){
     var stepBody = document.getElementById("stepBody");
     if(!stepBody) return;
@@ -8072,14 +8728,22 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     }else if(fileRow.parentNode !== stepBody || uprow.nextSibling !== fileRow){
       stepBody.insertBefore(fileRow, uprow.nextSibling);
     }
+    if(fileRow.getAttribute("aria-hidden") !== "true"){
+      fileRow.setAttribute("aria-hidden", "true");
+    }
     var fileName = document.getElementById("stepFileName");
-    if(fileName && fileName.parentNode !== fileRow){
-      fileRow.appendChild(fileName);
+    if(fileName){
+      if(fileName.parentNode !== fileRow){
+        fileRow.appendChild(fileName);
+      }
+      if(fileName.getAttribute("aria-hidden") !== "true"){
+        fileName.setAttribute("aria-hidden", "true");
+      }
     }
   }
 
-  /* v472 round4: hide "高" (#inH) label while keeping #inH/#tag-inH in DOM for bootchunk & v469 JS safety;
-     span "平均肉厚" (#inT) full width in .row4 so the 2-column grid has zero empty holes and all 2-col rows align. */
+  /* v472 round4 + v473 Task 1: hide "高" (#inH) label while keeping #inH/#tag-inH in DOM for bootchunk & v469 JS safety;
+     pair "平均肉厚" (#inT) + "冷流道投影面積" (#inRunnerProj) side-by-side in .row4 and hide empty .runner-proj-wrap. */
   function fixGeometryFields(){
     var inH = document.getElementById("inH");
     if(inH){
@@ -8090,11 +8754,37 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
       }
     }
     var inT = document.getElementById("inT");
-    if(inT){
-      var tLabel = inT.closest("label.f");
-      if(tLabel && !tLabel.classList.contains("v472-span-full")){
-        tLabel.classList.add("v472-span-full");
+    var tLabel = inT ? inT.closest("label.f") : null;
+    if(tLabel){
+      if(tLabel.classList.contains("v472-span-full")) tLabel.classList.remove("v472-span-full");
+      if(!tLabel.classList.contains("v473-pair-thickness")) tLabel.classList.add("v473-pair-thickness");
+    }
+    var inRunnerProj = document.getElementById("inRunnerProj");
+    var rpLabel = inRunnerProj ? inRunnerProj.closest("label.f") : null;
+    var row4 = document.querySelector("#stepProdFields > .row4");
+    var rpWrap = document.querySelector("#stepProdFields > .runner-proj-wrap");
+    var rpErr = document.getElementById("runnerProjErr");
+    if(row4 && tLabel && rpLabel){
+      if(rpLabel.parentNode !== row4 || tLabel.nextSibling !== rpLabel){
+        row4.insertBefore(rpLabel, tLabel.nextSibling);
       }
+      if(!rpLabel.classList.contains("v473-pair-runner")) rpLabel.classList.add("v473-pair-runner");
+    }
+    /* v473 runner unit display fix: rewrite bootchunk label unit text to "cm²" without altering bootchunk or logic */
+    if(rpLabel){
+      var rpUnit = rpLabel.querySelector(":scope > span:not(.roval) > .u");
+      if(rpUnit && rpUnit.textContent.trim() !== "cm\u00B2"){
+        rpUnit.textContent = "cm\u00B2";
+      }
+    }
+    if(row4 && rpLabel && rpErr){
+      if(rpErr.parentNode !== row4 || rpLabel.nextSibling !== rpErr){
+        row4.insertBefore(rpErr, rpLabel.nextSibling);
+      }
+    }
+    if(rpWrap && !rpWrap.querySelector("#inRunnerProj")){
+      if(!rpWrap.classList.contains("v473-empty-runner-wrap")) rpWrap.classList.add("v473-empty-runner-wrap");
+      if(rpWrap.getAttribute("aria-hidden") !== "true") rpWrap.setAttribute("aria-hidden", "true");
     }
   }
 
@@ -8134,7 +8824,8 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     if(!tvPanel){
       tvPanel = document.createElement("div");
       tvPanel.id = "v472TopViewPanel";
-      tvPanel.className = "hmi-subpanel";
+      tvPanel.className = "hmi-subpanel v473-topview-hidden";
+      tvPanel.setAttribute("aria-hidden", "true");
     }
     if(cadPanel && cadPanel.parentNode === prodBody){
       if(tvPanel.parentNode !== prodBody || cadPanel.nextSibling !== tvPanel){
@@ -8161,6 +8852,8 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     }else if(ph.parentNode !== tvPanel){
       tvPanel.appendChild(ph);
     }
+    syncTopViewPanelVisibility();
+    attachTopViewObserver();
 
     /* 2. Middle column: Surface Finish panel right below 2D Top View panel */
     var finishPanel = document.getElementById("v472FinishPanel");
@@ -8196,12 +8889,205 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     }
   }
 
+  /* v473 Task 5: Independent auto-collapse for RESIN SELECT (#gradeBox) & MACHINE SELECT (#machSelectPanel) */
+  function setSelectPanelCollapsed(kind, next){
+    var isResin = (kind === "resin");
+    var panel = document.getElementById(isResin ? "gradeBox" : "machSelectPanel");
+    if(!panel) return;
+    var collapsed = !!next;
+    if(isResin) state.resinSelectCollapsed = collapsed;
+    else state.machSelectCollapsed = collapsed;
+    panel.classList.toggle("v473-select-collapsed", collapsed);
+    var tag = panel.querySelector(":scope > .hmi-sub-tag");
+    if(tag){
+      tag.setAttribute("aria-expanded", collapsed ? "false" : "true");
+      var chev = tag.querySelector(".v473-sel-chev");
+      if(chev) chev.textContent = collapsed ? "▼" : "▲";
+    }
+  }
+
+  function syncSelectPanelValueState(kind, forceIfChanged){
+    var isResin = (kind === "resin");
+    var sel = document.getElementById(isResin ? "gradeSel" : "machSel");
+    if(!sel) return;
+    var curVal = String(sel.value || "").trim();
+    var lastVal = isResin ? state.lastGradeVal : state.lastMachVal;
+    if(forceIfChanged && curVal !== lastVal){
+      if(isResin) state.lastGradeVal = curVal;
+      else state.lastMachVal = curVal;
+      setSelectPanelCollapsed(kind, !!curVal);
+    }
+  }
+
+  function setupCollapsibleSelectPanels(){
+    var specs = [
+      { kind: "resin", panelId: "gradeBox", selId: "gradeSel", parentSelId: "venSel", searchResId: "gradeSearchRes", ariaLabel: "展開或收合塑料選擇區" },
+      { kind: "mach", panelId: "machSelectPanel", selId: "machSel", parentSelId: "facSel", searchResId: "machSearchRes", ariaLabel: "展開或收合機台選擇區" }
+    ];
+    for(var i = 0; i < specs.length; i++){
+      (function(sp){
+        var panel = document.getElementById(sp.panelId);
+        if(!panel) return;
+        var tag = panel.querySelector(":scope > .hmi-sub-tag");
+        if(tag){
+          if(!tag.classList.contains("v473-select-toggle")) tag.classList.add("v473-select-toggle");
+          if(tag.getAttribute("role") !== "button") tag.setAttribute("role", "button");
+          if(tag.getAttribute("tabindex") !== "0") tag.setAttribute("tabindex", "0");
+          if(tag.getAttribute("aria-label") !== sp.ariaLabel) tag.setAttribute("aria-label", sp.ariaLabel);
+          var chev = tag.querySelector(".v473-sel-chev");
+          if(!chev){
+            chev = document.createElement("span");
+            chev.className = "v473-sel-chev";
+            chev.setAttribute("aria-hidden", "true");
+            tag.appendChild(chev);
+          }
+          var isCol = sp.kind === "resin" ? state.resinSelectCollapsed : state.machSelectCollapsed;
+          tag.setAttribute("aria-expanded", isCol ? "false" : "true");
+          chev.textContent = isCol ? "▼" : "▲";
+          if(!tag.dataset.v473ToggleBound){
+            tag.dataset.v473ToggleBound = "1";
+            tag.addEventListener("click", function(ev){
+              ev.preventDefault();
+              var cur = sp.kind === "resin" ? state.resinSelectCollapsed : state.machSelectCollapsed;
+              setSelectPanelCollapsed(sp.kind, !cur);
+            });
+            tag.addEventListener("keydown", function(ev){
+              if(ev.key === "Enter" || ev.key === " " || ev.key === "Spacebar"){
+                ev.preventDefault();
+                var cur = sp.kind === "resin" ? state.resinSelectCollapsed : state.machSelectCollapsed;
+                setSelectPanelCollapsed(sp.kind, !cur);
+              }
+            });
+          }
+        }
+        var sel = document.getElementById(sp.selId);
+        if(sel && !sel.dataset.v473SelBound){
+          sel.dataset.v473SelBound = "1";
+          sel.addEventListener("change", function(){
+            var v = String(sel.value || "").trim();
+            if(sp.kind === "resin") state.lastGradeVal = v;
+            else state.lastMachVal = v;
+            setSelectPanelCollapsed(sp.kind, !!v);
+          });
+        }
+        var parentSel = document.getElementById(sp.parentSelId);
+        if(parentSel && !parentSel.dataset.v473SelBound){
+          parentSel.dataset.v473SelBound = "1";
+          parentSel.addEventListener("change", function(){
+            setTimeout(function(){
+              var s = document.getElementById(sp.selId);
+              var v = s ? String(s.value || "").trim() : "";
+              if(!v){
+                if(sp.kind === "resin") state.lastGradeVal = "";
+                else state.lastMachVal = "";
+                setSelectPanelCollapsed(sp.kind, false);
+              }
+            }, 0);
+          });
+        }
+        var searchRes = document.getElementById(sp.searchResId);
+        if(searchRes && !searchRes.dataset.v473SearchBound){
+          searchRes.dataset.v473SearchBound = "1";
+          searchRes.addEventListener("click", function(){
+            setTimeout(function(){
+              var s = document.getElementById(sp.selId);
+              var v = s ? String(s.value || "").trim() : "";
+              if(v){
+                if(sp.kind === "resin") state.lastGradeVal = v;
+                else state.lastMachVal = v;
+                setSelectPanelCollapsed(sp.kind, true);
+              }
+            }, 20);
+          });
+        }
+        syncSelectPanelValueState(sp.kind, true);
+      })(specs[i]);
+    }
+    if(!selectMo && typeof MutationObserver !== "undefined"){
+      var matBody = document.getElementById("matBody");
+      var machBody = document.getElementById("machBody");
+      if(matBody || machBody){
+        selectMo = new MutationObserver(function(){
+          syncSelectPanelValueState("resin", true);
+          syncSelectPanelValueState("mach", true);
+        });
+        if(matBody) selectMo.observe(matBody, { childList: true, subtree: true });
+        if(machBody) selectMo.observe(machBody, { childList: true, subtree: true });
+      }
+    }
+  }
+
+  /* v473 topview hide: sync #v472TopViewPanel strictly to #topViewWrap visibility (no bootchunk change). */
+  function isTopViewWrapShown(wrap){
+    if(!wrap) return false;
+    if(wrap.hasAttribute("hidden") || wrap.hidden) return false;
+    if(wrap.classList && wrap.classList.contains("hidden")) return false;
+    if(wrap.style && (wrap.style.display === "none" || wrap.style.visibility === "hidden")) return false;
+    if(typeof window.getComputedStyle === "function"){
+      var cs = window.getComputedStyle(wrap);
+      if(cs && cs.display === "none") return false;
+    }
+    return true;
+  }
+
+  function syncTopViewPanelVisibility(){
+    var tvPanel = document.getElementById("v472TopViewPanel");
+    if(!tvPanel) return;
+    var topViewWrap = document.getElementById("topViewWrap");
+    var shouldShow = isTopViewWrapShown(topViewWrap);
+    setClass(tvPanel, "v473-topview-hidden", !shouldShow);
+    if(shouldShow){
+      if(tvPanel.getAttribute("aria-hidden") === "true") tvPanel.removeAttribute("aria-hidden");
+    }else{
+      if(tvPanel.getAttribute("aria-hidden") !== "true") tvPanel.setAttribute("aria-hidden", "true");
+    }
+  }
+
+  function attachTopViewObserver(){
+    if(typeof MutationObserver === "undefined") return;
+    var topViewWrap = document.getElementById("topViewWrap");
+    if(!topViewWrap) return;
+    if(topViewMo && topViewObservedEl === topViewWrap) return;
+    if(topViewMo){
+      topViewMo.disconnect();
+      topViewMo = null;
+      topViewObservedEl = null;
+    }
+    topViewObservedEl = topViewWrap;
+    topViewMo = new MutationObserver(function(){
+      syncTopViewPanelVisibility();
+    });
+    topViewMo.observe(topViewWrap, {
+      attributes: true,
+      attributeFilter: ["hidden", "class", "style"]
+    });
+  }
+
+  /* v473 Task 8: mute #inGateDiaText when non-numeric ("無法判定", "—", empty) so it matches sibling .roval fields */
+  function syncGateDiaColor(){
+    var el = document.getElementById("inGateDiaText");
+    if(!el) return;
+    var t = (el.textContent || "").trim();
+    var isNa = (!t || t === "—" || t === "-" || t.indexOf("無法判定") >= 0);
+    setClass(el, "v473-ro-na", isNa);
+    if(!gateDiaMo && typeof MutationObserver !== "undefined"){
+      gateDiaMo = new MutationObserver(function(){
+        var cur = (el.textContent || "").trim();
+        var na = (!cur || cur === "—" || cur === "-" || cur.indexOf("無法判定") >= 0);
+        setClass(el, "v473-ro-na", na);
+      });
+      gateDiaMo.observe(el, { childList: true, characterData: true, subtree: true });
+    }
+  }
+
   function applyAll(){
     mountInputBigFrame();
     fixZoneHeaders();
     fixStepUploadLayout();
     fixGeometryFields();
+    syncGateDiaColor();
     rearrangeThreeColTopLayout();
+    setupCollapsibleSelectPanels();
     rearrangeMachineParams();
     syncParamTableHeader();
     mountBarrelMobileUnits();
@@ -8223,7 +9109,9 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
       fixZoneHeaders();
       fixStepUploadLayout();
       fixGeometryFields();
+      syncGateDiaColor();
       rearrangeThreeColTopLayout();
+      setupCollapsibleSelectPanels();
       rearrangeMachineParams();
       syncParamTableHeader();
       mountBarrelMobileUnits();
@@ -8296,6 +9184,7 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     syncIframeAll: syncIframeAll,
     syncIframeHeight: syncIframeHeight,
     setInputCollapsed: setInputCollapsed,
+    setSelectPanelCollapsed: setSelectPanelCollapsed,
     jumpToParamTableAfterCalc: jumpToParamTableAfterCalc,
     isInputsCollapsed: function(){ return state.inputCollapsed; },
     getState: function(){ return Object.assign({}, state); }
