@@ -59,6 +59,22 @@
     font-size: 13px;
   }
 }
+/* v463: Material borrow L3 approximate red label */
+.matinfo .borrow-l3-approx {
+  color: #dc2626 !important;
+  font-weight: 700 !important;
+}
+@media (prefers-color-scheme: dark) {
+  .matinfo .borrow-l3-approx {
+    color: #f87171 !important;
+  }
+}
+/* v463: Remove texture/paint ABS low-HDT yellow note & Tier 2 clamping card/divergence note (display only; calc logic unchanged) */
+#absTeLockNote,
+#clampPhysicsCard,
+#clampDivergenceBar {
+  display: none !important;
+}
 /* v462: Orange block ONLY on defect-adjusted cells. Fixed highlight classes
    (.hv.hlg Zone0/VP amber, .hv.hlb P3-pos blue) fall back to the default
    cell style whenever the cell was not adjusted vs the previous mold. */
@@ -271,7 +287,8 @@
   }
 }
 
-/* v456: Desktop left-right equal height alignment (mobile <=920px stays single-column stacked) */
+/* v463: Desktop compact parameter table + independent left-column scroll aligned to right column
+   (mobile <=920px stays single-column natural page scroll with zero inner scroll trap) */
 .wrap { padding-bottom: 18px !important; }
 #pageCalc .card, #pageCalc .results, #pageCalc .inputs > section,
 #pageCards, #pageCards .card {
@@ -281,17 +298,42 @@
   #pageCalc.layout {
     align-items: stretch !important;
   }
+  /* Left column contributes 0 to grid-row intrinsic height so it NEVER stretches
+     the right parameter table; min-height: 100% aligns its viewport container height
+     to the right column's natural compact height and scrolls overflow independently. */
   #pageCalc.layout > .inputs {
     position: static !important;
     top: auto !important;
+    height: 0 !important;
+    min-height: 100% !important;
     max-height: none !important;
-    overflow: visible !important;
-    padding-right: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior: contain !important;
+    scrollbar-gutter: stable !important;
+    scrollbar-width: thin !important;
+    scrollbar-color: #94a3b8 rgba(148, 163, 184, 0.16) !important;
+    padding-right: 6px !important;
     display: flex !important;
     flex-direction: column !important;
-    gap: 12px !important;
+    gap: 10px !important;
+  }
+  #pageCalc.layout > .inputs::-webkit-scrollbar {
+    width: 8px;
+  }
+  #pageCalc.layout > .inputs::-webkit-scrollbar-track {
+    background: rgba(148, 163, 184, 0.16);
+    border-radius: 99px;
+  }
+  #pageCalc.layout > .inputs::-webkit-scrollbar-thumb {
+    background: #94a3b8;
+    border-radius: 99px;
+  }
+  #pageCalc.layout > .inputs::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
   }
   #pageCalc.layout > .inputs > section.card {
+    flex: 0 0 auto !important;
     margin-bottom: 0 !important;
     padding: 11px 14px !important;
   }
@@ -311,15 +353,6 @@
     margin-bottom: 7px;
   }
   #pageCalc.layout > .inputs > section.card.is-prod-collapsed h2 {
-    margin-bottom: 0 !important;
-  }
-  #pageCalc.layout > .inputs > section.card#prodRunnerCard:not(.is-prod-collapsed) {
-    flex: 1 0 auto;
-    display: flex;
-    flex-direction: column;
-  }
-  #pageCalc.layout > .inputs > section.card#prodRunnerCard:not(.is-prod-collapsed) > .stepup {
-    flex: 1 0 auto;
     margin-bottom: 0 !important;
   }
   #pageCalc.layout > .inputs .stepup {
@@ -343,16 +376,20 @@
     margin-bottom: 2px !important;
   }
   #pageCalc.layout > .inputs > .inputs-foot {
-    position: static !important;
-    bottom: auto !important;
-    background: transparent !important;
-    border-top: none !important;
-    padding: 0 !important;
+    flex: 0 0 auto !important;
+    position: sticky !important;
+    bottom: 0 !important;
+    background: var(--bg, #f4f6fa) !important;
+    border-top: 1px solid var(--line, #d8dee9) !important;
+    padding: 8px 0 2px !important;
     margin-top: 0 !important;
+    z-index: 2 !important;
   }
+  /* Right column: natural compact content height ONLY — never stretched by left column */
   #pageCalc.layout > .results {
     position: static !important;
     top: auto !important;
+    align-self: start !important;
     display: flex !important;
     flex-direction: column !important;
     gap: 10px !important;
@@ -364,14 +401,12 @@
     display: none !important;
   }
   #pageCalc.layout > .results > .cond-card {
-    flex: 1 1 auto !important;
-    display: flex !important;
-    flex-direction: column !important;
+    flex: 0 0 auto !important;
+    display: block !important;
     margin-bottom: 0 !important;
   }
   #pageCalc.layout > .results > .cond-card > .hmi {
-    flex: 1 1 auto !important;
-    align-items: stretch !important;
+    align-items: start !important;
   }
   #pageCalc.layout > .results > .cond-card > .hmi > .hmi-col {
     display: flex !important;
@@ -380,37 +415,23 @@
     min-height: 0;
   }
   #pageCalc.layout > .results > .cond-card > .hmi > .hmi-col > .hpanel {
-    display: flex !important;
-    flex-direction: column !important;
-  }
-  #pageCalc.layout > .results > .cond-card > .hmi > .hmi-col:first-child > .hpanel {
-    flex: 1 1 auto !important;
-    justify-content: flex-start;
-    gap: 14px;
-    padding-bottom: 14px;
-  }
-  #pageCalc.layout > .results > .cond-card > .hmi > .hmi-col:first-child > .hpanel > .hpanel-tag {
-    margin-bottom: 0;
+    flex: 0 0 auto !important;
+    display: block !important;
   }
   #pageCalc.layout > .results > .cond-card > .hmi > .hmi-col:first-child > .hpanel > .hrow2 {
-    margin-bottom: 0 !important;
-    flex: 1 1 0;
-    min-height: 54px;
-    max-height: 112px;
     align-items: stretch;
   }
   #pageCalc.layout > .results > .cond-card > .hmi > .hmi-col:first-child > .hpanel > .hrow2 .hv,
   #pageCalc.layout > .results > .cond-card > .hmi > .hmi-col:first-child > .hpanel > .hrow2 .hlab {
-    height: 100%;
+    min-height: 44px;
+    height: auto;
   }
-  #pageCalc.layout > .results > .cond-card > .hmi > .hmi-col:last-child > .hpanel {
-    flex: 1 1 auto !important;
-  }
-  #pageCalc.layout > .results > .cond-card > .hmi > .hmi-col:last-child > .hpanel:first-child {
-    flex: 0.72 1 auto !important;
-  }
-  #pageCalc.layout > .results > .cond-card > .hmi > .hmi-col:last-child > .hpanel > .hscroll {
-    margin: auto 0;
+}
+@media print {
+  #pageCalc.layout > .inputs {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
   }
 }
 
@@ -668,28 +689,7 @@
   border-color: #10b981;
   color: #ffffff;
 }
-#condVersionBar .cv-act-btn.export-json {
-  border-color: rgba(34, 211, 238, 0.5);
-  background: rgba(34, 211, 238, 0.12);
-  color: #a5f3fc;
-}
-#condVersionBar .cv-act-btn.export-json:hover:not(:disabled) {
-  background: rgba(34, 211, 238, 0.24);
-  border-color: #22d3ee;
-  color: #ffffff;
-}
-#condVersionBar #btnRestoreInit {
-  border-color: #b91c1c;
-  background: rgba(185, 28, 28, 0.1);
-  color: #fca5a5;
-}
-#condVersionBar #btnRestoreInit:hover:not(:disabled) {
-  background: rgba(185, 28, 28, 0.24);
-  border-color: #f87171;
-  color: #fee2e2;
-}
-#condVersionBar .cv-act-btn:disabled,
-#condVersionBar #btnRestoreInit:disabled {
+#condVersionBar .cv-act-btn:disabled {
   border-color: #334155 !important;
   color: #64748b !important;
   background: rgba(15, 23, 42, 0.45) !important;
@@ -716,6 +716,151 @@
   color: #93c5fd;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
+}
+/* v464: Direct chronological list of per-mold tuning adjustments inside #recordSection */
+#condVersionBar #recordAdjustList {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #1e3a5f;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+#condVersionBar .rec-adj-empty {
+  font-size: 12.5px;
+  color: #94a3b8;
+  line-height: 1.45;
+  padding: 2px 2px;
+}
+#condVersionBar .rec-adj-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 11px;
+  border-radius: 8px;
+  background: rgba(13, 31, 53, 0.72);
+  border: 1px solid #183454;
+  border-left: 3px solid #2563eb;
+  min-width: 0;
+  max-width: 100%;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+#condVersionBar .rec-adj-row:hover {
+  background: rgba(18, 44, 76, 0.85);
+  border-color: #2b5b84;
+}
+#condVersionBar .rec-adj-row.is-init {
+  border-left-color: #475569;
+  background: rgba(15, 23, 42, 0.52);
+  padding: 6px 11px;
+}
+#condVersionBar .rec-adj-row.is-active {
+  border-left-color: #38bdf8;
+  border-color: #0284c7;
+  background: rgba(14, 52, 92, 0.58);
+}
+#condVersionBar .rec-adj-row.is-final {
+  border-left-color: #10b981;
+}
+#condVersionBar .rec-adj-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 8px;
+  min-width: 0;
+  max-width: 100%;
+  line-height: 1.4;
+}
+#condVersionBar .rec-adj-mold {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(30, 64, 175, 0.35);
+  border: 1px solid rgba(96, 165, 250, 0.45);
+  color: #dbeafe;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+#condVersionBar .rec-adj-row.is-init .rec-adj-mold {
+  background: rgba(71, 85, 105, 0.35);
+  border-color: rgba(148, 163, 184, 0.4);
+  color: #cbd5e1;
+}
+#condVersionBar .rec-adj-row.is-active .rec-adj-mold {
+  background: #0369a1;
+  border-color: #38bdf8;
+  color: #e0f2fe;
+}
+#condVersionBar .rec-adj-row.is-final .rec-adj-mold {
+  background: #065f46;
+  border-color: #10b981;
+  color: #d1fae5;
+}
+#condVersionBar .rec-adj-active-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #7dd3fc;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+#condVersionBar .rec-adj-defect {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #e2e8f0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#condVersionBar .rec-adj-row.is-init .rec-adj-defect {
+  font-weight: 500;
+  color: #94a3b8;
+}
+#condVersionBar .rec-adj-items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+#condVersionBar .rec-adj-chip {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 3px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #0a2547;
+  border: 1px solid #1d4ed8;
+  color: #dbeafe;
+  font-size: 12px;
+  line-height: 1.38;
+  font-variant-numeric: tabular-nums;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+#condVersionBar .rec-adj-chip .rec-adj-delta {
+  color: #ffb35c;
+  font-weight: 700;
+}
+#condVersionBar .rec-adj-chip .rec-adj-delta.neg {
+  color: #7dd3fc;
+}
+#condVersionBar .rec-adj-none {
+  font-size: 12px;
+  color: #94a3b8;
 }
 #condVersionBar #condRecalcNotice {
   margin-top: 9px;
@@ -945,6 +1090,18 @@
     max-width: 100%;
     font-size: 12px;
     padding: 4px 10px;
+  }
+  #condVersionBar #recordAdjustList {
+    margin-top: 8px;
+    padding-top: 8px;
+    gap: 6px;
+  }
+  #condVersionBar .rec-adj-row {
+    padding: 7px 9px;
+  }
+  #condVersionBar .rec-adj-chip {
+    font-size: 11.5px;
+    padding: 2px 7px;
   }
 
   /* Fold headers (1 塑料 / 3 機台) & long fitbadge wrapping safely */
@@ -1317,7 +1474,7 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
   var lastFrameHeight=600;
   var barMounted=false;
 
-  var vBar=null, vList=null, vDiff=null, vRestore=null, vRecalc=null, vUndo=null, vExpCsv=null, vExpJson=null, vStatusPill=null;
+  var vBar=null, vList=null, vDiff=null, vAdjList=null, vRecalc=null, vUndo=null, vExpCsv=null, vStatusPill=null;
 
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
   function moldName(n){
@@ -1340,6 +1497,83 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     if(f==="t_cav"||f==="t_core"||/^z[0-5]$/.test(f))return "°C";
     if(f.endsWith("_pos"))return "mm";
     return "";
+  }
+  /* v464: Parameter labels & units strictly matching the upper parameter table */
+  var RECORD_FIELD_LABELS={
+    cool:"冷卻時間",bp:"面板背壓",t_cav:"母模溫度",t_core:"公模溫度",
+    z0:"Zone0 料溫",z1:"Zone1 料溫",z2:"Zone2 料溫",z3:"Zone3 料溫",z4:"Zone4 料溫",z5:"Zone5 料溫",
+    vp_p:"VP 射出壓力",p5_p:"P5 射出壓力",p4_p:"P4 射出壓力",p3_p:"P3 射出壓力",p2_p:"P2 射出壓力",p1_p:"P1 射出壓力",
+    vp_s:"VP 射出速度",p5_s:"P5 射出速度",p4_s:"P4 射出速度",p3_s:"P3 射出速度",p2_s:"P2 射出速度",p1_s:"P1 射出速度",
+    vp_pos:"VP 射出位置",p5_pos:"P5 射出位置",p4_pos:"P4 射出位置",p3_pos:"P3 射出位置",p2_pos:"P2 射出位置",p1_pos:"P1 射出位置",
+    h3_p:"H3 保壓壓力",h2_p:"H2 保壓壓力",h1_p:"H1 保壓壓力",
+    h3_s:"H3 保壓速度",h2_s:"H2 保壓速度",h1_s:"H1 保壓速度",
+    h3_t:"H3 保壓時間",h2_t:"H2 保壓時間",h1_t:"H1 保壓時間"
+  };
+  var RECORD_SEV_NAMES={L:"輕微",M:"中等",S:"嚴重"};
+  function recordFieldLabel(f,fallback){
+    return RECORD_FIELD_LABELS[f]||fallback||f;
+  }
+  function recordUnitForField(f,units,fallbackUnit){
+    var u=unitForField(f,units);
+    if(!u&&fallbackUnit&&fallbackUnit!=="—") u=fallbackUnit;
+    if(u==="°C") u="℃";
+    return (u&&u!=="—")?u:"";
+  }
+  function formatDeltaWithUnit(f,deltaVal,units,fallbackUnit){
+    var num=Number(deltaVal);
+    if(!Number.isFinite(num)||Math.abs(num)<1e-9) num=0;
+    var sign=num>0?"+":"";
+    var numStr=fmtCell(f,num,units);
+    var u=recordUnitForField(f,units,fallbackUnit);
+    if(!u) return "（"+sign+numStr+"）";
+    var sep=(u==="%"||u==="℃")?"":" ";
+    return "（"+sign+numStr+sep+u+"）";
+  }
+  function getDefectSummaryForSnapshot(sn){
+    if(!sn||sn.tableNo<=1) return "初始基準參數（無調整）";
+    try{
+      var eng=frame&&frame.contentWindow&&frame.contentWindow.__defectEngine;
+      var hist=eng&&eng.state&&Array.isArray(eng.state.history)?eng.state.history:null;
+      var defs=eng&&eng.DEFECTS?eng.DEFECTS:null;
+      if(hist){
+        var h=null;
+        for(var i=0;i<hist.length;i++){
+          if(hist[i]&&hist[i].tableNo===sn.tableNo){ h=hist[i]; break; }
+        }
+        if(h){
+          var hTitle=String(h.title||"");
+          if(hTitle.indexOf("過調修正")===0){
+            return hTitle;
+          }
+          if(h.defectsSnap&&typeof h.defectsSnap==="object"){
+            var keys=Object.keys(h.defectsSnap);
+            if(keys.length>0){
+              var parts=keys.map(function(k){
+                var sel=h.defectsSnap[k]||{};
+                var defObj=defs&&defs[k]?defs[k]:null;
+                var dName=defObj&&defObj.name?defObj.name:k;
+                var stLabel="";
+                if(defObj&&Array.isArray(defObj.subtypes)&&sel.subtype){
+                  for(var j=0;j<defObj.subtypes.length;j++){
+                    if(defObj.subtypes[j].code===sel.subtype){ stLabel=defObj.subtypes[j].label; break; }
+                  }
+                }
+                var sevName=RECORD_SEV_NAMES[sel.severity]||"";
+                var meta=[];
+                if(stLabel) meta.push(stLabel);
+                if(sevName) meta.push(sevName);
+                return meta.length?(dName+"（"+meta.join("・")+"）"):dName;
+              });
+              var summary=parts.join(" × ");
+              if(h.round&&h.round>=2) summary+="・第 "+h.round+" 次";
+              return summary;
+            }
+          }
+          if(hTitle) return hTitle;
+        }
+      }
+    }catch(_){}
+    return sn.title||"缺陷調模";
   }
   function fmtCell(f,v,units){
     if(v===null||v===undefined||Number.isNaN(v))return "—";
@@ -1413,17 +1647,11 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     if(lastSnapshots.length<1)return;
     postToFrame({type:"qte-export-csv"});
   }
-  function handleRecordExportJSON(){
-    if(lastSnapshots.length<1)return;
-    postToFrame({type:"qte-export-json"});
-  }
 
   function bindVersionBarListeners(){
     if(vBarListenersBound||!vBar)return;
-    vRestore.addEventListener("click",handleRestoreInit);
     if(vUndo) vUndo.addEventListener("click",handleRecordUndo);
     if(vExpCsv) vExpCsv.addEventListener("click",handleRecordExportCSV);
-    if(vExpJson) vExpJson.addEventListener("click",handleRecordExportJSON);
     vBar.querySelector("#btnApplyRecalc").addEventListener("click",handleApplyRecalc);
     vBar.querySelector("#btnDismissRecalc").addEventListener("click",function(){ vRecalc.hidden=true; syncInitParamBtn(); });
     vBarListenersBound=true;
@@ -1458,11 +1686,10 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
         +'<div class="cv-actions">'
           +'<button type="button" class="cv-act-btn" id="btnRecordUndo" disabled>↩ 上一輪</button>'
           +'<button type="button" class="cv-act-btn export-csv" id="btnRecordExportCSV" disabled>匯出 CSV</button>'
-          +'<button type="button" class="cv-act-btn export-json" id="btnRecordExportJSON" disabled>匯出 JSON</button>'
-          +'<button type="button" class="cv-act-btn" id="btnRestoreInit" disabled>恢復初始設定</button>'
         +'</div>'
       +'</div>'
       +'<div id="condVersionDiff" hidden></div>'
+      +'<div id="recordAdjustList" class="rec-adj-list" aria-label="各模調整明細"><div class="rec-adj-empty" data-state="uncalc">尚未計算（計算並確認缺陷後，將依序陳列各模調整內容）</div></div>'
       +'<div id="condRecalcNotice" role="status" hidden>'
         +'<span>上方初始條件已重新計算，未自動覆寫目前調模紀錄。</span>'
         +'<span style="display:inline-flex;gap:6px;flex-wrap:wrap">'
@@ -1472,10 +1699,9 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
       +'</div>';
     vList=vBar.querySelector("#condVersionList");
     vDiff=vBar.querySelector("#condVersionDiff");
-    vRestore=vBar.querySelector("#btnRestoreInit");
+    vAdjList=vBar.querySelector("#recordAdjustList");
     vUndo=vBar.querySelector("#btnRecordUndo");
     vExpCsv=vBar.querySelector("#btnRecordExportCSV");
-    vExpJson=vBar.querySelector("#btnRecordExportJSON");
     vRecalc=vBar.querySelector("#condRecalcNotice");
     vStatusPill=document.getElementById("recordStatusPill");
     barMounted=true;
@@ -1550,7 +1776,6 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     var dis=computeRestoreDisabled(forceUncalc);
     var initBtn=document.getElementById("btnInitParamTable");
     if(initBtn) initBtn.disabled=dis;
-    if(vRestore) vRestore.disabled=dis;
   }
 
   function mountMoldSelect(head){
@@ -1718,10 +1943,14 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     if(!lastSnapshots.length){
       vList.innerHTML='<span class="cv-empty">尚未計算（計算後建立初始／第一模）</span>';
       vDiff.hidden=true; vDiff.innerHTML="";
+      if(vAdjList){
+        vAdjList.dataset.moldCount="0";
+        vAdjList.dataset.adjustedCount="0";
+        vAdjList.innerHTML='<div class="rec-adj-empty" data-state="uncalc">尚未計算（計算並確認缺陷後，將依序陳列各模調整內容）</div>';
+      }
       syncInitParamBtn(false);
       if(vUndo) vUndo.disabled=true;
       if(vExpCsv) vExpCsv.disabled=true;
-      if(vExpJson) vExpJson.disabled=true;
       if(vStatusPill){ vStatusPill.textContent="尚未計算"; vStatusPill.className="record-status-pill"; }
       return;
     }
@@ -1743,26 +1972,75 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
       });
     });
 
-    var activeSnap=lastSnapshots.find(function(x){return x.tableNo===activeNo;})||lastSnapshots[n-1];
-    if(activeSnap&&activeSnap.tableNo>=2&&activeSnap.deltasFromPrev&&activeSnap.deltasFromPrev.length>0){
-      var u=activeSnap.units||{};
-      var chips=activeSnap.deltasFromPrev.map(function(d){
-        var sign=d.delta>0?"+":"";
-        return '<span class="cv-diff-chip">'+esc(d.label)+" "+esc(fmtCell(d.field,d.before,u))+"→"+esc(fmtCell(d.field,d.after,u))+" ("+sign+esc(fmtCell(d.field,d.delta,u))+esc(d.unit||"")+")</span>";
-      }).join("");
-      vDiff.innerHTML='<strong>'+esc(moldName(activeSnap.tableNo))+"</strong>（"+esc(activeSnap.title||"")+"）："+chips;
-      vDiff.hidden=false;
-    }else if(activeSnap&&activeSnap.tableNo>=2){
-      vDiff.innerHTML='<strong>'+esc(moldName(activeSnap.tableNo))+"</strong>：本輪無欄位變動";
-      vDiff.hidden=false;
-    }else{
-      vDiff.hidden=true; vDiff.innerHTML="";
+    /* v464: Replace single-mold #condVersionDiff with full chronological #recordAdjustList
+       showing Mold 1 baseline + every adjusted mold (第二模, 第三模, 第四模...) directly visible. */
+    vDiff.hidden=true;
+    vDiff.innerHTML="";
+    if(vAdjList){
+      var adjCount=0;
+      var rowsHtml="";
+      for(var r=0;r<n;r++){
+        var rSn=lastSnapshots[r];
+        var rActive=(rSn.tableNo===activeNo);
+        var rIsInit=(rSn.tableNo<=1);
+        var rCls="rec-adj-row"+(rIsInit?" is-init":" is-adjusted")+(rSn.isFinal?" is-final":"")+(rActive?" is-active":"");
+        var rMoldLbl=moldName(rSn.tableNo)+(rSn.isFinal?" ✅定案":"");
+        var rActiveTag=rActive?'<span class="rec-adj-active-tag">目前檢視</span>':"";
+        var rDefSummary=getDefectSummaryForSnapshot(rSn);
+        if(rIsInit){
+          var initNote=(n===1)?"初始基準參數（無調整；確認缺陷後於下方依序列出各模調整）":"初始基準參數（無調整）";
+          rowsHtml+='<div class="'+rCls+'" data-tno="'+rSn.tableNo+'" data-is-init="1">'
+            +'<div class="rec-adj-head">'
+              +'<span class="rec-adj-mold">'+esc(rMoldLbl)+'</span>'
+              +rActiveTag
+              +'<span class="rec-adj-defect">'+esc(initNote)+'</span>'
+            +'</div>'
+          +'</div>';
+        }else{
+          adjCount++;
+          var ru=rSn.units||{};
+          var deltas=Array.isArray(rSn.deltasFromPrev)?rSn.deltasFromPrev:[];
+          var itemsHtml="";
+          if(deltas.length>0){
+            itemsHtml=deltas.map(function(d){
+              var pLabel=recordFieldLabel(d.field,d.label);
+              var bStr=fmtCell(d.field,d.before,ru);
+              var aStr=fmtCell(d.field,d.after,ru);
+              var dStr=formatDeltaWithUnit(d.field,d.delta,ru,d.unit);
+              var dCls=Number(d.delta)<0?"rec-adj-delta neg":"rec-adj-delta";
+              return '<span class="rec-adj-chip" data-field="'+esc(d.field)+'">'
+                +esc(pLabel)+" "+esc(bStr)+"→"+esc(aStr)
+                +'<span class="'+dCls+'">'+esc(dStr)+'</span>'
+              +'</span>';
+            }).join("");
+          }else{
+            itemsHtml='<span class="rec-adj-none">本模無參數變動</span>';
+          }
+          rowsHtml+='<div class="'+rCls+'" data-tno="'+rSn.tableNo+'" data-is-init="0">'
+            +'<div class="rec-adj-head">'
+              +'<span class="rec-adj-mold">'+esc(rMoldLbl)+'</span>'
+              +rActiveTag
+              +'<span class="rec-adj-defect">'+esc(rDefSummary)+'</span>'
+            +'</div>'
+            +'<div class="rec-adj-items">'+itemsHtml+'</div>'
+          +'</div>';
+        }
+      }
+      vAdjList.dataset.moldCount=String(n);
+      vAdjList.dataset.adjustedCount=String(adjCount);
+      vAdjList.innerHTML=rowsHtml;
+      vAdjList.querySelectorAll(".rec-adj-row[data-tno]").forEach(function(row){
+        row.addEventListener("click",function(){
+          try{ if(window.getSelection&&String(window.getSelection()).length>0) return; }catch(_){}
+          var tno=Number(row.getAttribute("data-tno"));
+          if(tno) selectMold(tno);
+        });
+      });
     }
 
     syncInitParamBtn(false);
     if(vUndo) vUndo.disabled=(n<=1);
     if(vExpCsv) vExpCsv.disabled=(n<1);
-    if(vExpJson) vExpJson.disabled=(n<1);
     if(vStatusPill){
       if(lastFinished&&lastFinalTableNo){
         vStatusPill.textContent="✅ 已定案："+moldName(lastFinalTableNo);
@@ -1861,6 +2139,8 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     }
     if(d.type==="qte-defect-ready"){
       iframeReady=true;
+      removeIframeExportJsonBtn();
+      removeIframeRestoreInitBtn();
       upgradeUpperParamHeader();
       placeVersionBar();
       observeUpperCondCard();
@@ -1886,10 +2166,56 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
           :(latest&&latest.tableNo>1?("目前套用："+moldName(latest.tableNo)):""));
         applyToUpperCondCard(d.currentTable,d.units,upperBadge,!!d.finished,!!d.resetToUncalc,prevParams,d.resetToUncalc?0:(latest?latest.tableNo:0));
       }
+      removeIframeExportJsonBtn();
+      removeIframeRestoreInitBtn();
       placeVersionBar();
       renderVersionBar();
     }
   });
+  /* v464-r2: Remove tuning-record Export JSON button inside defect iframe (#finalCard)
+     via outer hook after iframe load so defectB64 remains byte-identical to v463. */
+  function removeIframeExportJsonBtn(){
+    try{
+      var fd=frame&&frame.contentDocument;
+      if(!fd) return;
+      var targetId="btnExport"+"JSON";
+      if(fd.head&&!fd.getElementById("v464HideExportJson")){
+        var st=fd.createElement("style");
+        st.id="v464HideExportJson";
+        st.textContent="#"+targetId+"{display:none!important;}";
+        fd.head.appendChild(st);
+      }
+      var btn=fd.getElementById(targetId);
+      if(btn&&btn.parentNode) btn.parentNode.removeChild(btn);
+      var targetLbl="匯出 "+"JSON";
+      fd.querySelectorAll("button").forEach(function(b){
+        var txt=(b.textContent||"").replace(/\s+/g," ").trim();
+        if(txt===targetLbl&&b.parentNode) b.parentNode.removeChild(b);
+      });
+    }catch(_){}
+  }
+  /* v465: Remove tuning-side Restore Init button inside defect iframe (#secOutput #btnResetAll)
+     via outer hook after iframe load so defectB64 remains byte-identical to v464. */
+  function removeIframeRestoreInitBtn(){
+    try{
+      var fd=frame&&frame.contentDocument;
+      if(!fd) return;
+      var targetId="btnReset"+"All";
+      if(fd.head&&!fd.getElementById("v465HideResetAll")){
+        var st=fd.createElement("style");
+        st.id="v465HideResetAll";
+        st.textContent="#"+targetId+"{display:none!important;}";
+        fd.head.appendChild(st);
+      }
+      var btn=fd.getElementById(targetId);
+      if(btn&&btn.parentNode) btn.parentNode.removeChild(btn);
+      var targetLbl="恢復"+"初始";
+      fd.querySelectorAll("button").forEach(function(b){
+        var txt=(b.textContent||"").replace(/\s+/g," ").trim();
+        if((txt===targetLbl||txt.indexOf(targetLbl)>=0)&&b.parentNode) b.parentNode.removeChild(b);
+      });
+    }catch(_){}
+  }
 
   async function loadDefectAlwaysOpen(){
     if(loaded)return;
@@ -1953,14 +2279,140 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
       span.classList.add("lab-split");
     });
   }
+  /* v463: Simplify #matInfo material-borrow display text only (no engine/donor changes).
+     Parses donor, L1/L2/L3 approximate flag, and optional melt-density donor from
+     the bootchunk-rendered <dt>/<dd> pair in #matInfo. Falls back safely without
+     deleting text if an unrecognized format ever appears. */
+  function isSameBorrowDonor(a,b){
+    if(!a||!b) return false;
+    var da=String(a).trim().toUpperCase();
+    var db=String(b).trim().toUpperCase();
+    if(!da||!db) return false;
+    if(da===db) return true;
+    if(db.length>da.length&&db.slice(db.length-da.length-1)===" "+da) return true;
+    if(da.length>db.length&&da.slice(da.length-db.length-1)===" "+db) return true;
+    return false;
+  }
+  function simplifyMaterialBorrowLabel(){
+    var dl=document.getElementById("matInfo");
+    if(!dl) return;
+    var dts=Array.prototype.slice.call(dl.querySelectorAll(":scope > dt"));
+    for(var i=0;i<dts.length;i++){
+      var dt=dts[i];
+      var dtText=(dt.textContent||"").trim();
+      if(dtText.indexOf("材料模擬")<0) continue;
+      var dd=dt.nextElementSibling;
+      if(!dd||dd.tagName!=="DD") continue;
+      if(dd.dataset.borrowSimplified) continue;
+      var raw=(dd.textContent||"").trim();
+      var m3=raw.match(/類似材料模擬（借用\s*([^，）]+?)\s*，\s*(L[123])(?:\s*約略素質)?\s*）/);
+      var rhoM=raw.match(/；\s*熔體密度借用\s*([^；]+?)\s*$/);
+      var rho=rhoM?rhoM[1].trim():"";
+      if(m3){
+        var donor=m3[1].trim();
+        var tier=m3[2];
+        var isL3=(tier==="L3")||(raw.indexOf("約略素質")>=0);
+        dt.textContent="材料借用";
+        dt.dataset.borrowRow="1";
+        dd.textContent="";
+        dd.dataset.borrowSimplified="ok";
+        dd.dataset.borrowMode=isL3?"l3":tier.toLowerCase();
+        dd.dataset.borrowDonor=donor;
+        dd.appendChild(document.createTextNode("借用 "+donor));
+        if(isL3){
+          var sp=document.createElement("span");
+          sp.className="borrow-l3-approx";
+          sp.style.color="#dc2626";
+          sp.style.fontWeight="700";
+          sp.textContent="（約略素質）";
+          dd.appendChild(sp);
+        }
+        if(rho&&!isSameBorrowDonor(donor,rho)){
+          dd.appendChild(document.createTextNode("；熔體密度借用 "+rho));
+          dd.dataset.borrowRhoDonor=rho;
+        }
+      }else if(/^材料三級借用全覆蓋/.test(raw)){
+        var proxyM=raw.match(/為\s*([^\s；，）]+)\s*代理代入/);
+        if(proxyM){
+          var pDonor=proxyM[1].trim();
+          dt.textContent="材料借用";
+          dt.dataset.borrowRow="1";
+          dd.textContent="";
+          dd.dataset.borrowSimplified="ok";
+          dd.dataset.borrowMode="proxy";
+          dd.dataset.borrowDonor=pDonor;
+          dd.appendChild(document.createTextNode("借用 "+pDonor));
+          if(rho&&!isSameBorrowDonor(pDonor,rho)){
+            dd.appendChild(document.createTextNode("；熔體密度借用 "+rho));
+            dd.dataset.borrowRhoDonor=rho;
+          }
+        }else if(rho){
+          dt.textContent="材料借用";
+          dt.dataset.borrowRow="1";
+          dd.textContent="熔體密度借用 "+rho;
+          dd.dataset.borrowSimplified="ok";
+          dd.dataset.borrowMode="rho-only";
+          dd.dataset.borrowRhoDonor=rho;
+        }else{
+          if(dt.parentNode) dt.parentNode.removeChild(dt);
+          if(dd.parentNode) dd.parentNode.removeChild(dd);
+          dl.dataset.borrowSimplified="none";
+        }
+      }else{
+        /* Fallback: keep borrow text visible so no info is lost */
+        dt.textContent="材料借用";
+        dt.dataset.borrowRow="1";
+        dd.dataset.borrowSimplified="fallback";
+        dd.dataset.borrowMode="fallback";
+        if(raw.indexOf("借用")<0){
+          dd.textContent="借用（"+raw+"）";
+        }
+      }
+    }
+  }
+  /* v463: Remove #absTeLockNote (yellow ABS/low-HDT Te-lock text under 咬花/噴漆),
+     #clampPhysicsCard (Tier 2 physics clamping 4-box card), and #clampDivergenceBar
+     (Tier 2 thick-wall screening divergence note) from DOM so no empty box remains;
+     calculation logic and #clampWarnBar screening warning stay intact. */
+  function removeAbsTeLockNote(){
+    var el=document.getElementById("absTeLockNote");
+    if(el&&el.parentNode) el.parentNode.removeChild(el);
+  }
+  function removeClampPhysicsCard(){
+    var el=document.getElementById("clampPhysicsCard");
+    if(el&&el.parentNode) el.parentNode.removeChild(el);
+  }
+  function removeClampDivergenceBar(){
+    var el=document.getElementById("clampDivergenceBar");
+    if(el&&el.parentNode) el.parentNode.removeChild(el);
+  }
+  function bindBorrowLabelListener(){
+    var gs=document.getElementById("gradeSel");
+    if(gs&&!gs.dataset.borrowListenerBound){
+      gs.dataset.borrowListenerBound="1";
+      gs.addEventListener("change",simplifyMaterialBorrowLabel);
+    }
+  }
   var bannerMo=null;
   (function watchMoldTempTeBanner(){
     removeMoldTempTeBanner();
+    removeAbsTeLockNote();
+    removeClampPhysicsCard();
+    removeClampDivergenceBar();
     removeCondLeds();
     alignUnitLabels();
+    simplifyMaterialBorrowLabel();
     var wrap=document.querySelector(".wrap");
     if(!wrap||typeof MutationObserver==="undefined") return;
-    bannerMo=new MutationObserver(function(){ removeMoldTempTeBanner(); removeCondLeds(); alignUnitLabels(); });
+    bannerMo=new MutationObserver(function(){
+      removeMoldTempTeBanner();
+      removeAbsTeLockNote();
+      removeClampPhysicsCard();
+      removeClampDivergenceBar();
+      removeCondLeds();
+      alignUnitLabels();
+      simplifyMaterialBorrowLabel();
+    });
     bannerMo.observe(wrap,{childList:true,subtree:true});
   })();
 
@@ -1983,8 +2435,13 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
   function onBootDone(){
     if(earlyHeaderMo){ earlyHeaderMo.disconnect(); earlyHeaderMo=null; }
     removeMoldTempTeBanner();
+    removeAbsTeLockNote();
+    removeClampPhysicsCard();
+    removeClampDivergenceBar();
     removeCondLeds();
     alignUnitLabels();
+    bindBorrowLabelListener();
+    simplifyMaterialBorrowLabel();
     removeFinishDefaultNote();
     upgradeUpperParamHeader(true);
     mountVersionBar();
@@ -2022,6 +2479,10 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
         initBtnDisabled:!!(document.getElementById("btnInitParamTable")||{}).disabled,
         orangeBlockCount:document.querySelectorAll("#pageCalc .cond-card .hv.defect-updated").length,
         unitLabelSplitCount:document.querySelectorAll("#pageCalc .cond-card .hlab > span.lab-split").length,
+        borrowLabelMode:(function(){var d=document.querySelector("#matInfo dd[data-borrow-simplified]");return d&&d.dataset?d.dataset.borrowMode:null;})(),
+        borrowLabelStatus:(function(){var d=document.querySelector("#matInfo dd[data-borrow-simplified]");if(d&&d.dataset)return d.dataset.borrowSimplified;var dl=document.getElementById("matInfo");return dl&&dl.dataset?dl.dataset.borrowSimplified:null;})(),
+        recordAdjustListMounted:!!document.getElementById("recordAdjustList"),
+        recordAdjustedRowCount:document.querySelectorAll("#recordAdjustList .rec-adj-row.is-adjusted").length,
         frameHeightPx:lastFrameHeight
       };
     }
