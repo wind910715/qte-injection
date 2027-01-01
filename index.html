@@ -5077,6 +5077,41 @@
   }
 }
 </style>
+<style id="v475QuickSearchHide">
+/* v475: Remove "快速搜尋" in plastic (#gradeBox) & machine (#machSelectPanel) panels.
+   Keep #gradeSearch, #machSearch, #gradeSearchRes, #machSearchRes in DOM (aria-hidden, display:none, 0x0)
+   so bootchunk JS (buildMachOptions / listeners) and v473 setupCollapsibleSelectPanels never throw. */
+#pageCalc .inputs #gradeBox > label.f:has(#gradeSearch),
+#pageCalc .inputs #machSelectPanel > label.f:has(#machSearch),
+#pageCalc .inputs #machBody > label.f:has(#machSearch),
+#pageCalc .inputs label.f.v475-qs-hidden,
+#pageCalc .inputs #gradeSearch,
+#pageCalc .inputs #machSearch,
+#pageCalc .inputs #gradeSearchRes,
+#pageCalc .inputs #machSearchRes,
+#gradeBox > label.f:has(#gradeSearch),
+#machSelectPanel > label.f:has(#machSearch),
+#machBody > label.f:has(#machSearch),
+label.f.v475-qs-hidden,
+#gradeSearch,
+#machSearch,
+#gradeSearchRes,
+#machSearchRes {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: 0 !important;
+  max-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+</style>
 </head>
 <body>
 <div id="pwGate" style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#0f172a;">
@@ -9294,6 +9329,66 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     isInputsCollapsed: function(){ return state.inputCollapsed; },
     getState: function(){ return Object.assign({}, state); }
   };
+})();
+</script>
+<script id="v475QuickSearchHideScript">
+(function(){
+  "use strict";
+  var IDS = [
+    { input: "gradeSearch", res: "gradeSearchRes" },
+    { input: "machSearch", res: "machSearchRes" }
+  ];
+
+  function hideNode(el){
+    if(!el) return;
+    if(!el.classList.contains("v475-qs-hidden")) el.classList.add("v475-qs-hidden");
+    if(el.getAttribute("aria-hidden") !== "true") el.setAttribute("aria-hidden", "true");
+    if(!el.hasAttribute("hidden")) el.setAttribute("hidden", "");
+  }
+
+  function applyQuickSearchHide(){
+    var found = 0;
+    for(var i = 0; i < IDS.length; i++){
+      var inp = document.getElementById(IDS[i].input);
+      if(inp){
+        found++;
+        if(inp.value !== "") inp.value = "";
+        if(inp.getAttribute("tabindex") !== "-1") inp.setAttribute("tabindex", "-1");
+        hideNode(inp);
+        var lbl = inp.closest("label.f") || inp.closest("label");
+        if(lbl) hideNode(lbl);
+      }
+      var res = document.getElementById(IDS[i].res);
+      if(res){
+        found++;
+        if(res.innerHTML !== "") res.innerHTML = "";
+        hideNode(res);
+      }
+    }
+    return found;
+  }
+
+  function init(){
+    applyQuickSearchHide();
+    if(typeof MutationObserver !== "undefined"){
+      var mo = new MutationObserver(function(){
+        var found = applyQuickSearchHide();
+        if(window.__boot && window.__boot.done && found >= 4){
+          mo.disconnect();
+        }
+      });
+      var target = document.getElementById("pageCalc") || document.body || document.documentElement;
+      if(target) mo.observe(target, { childList: true, subtree: true });
+    }
+  }
+
+  document.addEventListener("qte-boot-done", applyQuickSearchHide);
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", init);
+  }else{
+    init();
+  }
+  window.__v475QuickSearchHide = { apply: applyQuickSearchHide };
 })();
 </script>
 </body>
