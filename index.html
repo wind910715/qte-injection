@@ -7809,7 +7809,11 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     machSelectCollapsed: false,
     lastGradeVal: "",
     lastMachVal: "",
-    overDefectByTable: {}
+    overDefectByTable: {},
+    repeatDefectByTable: {},
+    defectPickCollapsed: false,
+    pendingConfirmCollapse: false,
+    pendingConfirmSteps: 0
   };
 
   var isSyncingIframe = false;
@@ -7821,6 +7825,11 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
   var calcJumpTimer1 = 0;
   var calcJumpTimer2 = 0;
   var calcCollapseSeq = 0;
+  var confirmJumpSeq = 0;
+  var confirmJumpTimer1 = 0;
+  var confirmJumpTimer2 = 0;
+  var confirmFallbackTimer = 0;
+  var defectJumpTimer1 = 0;
   var iframeMo = null;
   var outerMo = null;
   var condHeadMo = null;
@@ -7947,6 +7956,71 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     "}",
     "@media (max-width:300px){",
       ".diag-2col{grid-template-columns:1fr!important;}",
+    "}",
+    /* v480: defect tab & selected card group-color mapping */
+    ".v471-tab-btn{position:relative!important;}",
+    ".v471-tab-btn.has-sel::after{content:\"\"!important;position:absolute!important;top:4px!important;right:4px!important;width:7px!important;height:7px!important;border-radius:50%!important;pointer-events:none!important;}",
+    ".v471-tab-btn[data-tab-idx=\"0\"]{background:rgba(56,189,248,0.08)!important;border-color:rgba(56,189,248,0.55)!important;color:#bae6fd!important;box-shadow:inset 0 3px 0 #38bdf8!important;}",
+    ".v471-tab-btn[data-tab-idx=\"0\"].is-active{background:#082f49!important;border-color:#38bdf8!important;color:#e0f2fe!important;box-shadow:inset 0 3px 0 #38bdf8,0 0 10px rgba(56,189,248,0.55)!important;}",
+    ".v471-tab-btn[data-tab-idx=\"0\"].has-sel{background:rgba(56,189,248,0.30)!important;border-color:#38bdf8!important;color:#e0f2fe!important;box-shadow:inset 0 3px 0 #38bdf8,0 0 10px rgba(56,189,248,0.62)!important;}",
+    ".v471-tab-btn[data-tab-idx=\"0\"].has-sel.is-active{background:#082f49!important;border-color:#38bdf8!important;color:#e0f2fe!important;box-shadow:inset 0 3px 0 #38bdf8,0 0 14px rgba(56,189,248,0.78)!important;}",
+    ".v471-tab-btn[data-tab-idx=\"0\"].has-sel::after{background:#38bdf8!important;box-shadow:0 0 6px #38bdf8!important;}",
+    ".v471-tab-btn[data-tab-idx=\"1\"]{background:rgba(251,146,60,0.08)!important;border-color:rgba(251,146,60,0.55)!important;color:#fed7aa!important;box-shadow:inset 0 3px 0 #fb923c!important;}",
+    ".v471-tab-btn[data-tab-idx=\"1\"].is-active{background:#431407!important;border-color:#fb923c!important;color:#ffedd5!important;box-shadow:inset 0 3px 0 #fb923c,0 0 10px rgba(251,146,60,0.55)!important;}",
+    ".v471-tab-btn[data-tab-idx=\"1\"].has-sel{background:rgba(251,146,60,0.30)!important;border-color:#fb923c!important;color:#ffedd5!important;box-shadow:inset 0 3px 0 #fb923c,0 0 10px rgba(251,146,60,0.62)!important;}",
+    ".v471-tab-btn[data-tab-idx=\"1\"].has-sel.is-active{background:#431407!important;border-color:#fb923c!important;color:#ffedd5!important;box-shadow:inset 0 3px 0 #fb923c,0 0 14px rgba(251,146,60,0.78)!important;}",
+    ".v471-tab-btn[data-tab-idx=\"1\"].has-sel::after{background:#fb923c!important;box-shadow:0 0 6px #fb923c!important;}",
+    ".v471-tab-btn[data-tab-idx=\"2\"]{background:rgba(248,113,113,0.08)!important;border-color:rgba(248,113,113,0.55)!important;color:#fecaca!important;box-shadow:inset 0 3px 0 #f87171!important;}",
+    ".v471-tab-btn[data-tab-idx=\"2\"].is-active{background:#450a0a!important;border-color:#f87171!important;color:#fee2e2!important;box-shadow:inset 0 3px 0 #f87171,0 0 10px rgba(248,113,113,0.55)!important;}",
+    ".v471-tab-btn[data-tab-idx=\"2\"].has-sel{background:rgba(248,113,113,0.30)!important;border-color:#f87171!important;color:#fee2e2!important;box-shadow:inset 0 3px 0 #f87171,0 0 10px rgba(248,113,113,0.62)!important;}",
+    ".v471-tab-btn[data-tab-idx=\"2\"].has-sel.is-active{background:#450a0a!important;border-color:#f87171!important;color:#fee2e2!important;box-shadow:inset 0 3px 0 #f87171,0 0 14px rgba(248,113,113,0.78)!important;}",
+    ".v471-tab-btn[data-tab-idx=\"2\"].has-sel::after{background:#f87171!important;box-shadow:0 0 6px #f87171!important;}",
+    ".v471-tab-btn[data-tab-idx=\"3\"]{background:rgba(52,211,153,0.08)!important;border-color:rgba(52,211,153,0.55)!important;color:#a7f3d0!important;box-shadow:inset 0 3px 0 #34d399!important;}",
+    ".v471-tab-btn[data-tab-idx=\"3\"].is-active{background:#022c22!important;border-color:#34d399!important;color:#d1fae5!important;box-shadow:inset 0 3px 0 #34d399,0 0 10px rgba(52,211,153,0.55)!important;}",
+    ".v471-tab-btn[data-tab-idx=\"3\"].has-sel{background:rgba(52,211,153,0.30)!important;border-color:#34d399!important;color:#d1fae5!important;box-shadow:inset 0 3px 0 #34d399,0 0 10px rgba(52,211,153,0.62)!important;}",
+    ".v471-tab-btn[data-tab-idx=\"3\"].has-sel.is-active{background:#022c22!important;border-color:#34d399!important;color:#d1fae5!important;box-shadow:inset 0 3px 0 #34d399,0 0 14px rgba(52,211,153,0.78)!important;}",
+    ".v471-tab-btn[data-tab-idx=\"3\"].has-sel::after{background:#34d399!important;box-shadow:0 0 6px #34d399!important;}",
+    ".group-box.g1 .defect-card.selected{background:linear-gradient(180deg,#0c2d48 0%,#082f49 100%)!important;background-color:#082f49!important;border-color:#38bdf8!important;border-left-color:#38bdf8!important;box-shadow:inset 0 1px 0 rgba(56,189,248,0.42),0 0 0 1px rgba(56,189,248,0.55),0 0 12px rgba(56,189,248,0.35)!important;}",
+    ".group-box.g1 .defect-card.selected .defect-name{color:#e0f2fe!important;text-shadow:none!important;}",
+    ".group-box.g1 .defect-card.selected .defect-chk{background:#38bdf8!important;border-color:#38bdf8!important;color:#03101c!important;}",
+    ".group-box.g2 .defect-card.selected{background:linear-gradient(180deg,#4a1d0b 0%,#2d1006 100%)!important;background-color:#431407!important;border-color:#fb923c!important;border-left-color:#fb923c!important;box-shadow:inset 0 1px 0 rgba(251,146,60,0.42),0 0 0 1px rgba(251,146,60,0.55),0 0 12px rgba(251,146,60,0.35)!important;}",
+    ".group-box.g2 .defect-card.selected .defect-name{color:#ffedd5!important;text-shadow:none!important;}",
+    ".group-box.g2 .defect-card.selected .defect-chk{background:#fb923c!important;border-color:#fb923c!important;color:#03101c!important;}",
+    ".group-box.g3 .defect-card.selected{background:linear-gradient(180deg,#4c1111 0%,#2e0808 100%)!important;background-color:#450a0a!important;border-color:#f87171!important;border-left-color:#f87171!important;box-shadow:inset 0 1px 0 rgba(248,113,113,0.42),0 0 0 1px rgba(248,113,113,0.55),0 0 12px rgba(248,113,113,0.35)!important;}",
+    ".group-box.g3 .defect-card.selected .defect-name{color:#fee2e2!important;text-shadow:none!important;}",
+    ".group-box.g3 .defect-card.selected .defect-chk{background:#f87171!important;border-color:#f87171!important;color:#03101c!important;}",
+    ".group-box.g4 .defect-card.selected{background:linear-gradient(180deg,#064e3b 0%,#022c22 100%)!important;background-color:#022c22!important;border-color:#34d399!important;border-left-color:#34d399!important;box-shadow:inset 0 1px 0 rgba(52,211,153,0.42),0 0 0 1px rgba(52,211,153,0.55),0 0 12px rgba(52,211,153,0.35)!important;}",
+    ".group-box.g4 .defect-card.selected .defect-name{color:#d1fae5!important;text-shadow:none!important;}",
+    ".group-box.g4 .defect-card.selected .defect-chk{background:#34d399!important;border-color:#34d399!important;color:#03101c!important;}",
+    /* v480r2: picker collapse + composite repeat picker */
+    "#secDefect > .shell-hd{cursor:pointer!important;}",
+    "#secDefect > .shell-hd > .row-wrap{display:flex!important;align-items:center!important;gap:6px!important;flex-wrap:nowrap!important;margin-left:auto!important;}",
+    "#secDefect > .shell-hd > .row-wrap > .v468-dot{display:none!important;}",
+    "#secDefect > .shell-hd > .row-wrap .btn{padding:5px 8px!important;font-size:12px!important;}",
+    "#v480PickToggle{white-space:nowrap!important;border-color:rgba(56,189,248,0.55)!important;color:#bae6fd!important;background:rgba(8,47,73,0.55)!important;transition:none!important;}",
+    "#v480PickToggle:hover{border-color:#38bdf8!important;color:#e0f2fe!important;background:rgba(12,74,110,0.72)!important;}",
+    "#secDefect.v480-pick-collapsed{padding:10px 14px!important;}",
+    "#secDefect.v480-pick-collapsed > .shell-hd{min-height:48px!important;margin-bottom:0!important;padding-bottom:0!important;border-bottom:0!important;align-items:center!important;}",
+    "#secDefect.v480-pick-collapsed > #v471DefectTabBar,",
+    "#secDefect.v480-pick-collapsed > #defectGroupGrid,",
+    "#secDefect.v480-pick-collapsed > #selDetailList,",
+    "#secDefect.v480-pick-collapsed > .confirm-bar,",
+    "#secDefect.v480-pick-collapsed #btnClearSel{display:none!important;}",
+    "#v480RepeatDrawer{margin-top:10px!important;padding:11px 12px!important;border-radius:10px!important;border:1px solid rgba(248,113,113,0.72)!important;background:rgba(69,10,10,0.42)!important;box-sizing:border-box!important;}",
+    "#v480RepeatDrawer.hidden{display:none!important;}",
+    "#v480RepeatDrawer .v480-repeat-drawer-title{font-size:13px!important;font-weight:800!important;color:#fecaca!important;margin-bottom:8px!important;text-shadow:none!important;}",
+    "#v480RepeatOptions.v480-repeat-composite-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;width:100%!important;}",
+    ".v480-repeat-defect-btn{width:100%!important;min-height:42px!important;padding:8px 10px!important;border-radius:8px!important;border:1.5px solid #f87171!important;background:linear-gradient(180deg,rgba(153,27,27,0.52) 0%,rgba(69,10,10,0.78) 100%)!important;color:#fee2e2!important;font-size:13px!important;font-weight:700!important;line-height:1.3!important;text-align:center!important;cursor:pointer!important;text-shadow:none!important;transition:none!important;}",
+    ".v480-repeat-defect-btn:hover{border-color:#fca5a5!important;background:linear-gradient(180deg,rgba(185,28,28,0.68) 0%,rgba(127,29,29,0.86) 100%)!important;color:#ffffff!important;}",
+    "@media (max-width:460px){",
+      "#secDefect:not(.v480-pick-collapsed) > .shell-hd > .row-wrap{flex-direction:column!important;align-items:stretch!important;gap:4px!important;}",
+      "#secDefect:not(.v480-pick-collapsed) #v480PickToggle,#secDefect:not(.v480-pick-collapsed) #btnClearSel{padding:5px 8px!important;font-size:11.5px!important;}",
+      "#secDefect.v480-pick-collapsed > .shell-hd{min-height:44px!important;align-items:center!important;}",
+      "#secDefect.v480-pick-collapsed > .shell-hd > .shell-title{min-height:0!important;align-content:center!important;gap:2px 6px!important;}",
+      "#secDefect.v480-pick-collapsed > .shell-hd > .shell-title > #modeBadge{display:none!important;}",
+      "#secDefect.v480-pick-collapsed > .shell-hd > .row-wrap{align-self:center!important;}",
+      "#secDefect.v480-pick-collapsed #v480PickToggle{padding:5px 8px!important;font-size:11.5px!important;}",
+      "#v480RepeatOptions.v480-repeat-composite-grid{grid-template-columns:1fr!important;}",
     "}"
   ].join("\n");
 
@@ -8008,6 +8082,7 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
       if(!tab) return;
       cancelPendingCalcCollapse();
       cancelPendingResetScroll();
+      cancelPendingSecOutputJump();
     }, true);
   }
 
@@ -8146,6 +8221,19 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
       initParamBtn.dataset.v473OverClearBound = "1";
       initParamBtn.addEventListener("click", function(){
         state.overDefectByTable = {};
+        state.repeatDefectByTable = {};
+        state.pendingConfirmCollapse = false;
+        cancelPendingSecOutputJump();
+        try{
+          var rfI = document.getElementById("defectFrame");
+          var rfdI = rfI && (rfI.contentDocument || (rfI.contentWindow && rfI.contentWindow.document));
+          if(rfdI){
+            setDefectPickCollapsed(rfdI, false);
+            var rdrI = rfdI.getElementById("v480RepeatDrawer");
+            if(rdrI) rdrI.classList.add("hidden");
+          }else{ state.defectPickCollapsed = false; }
+        }catch(_){ state.defectPickCollapsed = false; }
+        scheduleHeightSync();
       }, true);
     }
 
@@ -8160,6 +8248,18 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
         if(mobileJumpTimer){ clearTimeout(mobileJumpTimer); mobileJumpTimer = 0; }
         state.userManualOpen = false;
         state.overDefectByTable = {};
+        state.repeatDefectByTable = {};
+        state.pendingConfirmCollapse = false;
+        cancelPendingSecOutputJump();
+        try{
+          var rf0 = document.getElementById("defectFrame");
+          var rfd0 = rf0 && (rf0.contentDocument || (rf0.contentWindow && rf0.contentWindow.document));
+          if(rfd0){
+            setDefectPickCollapsed(rfd0, false);
+            var rdr0 = rfd0.getElementById("v480RepeatDrawer");
+            if(rdr0) rdr0.classList.add("hidden");
+          }else{ state.defectPickCollapsed = false; }
+        }catch(_){ state.defectPickCollapsed = false; }
         setInputCollapsed(false, { manual: false });
         state.lastGradeVal = "";
         state.lastMachVal = "";
@@ -8288,6 +8388,7 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
         try{
           isSyncingIframe = true;
           applyDefectTabVisibility(fd, eng);
+          syncDefectPickToggleUI(fd);
           syncIframeConfirmBtn(fd);
           syncIframeOutputSection(fd, eng);
         }finally{
@@ -8461,6 +8562,10 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
       if(overPicked && defectStr.indexOf("過多修正") < 0){
         defectStr = defectStr ? (defectStr + "・過多修正：" + overPicked) : ("過多修正：" + overPicked);
       }
+      var repPicked = state.repeatDefectByTable[curMoldNo];
+      if(repPicked && defectStr.indexOf("仍有問題") < 0){
+        defectStr = defectStr ? (defectStr + "・仍有問題：" + repPicked) : ("仍有問題：" + repPicked);
+      }
       var mergedText = defectStr ? (moldStr + "　" + defectStr) : moldStr;
 
       var lineEl = outSum.querySelector(":scope > .v471-mold-defect-line");
@@ -8584,6 +8689,16 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
         }
       }
     }
+    /* v480r2: keep #v480RepeatDrawer clean when <=1 defect, hidden output, or hard-stopped */
+    var repDr = fd.getElementById("v480RepeatDrawer");
+    if(repDr){
+      var repBtnEl = fd.getElementById("btnActRepeat");
+      if(selKeysNow.length !== 2 || secOut.classList.contains("hidden") || (repBtnEl && repBtnEl.disabled)){
+        repDr.classList.add("hidden");
+      }else if(!repDr.classList.contains("hidden")){
+        syncRepeatDrawerComposite(fd, eng);
+      }
+    }
   }
 
   /* v473 Task 7: Single defect -> direct half-step rollback (no drawer);
@@ -8675,6 +8790,234 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     }
   }
 
+  /* v480r2 Feature A: Defect picker collapse toggle + confirm scroll to #secOutput */
+  function ensureDefectPickToggle(fd){
+    var sec = fd.getElementById("secDefect");
+    if(!sec) return null;
+    var hd = sec.querySelector(":scope > .shell-hd");
+    if(!hd) return null;
+    var rw = hd.querySelector(":scope > .row-wrap");
+    if(!rw){
+      rw = fd.createElement("div");
+      rw.className = "row-wrap";
+      hd.appendChild(rw);
+    }
+    var btn = fd.getElementById("v480PickToggle");
+    if(!btn){
+      btn = fd.createElement("button");
+      btn.type = "button";
+      btn.id = "v480PickToggle";
+      btn.className = "btn";
+      btn.addEventListener("click", function(ev){
+        ev.preventDefault();
+        ev.stopPropagation();
+        cancelPendingSecOutputJump();
+        setDefectPickCollapsed(fd, !state.defectPickCollapsed);
+        syncIframeHeight();
+        setTimeout(syncIframeHeight, 30);
+      });
+      rw.appendChild(btn);
+    }
+    if(!hd.dataset.v480PickHdBound){
+      hd.dataset.v480PickHdBound = "1";
+      hd.addEventListener("click", function(ev){
+        if(ev.target && ev.target.closest && ev.target.closest("#btnClearSel, #v480PickToggle")) return;
+        cancelPendingSecOutputJump();
+        setDefectPickCollapsed(fd, !state.defectPickCollapsed);
+        syncIframeHeight();
+        setTimeout(syncIframeHeight, 30);
+      });
+    }
+    syncDefectPickToggleUI(fd);
+    return btn;
+  }
+
+  function syncDefectPickToggleUI(fd){
+    var sec = fd.getElementById("secDefect");
+    var collapsed = !!state.defectPickCollapsed;
+    if(sec) setClass(sec, "v480-pick-collapsed", collapsed);
+    var btn = fd.getElementById("v480PickToggle");
+    if(btn){
+      var wantText = collapsed ? "展開勾選 ▾" : "收合勾選 ▴";
+      if(btn.textContent !== wantText) btn.textContent = wantText;
+      var wantAria = collapsed ? "false" : "true";
+      if(btn.getAttribute("aria-expanded") !== wantAria) btn.setAttribute("aria-expanded", wantAria);
+    }
+  }
+
+  function setDefectPickCollapsed(fd, next){
+    state.defectPickCollapsed = !!next;
+    if(fd) syncDefectPickToggleUI(fd);
+  }
+
+  function cancelPendingSecOutputJump(){
+    confirmJumpSeq++;
+    if(confirmJumpTimer1){ clearTimeout(confirmJumpTimer1); confirmJumpTimer1 = 0; }
+    if(confirmJumpTimer2){ clearTimeout(confirmJumpTimer2); confirmJumpTimer2 = 0; }
+    if(confirmFallbackTimer){ clearTimeout(confirmFallbackTimer); confirmFallbackTimer = 0; }
+    if(defectJumpTimer1){ clearTimeout(defectJumpTimer1); defectJumpTimer1 = 0; }
+  }
+
+  function jumpToIframeSection(secId){
+    if(!isPageCalcVisible()) return;
+    var frame = document.getElementById("defectFrame");
+    if(!frame) return;
+    var fd = frame.contentDocument || (frame.contentWindow && frame.contentWindow.document);
+    if(!fd) return;
+    var sec = fd.getElementById(secId);
+    if(!sec || sec.classList.contains("hidden")) return;
+    var frameRect = frame.getBoundingClientRect();
+    var secRect = sec.getBoundingClientRect();
+    var secAbsTop = frameRect.top + (frame.clientTop || 0) + secRect.top + window.scrollY;
+    var y = Math.max(0, Math.round(secAbsTop - getStickyHeaderHeight() - 8));
+    try{ window.scrollTo({ top: y, left: 0, behavior: "instant" }); }
+    catch(_){ window.scrollTo(0, y); }
+  }
+
+  function scheduleSecOutputJump(){
+    cancelPendingSecOutputJump();
+    var mySeq = confirmJumpSeq;
+    requestAnimationFrame(function(){
+      if(mySeq !== confirmJumpSeq) return;
+      syncIframeHeight();
+      jumpToIframeSection("secOutput");
+    });
+    confirmJumpTimer1 = setTimeout(function(){
+      confirmJumpTimer1 = 0;
+      if(mySeq !== confirmJumpSeq) return;
+      syncIframeHeight();
+      jumpToIframeSection("secOutput");
+    }, 80);
+    confirmJumpTimer2 = setTimeout(function(){
+      confirmJumpTimer2 = 0;
+      if(mySeq !== confirmJumpSeq) return;
+      syncIframeHeight();
+      jumpToIframeSection("secOutput");
+    }, 220);
+  }
+
+  function applyConfirmCollapseAndJump(){
+    try{
+      var frame = document.getElementById("defectFrame");
+      if(!frame) return;
+      var fd = frame.contentDocument || (frame.contentWindow && frame.contentWindow.document);
+      if(!fd) return;
+      var secOut = fd.getElementById("secOutput");
+      if(!secOut || secOut.classList.contains("hidden")) return;
+      var repDr = fd.getElementById("v480RepeatDrawer");
+      if(repDr) repDr.classList.add("hidden");
+      setDefectPickCollapsed(fd, true);
+      syncIframeHeight();
+      scheduleSecOutputJump();
+    }catch(_){}
+  }
+
+  /* v480r2 Feature B: Composite repeat defect picker drawer (#v480RepeatDrawer) */
+  function ensureRepeatDrawer(fd){
+    var secOut = fd.getElementById("secOutput");
+    if(!secOut) return null;
+    var drawer = fd.getElementById("v480RepeatDrawer");
+    if(!drawer){
+      drawer = fd.createElement("div");
+      drawer.id = "v480RepeatDrawer";
+      drawer.className = "hidden";
+      var title = fd.createElement("div");
+      title.className = "v480-repeat-drawer-title";
+      title.textContent = "🔁 請選擇哪一個問題點仍有問題：";
+      var opts = fd.createElement("div");
+      opts.id = "v480RepeatOptions";
+      opts.className = "v480-repeat-composite-grid";
+      drawer.appendChild(title);
+      drawer.appendChild(opts);
+      var grid = secOut.querySelector(".action4-grid");
+      if(grid && grid.parentNode){
+        grid.parentNode.insertBefore(drawer, grid.nextSibling);
+      }else{
+        secOut.appendChild(drawer);
+      }
+    }
+    return drawer;
+  }
+
+  function syncRepeatDrawerComposite(fd, eng){
+    var drawer = ensureRepeatDrawer(fd);
+    if(!drawer || !eng || !eng.state) return;
+    var optBox = fd.getElementById("v480RepeatOptions");
+    if(!optBox) return;
+    var selKeys = Object.keys(eng.state.selectedDefects || {});
+    if(selKeys.length !== 2) return;
+    var sig = selKeys.join("|");
+    if(optBox.dataset.v480RepSig === sig && optBox.querySelectorAll(".v480-repeat-defect-btn").length === 2){
+      return;
+    }
+    optBox.dataset.v480RepSig = sig;
+    optBox.innerHTML = "";
+    for(var i = 0; i < selKeys.length; i++){
+      (function(k){
+        var dName = (eng.DEFECTS && eng.DEFECTS[k]) ? eng.DEFECTS[k].name : k;
+        var btn = fd.createElement("button");
+        btn.type = "button";
+        btn.className = "btn v480-repeat-defect-btn";
+        btn.setAttribute("data-v480-rep-def", k);
+        btn.textContent = "🔁 " + dName;
+        btn.addEventListener("click", function(ev){
+          ev.preventDefault();
+          ev.stopPropagation();
+          runRepeatForDefect(fd, eng, k);
+        });
+        optBox.appendChild(btn);
+      })(selKeys[i]);
+    }
+  }
+
+  function runRepeatForDefect(fd, eng, pickedKey){
+    if(!eng || !eng.state || !eng.v2State || typeof eng.runRound !== "function") return;
+    var st = eng.state;
+    var origSel = st.selectedDefects;
+    if(!origSel || !origSel[pickedKey]) return;
+    var origSig = eng.v2State.lastDefectSig || "";
+    var pipeIdx = origSig.indexOf("|");
+    var suffix = pipeIdx >= 0 ? origSig.slice(pipeIdx) : "|";
+    var pickedObj = JSON.parse(JSON.stringify(origSel[pickedKey]));
+    var singleSel = {};
+    singleSel[pickedKey] = pickedObj;
+    var singleSig = pickedKey + ":" + pickedObj.subtype + ":" + pickedObj.severity + suffix;
+    var prevSteps = Number(st.totalSteps || 0);
+    var prevHistLen = st.history ? st.history.length : 0;
+    var dName = (eng.DEFECTS && eng.DEFECTS[pickedKey]) ? eng.DEFECTS[pickedKey].name : pickedKey;
+
+    try{
+      st.selectedDefects = singleSel;
+      eng.v2State.lastDefectSig = singleSig;
+      eng.runRound(true);
+    }finally{
+      st.selectedDefects = origSel;
+      eng.v2State.lastDefectSig = origSig;
+    }
+
+    if(st.history && st.history.length > prevHistLen){
+      var lh = st.history[st.history.length - 1];
+      if(lh && lh.prevMeta){
+        lh.prevMeta.lastDefectSig = origSig;
+      }
+    }
+    var added = Number(st.totalSteps || 0) > prevSteps;
+    if(added && dName){
+      var tableNo = st.tableSnapshots && st.tableSnapshots.length ? st.tableSnapshots.length : (st.totalSteps + 1);
+      state.repeatDefectByTable[tableNo] = dName;
+    }
+    var drawer = fd.getElementById("v480RepeatDrawer");
+    if(drawer) drawer.classList.add("hidden");
+    try{
+      syncIframeOutputSection(fd, eng);
+    }catch(_){}
+    setTimeout(function(){
+      syncIframeHeight();
+      scheduleOrangeSync();
+      scheduleRecordRelabel();
+    }, 30);
+  }
+
   function getStickyHeaderHeight(){
     var hdr = document.querySelector("header.top");
     if(!hdr) return 0;
@@ -8740,6 +9083,7 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
         }
 
         syncIframeDefectTabs(fd, eng);
+        ensureDefectPickToggle(fd);
         syncIframeConfirmBtn(fd);
         syncIframeOutputSection(fd, eng);
       }finally{
@@ -8759,13 +9103,41 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
             return;
           };
         }
+        var secDefEl = fd.getElementById("secDefect");
+        if(secDefEl && !secDefEl.dataset.v480ScrollGuarded){
+          secDefEl.dataset.v480ScrollGuarded = "1";
+          secDefEl.scrollIntoView = function(){
+            return;
+          };
+        }
 
         /* Capture confirm button click for mobile auto-jump & #btnActOver for Task 7 direct single / composite defect picker */
         fd.addEventListener("click", function(ev){
+          var repBtn = ev.target && ev.target.closest ? ev.target.closest("#btnActRepeat") : null;
+          if(repBtn && !repBtn.disabled){
+            var engRep = fw && fw.__defectEngine;
+            var selRep = (engRep && engRep.state && engRep.state.selectedDefects) ? Object.keys(engRep.state.selectedDefects) : [];
+            if(selRep.length === 2){
+              ev.preventDefault();
+              ev.stopImmediatePropagation();
+              var ovDrClose = fd.getElementById("overDrawer");
+              if(ovDrClose) ovDrClose.classList.add("hidden");
+              var rDr = ensureRepeatDrawer(fd);
+              if(rDr){
+                var willOpenRep = rDr.classList.contains("hidden");
+                rDr.classList.toggle("hidden", !willOpenRep);
+                if(willOpenRep) syncRepeatDrawerComposite(fd, engRep);
+              }
+              setTimeout(syncIframeHeight, 30);
+              return;
+            }
+          }
           var overBtn = ev.target && ev.target.closest ? ev.target.closest("#btnActOver") : null;
           if(overBtn){
             var engNow = fw && fw.__defectEngine;
             var selNow = (engNow && engNow.state && engNow.state.selectedDefects) ? Object.keys(engNow.state.selectedDefects) : [];
+            var rDrClose = fd.getElementById("v480RepeatDrawer");
+            if(rDrClose) rDrClose.classList.add("hidden");
             if(selNow.length === 1){
               ev.preventDefault();
               ev.stopImmediatePropagation();
@@ -8785,15 +9157,44 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
               return;
             }
           }
+          var otherBtnIf = ev.target && ev.target.closest ? ev.target.closest("#btnActOther") : null;
+          if(otherBtnIf){
+            cancelPendingSecOutputJump();
+            var rDrO = fd.getElementById("v480RepeatDrawer");
+            if(rDrO) rDrO.classList.add("hidden");
+            setDefectPickCollapsed(fd, false);
+            syncIframeHeight();
+            var myDefSeq = confirmJumpSeq;
+            requestAnimationFrame(function(){
+              if(myDefSeq !== confirmJumpSeq) return;
+              syncIframeHeight();
+              jumpToIframeSection("secDefect");
+            });
+            defectJumpTimer1 = setTimeout(function(){
+              defectJumpTimer1 = 0;
+              if(myDefSeq !== confirmJumpSeq) return;
+              syncIframeHeight();
+              jumpToIframeSection("secDefect");
+            }, 80);
+          }
           var resetBtnIf = ev.target && ev.target.closest ? ev.target.closest("#btnResetAll") : null;
           if(resetBtnIf){
             state.overDefectByTable = {};
+            state.repeatDefectByTable = {};
+            state.pendingConfirmCollapse = false;
+            cancelPendingSecOutputJump();
+            var rDrR = fd.getElementById("v480RepeatDrawer");
+            if(rDrR) rDrR.classList.add("hidden");
+            setDefectPickCollapsed(fd, false);
+            setTimeout(syncIframeHeight, 30);
           }
           var undoBtnIf = ev.target && ev.target.closest ? ev.target.closest("#btnUndo") : null;
           if(undoBtnIf){
             var engU = fw && fw.__defectEngine;
             var curNo = (engU && engU.state && engU.state.tableSnapshots) ? engU.state.tableSnapshots.length : 0;
-            if(curNo > 1) delete state.overDefectByTable[curNo];
+            if(curNo > 1){ delete state.overDefectByTable[curNo]; delete state.repeatDefectByTable[curNo]; }
+            var rDrU = fd.getElementById("v480RepeatDrawer");
+            if(rDrU) rDrU.classList.add("hidden");
           }
           var subOrSev = ev.target && ev.target.closest ? ev.target.closest(".sub-btn, .sev-btn") : null;
           if(subOrSev){
@@ -8801,15 +9202,22 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
           }
           var t = ev.target && ev.target.closest ? ev.target.closest("#btnConfirmDefect") : null;
           if(t && !t.disabled && !t.classList.contains("is-confirm-locked")){
-            if(isMobileViewport()){
-              state.pendingMobileJump = true;
-              setTimeout(function(){
-                if(state.pendingMobileJump){
-                  state.pendingMobileJump = false;
-                  scheduleMobileParamJump();
-                }
-              }, 120);
-            }
+            var engC = fw && fw.__defectEngine;
+            state.pendingConfirmCollapse = true;
+            state.pendingConfirmSteps = Number((engC && engC.state && engC.state.totalSteps) || 0);
+            state.pendingMobileJump = false;
+            if(mobileJumpTimer){ clearTimeout(mobileJumpTimer); mobileJumpTimer = 0; }
+            if(confirmFallbackTimer){ clearTimeout(confirmFallbackTimer); confirmFallbackTimer = 0; }
+            confirmFallbackTimer = setTimeout(function(){
+              confirmFallbackTimer = 0;
+              if(!state.pendingConfirmCollapse) return;
+              var engCheck = fw && fw.__defectEngine;
+              var nowSteps = Number((engCheck && engCheck.state && engCheck.state.totalSteps) || 0);
+              state.pendingConfirmCollapse = false;
+              if(nowSteps > state.pendingConfirmSteps){
+                applyConfirmCollapseAndJump();
+              }
+            }, 150);
           }
           scheduleIframeSync(25);
         }, true);
@@ -8821,6 +9229,7 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
             try{
               isSyncingIframe = true;
               applyDefectTabVisibility(fd, eng);
+              syncDefectPickToggleUI(fd);
               syncIframeConfirmBtn(fd);
               syncIframeOutputSection(fd, eng);
             }finally{
@@ -9547,6 +9956,20 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
       var steps = Number(d.totalSteps || 0);
       var increased = steps > state.lastKnownSteps;
       state.lastKnownSteps = steps;
+      var wasConfirmCollapse = false;
+      var wasReset = (d.reason === "reset");
+      if(wasReset){
+        state.repeatDefectByTable = {};
+        state.pendingConfirmCollapse = false;
+        state.defectPickCollapsed = false;
+        cancelPendingSecOutputJump();
+      }else if(state.pendingConfirmCollapse && d.reason === "round" && (increased || steps > state.pendingConfirmSteps)){
+        state.pendingConfirmCollapse = false;
+        wasConfirmCollapse = true;
+        state.pendingMobileJump = false;
+        if(mobileJumpTimer){ clearTimeout(mobileJumpTimer); mobileJumpTimer = 0; }
+        if(confirmFallbackTimer){ clearTimeout(confirmFallbackTimer); confirmFallbackTimer = 0; }
+      }
       requestAnimationFrame(function(){
         syncParamTableHeader();
         mountBarrelMobileUnits();
@@ -9554,7 +9977,9 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
         scheduleHeightSync();
         scheduleOrangeSync();
         scheduleRecordRelabel();
-        if(state.pendingMobileJump || (increased && d.shouldUpdateUpper && isMobileViewport())){
+        if(wasConfirmCollapse){
+          applyConfirmCollapseAndJump();
+        }else if(!wasReset && (state.pendingMobileJump || (increased && d.shouldUpdateUpper && isMobileViewport()))){
           state.pendingMobileJump = false;
           scheduleMobileParamJump();
         }
@@ -9598,6 +10023,7 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     setSelectPanelCollapsed: setSelectPanelCollapsed,
     jumpToParamTableAfterCalc: jumpToParamTableAfterCalc,
     isInputsCollapsed: function(){ return state.inputCollapsed; },
+    isDefectPickCollapsed: function(){ return state.defectPickCollapsed; },
     getState: function(){ return Object.assign({}, state); }
   };
 })();
