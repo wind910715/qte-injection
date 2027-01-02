@@ -7708,6 +7708,7 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
   var iframeSyncTimer = null;
   var heightRafId = 0;
   var mobileJumpTimer = 0;
+  var resetScrollTimer = 0;
   var calcCollapseTimer = 0;
   var calcJumpTimer1 = 0;
   var calcJumpTimer2 = 0;
@@ -7866,6 +7867,42 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     return filled >= 20;
   }
 
+  function isPageCalcVisible(){
+    var pageCalc = document.getElementById("pageCalc");
+    if(!pageCalc) return false;
+    if(pageCalc.hidden || pageCalc.classList.contains("hidden")) return false;
+    var cs = window.getComputedStyle(pageCalc);
+    if(cs.display === "none" || cs.visibility === "hidden") return false;
+    if(pageCalc.offsetParent === null && cs.position !== "fixed") return false;
+    return true;
+  }
+
+  function cancelPendingResetScroll(){
+    if(resetScrollTimer){ clearTimeout(resetScrollTimer); resetScrollTimer = 0; }
+  }
+
+  function jumpToInputFrameAfterReset(){
+    if(!isPageCalcVisible()) return;
+    if(state.inputCollapsed) return;
+    var frame = document.getElementById("v471InputFrame");
+    if(!frame) return;
+    var frameAbsTop = frame.getBoundingClientRect().top + window.scrollY;
+    var y = Math.max(0, Math.round(frameAbsTop - getStickyHeaderHeight() - 8));
+    try{ window.scrollTo({ top: y, left: 0, behavior: "instant" }); }
+    catch(_){ window.scrollTo(0, y); }
+  }
+
+  function bindTabSwitchGuard(){
+    if(document.documentElement.dataset.v478TabGuardBound) return;
+    document.documentElement.dataset.v478TabGuardBound = "1";
+    document.addEventListener("click", function(ev){
+      var tab = ev.target && ev.target.closest ? ev.target.closest("#tabCalc, #tabCards") : null;
+      if(!tab) return;
+      cancelPendingCalcCollapse();
+      cancelPendingResetScroll();
+    }, true);
+  }
+
   function cancelPendingCalcCollapse(){
     calcCollapseSeq++;
     if(calcCollapseTimer){ clearTimeout(calcCollapseTimer); calcCollapseTimer = 0; }
@@ -7974,6 +8011,7 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
       calcBtn.addEventListener("click", function(){
         state.overDefectByTable = {};
         state.userManualOpen = false;
+        cancelPendingResetScroll();
         cancelPendingCalcCollapse();
         var mySeq = calcCollapseSeq;
         /* v477: Unconditionally collapse #v471InputFrame & jump to param table after calc */
@@ -8009,6 +8047,9 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
       resetBtn.dataset.v471ResetBound = "1";
       resetBtn.addEventListener("click", function(){
         cancelPendingCalcCollapse();
+        cancelPendingResetScroll();
+        state.pendingMobileJump = false;
+        if(mobileJumpTimer){ clearTimeout(mobileJumpTimer); mobileJumpTimer = 0; }
         state.userManualOpen = false;
         state.overDefectByTable = {};
         setInputCollapsed(false, { manual: false });
@@ -8016,7 +8057,9 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
         state.lastMachVal = "";
         setSelectPanelCollapsed("resin", false);
         setSelectPanelCollapsed("mach", false);
-        setTimeout(function(){
+        requestAnimationFrame(jumpToInputFrameAfterReset);
+        resetScrollTimer = setTimeout(function(){
+          resetScrollTimer = 0;
           var gs = document.getElementById("gradeSel");
           var ms = document.getElementById("machSel");
           if(!gs || !String(gs.value || "").trim()){
@@ -8027,6 +8070,7 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
             state.lastMachVal = "";
             setSelectPanelCollapsed("mach", false);
           }
+          jumpToInputFrameAfterReset();
         }, 30);
       }, false);
     }
@@ -8532,6 +8576,7 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
   }
 
   function jumpToParamTableAfterCalc(){
+    if(!isPageCalcVisible()) return;
     var cond = document.querySelector("#pageCalc .cond-card");
     if(!cond) return;
     var condAbsTop = cond.getBoundingClientRect().top + window.scrollY;
@@ -8543,9 +8588,11 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
 
   function jumpToParamTableOnMobile(){
     if(!isMobileViewport()) return;
+    if(!isPageCalcVisible()) return;
     var cond = document.querySelector("#pageCalc .cond-card");
     if(!cond) return;
-    var y = Math.max(0, Math.round(cond.getBoundingClientRect().top + window.scrollY - 8));
+    var condAbsTop = cond.getBoundingClientRect().top + window.scrollY;
+    var y = Math.max(0, Math.round(condAbsTop - getStickyHeaderHeight() - 8));
     if(Math.abs(window.scrollY - y) > 2){
       try{ window.scrollTo({ top: y, left: 0, behavior: "instant" }); }
       catch(_){ window.scrollTo(0, y); }
@@ -9334,6 +9381,7 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
   }
 
   function applyAll(){
+    bindTabSwitchGuard();
     mountInputBigFrame();
     fixZoneHeaders();
     fixStepUploadLayout();
