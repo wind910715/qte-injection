@@ -5331,6 +5331,108 @@ label.f.v475-qs-hidden,
   }
 }
 </style>
+<style id="v483LayoutStyle">
+/* v483r2: fixed equal-height desktop side-by-side & stable mobile stacked frame */
+@media (min-width: 901px) {
+  #v471MainSideRow {
+    display: flex !important;
+    gap: 14px !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  #v471MainSideRow > .cond-card {
+    align-self: flex-start !important;
+  }
+  #v471MainSideRow > #defectSection:not(.is-collapsed) {
+    align-self: stretch !important;
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  #v471MainSideRow > #defectSection:not(.is-collapsed) > .defect-hd {
+    flex: 0 0 auto !important;
+  }
+  #v471MainSideRow > #defectSection:not(.is-collapsed) #defectPanel {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+  /* v484: relax v483r2 !important height locks so JS natural height applies */
+  #v471MainSideRow > #defectSection:not(.is-collapsed) #defectFrame {
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 320px;
+    max-height: 1400px;
+    width: 100% !important;
+    display: block !important;
+    overflow: hidden !important;
+  }
+}
+@media (max-width: 900px) {
+  #v471MainSideRow > #defectSection:not(.is-collapsed) #defectFrame {
+    height: auto;
+    min-height: 320px;
+    max-height: 1400px;
+    width: 100% !important;
+    display: block !important;
+    overflow: hidden !important;
+  }
+}
+</style>
+<style id="v484LayoutStyle">
+/* v484: compact natural-height right column & cards (no stretched blank space) */
+/* v484: hide #defectSection top-right chevron & disable clickable affordance (#recordSection untouched) */
+#defectSection .defect-hd .hd-chev {
+  display: none !important;
+}
+#defectSection .defect-hd {
+  cursor: default !important;
+}
+#defectSection .defect-hd:focus-visible {
+  outline: none !important;
+}
+#defectSection #defectPanel {
+  display: block !important;
+}
+@media (min-width: 901px) {
+  #v471MainSideRow {
+    align-items: flex-start !important;
+  }
+  #v471MainSideRow > #defectSection:not(.is-collapsed) {
+    align-self: flex-start !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  #v471MainSideRow > #defectSection:not(.is-collapsed) #defectPanel {
+    flex: 0 0 auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+  #v471MainSideRow > #defectSection:not(.is-collapsed) #defectFrame {
+    flex: 0 0 auto !important;
+    min-height: 320px !important;
+    max-height: 1400px !important;
+    width: 100% !important;
+    display: block !important;
+    overflow: hidden !important;
+  }
+}
+@media (max-width: 900px) {
+  #v471MainSideRow > #defectSection:not(.is-collapsed) #defectFrame {
+    min-height: 320px !important;
+    max-height: 1400px !important;
+    width: 100% !important;
+    display: block !important;
+    overflow: hidden !important;
+  }
+}
+</style>
 </head>
 <body>
 <div id="pwGate" style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#0f172a;">
@@ -5344,7 +5446,8 @@ label.f.v475-qs-hidden,
     </div>
     <div class="wrap"></div>
 <section id="defectSection" aria-label="缺陷診斷模組">
-<div class="defect-hd" role="button" tabindex="0" aria-expanded="true" aria-controls="defectPanel">
+<!-- v484: defect header collapse disabled (no role/tabindex/aria-expanded) -->
+<div class="defect-hd">
 <div><h2 style="margin:0;font-size:18px;line-height:1.4;color:#e2e8f0">缺陷診斷模組</h2></div>
 <span class="hd-chev" aria-hidden="true">▾</span>
 </div>
@@ -6459,7 +6562,8 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
       if(window.__v471Layout&&typeof window.__v471Layout.scheduleHeightSync==="function"){
         window.__v471Layout.scheduleHeightSync();
       }else{
-        var nh=Math.max(420,Math.min(2800,Math.ceil(Number(d.height)||0)+4));
+        /* v484: align fallback qte-defect-height clamp with syncIframeHeight (320..1400) */
+        var nh=Math.max(320,Math.min(1400,Math.ceil(Number(d.height)||0)+4));
         if(Math.abs(nh-lastFrameHeight)>2){
           lastFrameHeight=nh;
           frame.style.height=nh+"px";
@@ -7135,15 +7239,18 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
       toggle:function(){ applyCollapse(!collapsed); }
     };
   }
-  var frame=document.getElementById('defectFrame');
-  window.__defectCollapse=setupHeaderToggle('defectSection','.defect-hd','defectPanel',function(){
-    requestAnimationFrame(function(){
-      try{
-        var eng=frame&&frame.contentWindow&&frame.contentWindow.__defectEngine;
-        if(eng&&typeof eng.postHeight==='function') eng.postHeight();
-      }catch(_){}
-    });
-  });
+  /* v484: disable collapse binding on #defectSection (keep compatible no-op stub; #recordSection untouched) */
+  (function(){
+    var dSec=document.getElementById('defectSection');
+    var dPanel=document.getElementById('defectPanel');
+    if(dSec) dSec.classList.remove('is-collapsed');
+    if(dPanel){ dPanel.style.display='block'; dPanel.hidden=false; }
+  })();
+  window.__defectCollapse={
+    isCollapsed:function(){ return false; },
+    setCollapsed:function(){},
+    toggle:function(){}
+  };
   window.__recordCollapse=setupHeaderToggle('recordSection','.record-hd','recordPanel');
 })();
 </script>
@@ -7937,7 +8044,8 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     repeatDefectByTable: {},
     defectPickCollapsed: false,
     pendingConfirmCollapse: false,
-    pendingConfirmSteps: 0
+    pendingConfirmSteps: 0,
+    pendingInitJump: false
   };
 
   var isSyncingIframe = false;
@@ -8163,7 +8271,44 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
       "#secDefect.v480-pick-collapsed > .shell-hd{grid-template-columns:minmax(0,1fr)!important;}",
       "#secDefect:not(.v480-pick-collapsed) #btnClearSel{padding:5px 8px!important;font-size:11.5px!important;}",
       "#secDefect.v480-pick-collapsed #v480PickToggle{display:none!important;}",
-    "}"
+    "}",
+    "/* v483r2: mutually exclusive display + fixed equal-height fill layout */",
+    "html,body{height:100%!important;margin:0!important;padding:0!important;overflow:hidden!important;}",
+    "main.container{height:100%!important;min-height:0!important;max-height:100%!important;display:flex!important;flex-direction:column!important;box-sizing:border-box!important;overflow:hidden!important;gap:8px!important;padding:4px 2px 6px!important;}",
+    "#guardBanner{flex:0 0 auto!important;margin:0!important;}",
+    "#secDefect.v480-pick-collapsed{display:none!important;}",
+    "#secOutput.v483-out-hidden{display:none!important;}",
+    "#secDefect:not(.v480-pick-collapsed){flex:1 1 0!important;min-height:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;margin:0!important;box-sizing:border-box!important;}",
+    "#secDefect:not(.v480-pick-collapsed) > .shell-hd{flex:0 0 auto!important;}",
+    "#secDefect:not(.v480-pick-collapsed) > #v471DefectTabBar{flex:0 0 auto!important;}",
+    "#secDefect:not(.v480-pick-collapsed) > #defectGroupGrid{flex:0 0 auto!important;}",
+    "#secDefect:not(.v480-pick-collapsed) > #selDetailList{flex:1 1 0!important;min-height:140px!important;height:auto!important;max-height:none!important;overflow-y:auto!important;scrollbar-gutter:stable!important;margin-top:10px!important;padding-right:2px!important;box-sizing:border-box!important;gap:10px!important;}",
+    "#secDefect:not(.v480-pick-collapsed) > .confirm-bar{flex:0 0 auto!important;margin-top:10px!important;}",
+    "#secOutput:not(.hidden):not(.v483-out-hidden){flex:1 1 0!important;min-height:0!important;display:flex!important;flex-direction:column!important;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-gutter:stable!important;margin:0!important;box-sizing:border-box!important;gap:12px!important;}",
+    "#secOutput::-webkit-scrollbar{width:6px;}",
+    "#secOutput::-webkit-scrollbar-track{background:rgba(6,15,26,0.6);border-radius:4px;}",
+    "#secOutput::-webkit-scrollbar-thumb{background:rgba(56,189,248,0.45);border-radius:4px;}",
+    "#secOutput > .shell-hd{flex:0 0 auto!important;margin-bottom:0!important;}",
+    "#secOutput > #outWarnBanner{flex:0 0 auto!important;margin-bottom:0!important;}",
+    "#secOutput > #outSummary{flex:0 0 auto!important;margin:0!important;padding:14px 16px!important;line-height:1.55!important;}",
+    "#secOutput > .action4-grid{flex:0 0 auto!important;margin:0!important;gap:8px!important;}",
+    "#secOutput > .action4-grid .act4-btn{min-height:66px!important;padding:8px 4px!important;}",
+    "#secOutput > .action4-grid .act4-btn .t{font-size:12px!important;}",
+    "@media (min-width:461px){#secOutput > .action4-grid .act4-btn .t{white-space:nowrap!important;}}",
+    ".toast{bottom:72px!important;}",
+    "#secOutput > #v480RepeatDrawer,#secOutput > #overDrawer,#secOutput > #finalCard{flex:0 0 auto!important;margin:0!important;}",
+    "#secOutput > .diag-2col:not(.v471-diag-hidden){flex:1 0 auto!important;display:grid!important;align-items:stretch!important;min-height:0!important;margin:0!important;}",
+    "#secOutput > .diag-2col:not(.v471-diag-hidden) > .diag-card:not(.v471-diag-hidden){display:flex!important;flex-direction:column!important;height:auto!important;min-height:100%!important;padding:12px 14px!important;}",
+    "#secOutput > .diag-2col:not(.v471-diag-hidden) > .diag-card:not(.v471-diag-hidden) .diag-list{flex:1 0 auto!important;line-height:1.6!important;}",
+    "/* v484: compact natural height (cards hug content; picker detail capped & scrollable) */",
+    "html,body{height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important;overflow-x:hidden!important;}",
+    "main.container{height:auto!important;min-height:0!important;max-height:none!important;display:flex!important;flex-direction:column!important;box-sizing:border-box!important;overflow:visible!important;gap:8px!important;padding:4px 2px 6px!important;}",
+    "#secDefect:not(.v480-pick-collapsed){flex:0 0 auto!important;height:auto!important;min-height:0!important;overflow:visible!important;}",
+    "#secDefect:not(.v480-pick-collapsed) > #selDetailList{flex:0 0 auto!important;height:auto!important;min-height:110px!important;max-height:340px!important;overflow-y:auto!important;scrollbar-gutter:stable!important;}",
+    "#secOutput:not(.hidden):not(.v483-out-hidden){flex:0 0 auto!important;height:auto!important;min-height:0!important;overflow-y:visible!important;overflow-x:hidden!important;}",
+    "#secOutput > .diag-2col:not(.v471-diag-hidden){flex:0 0 auto!important;height:auto!important;min-height:0!important;align-items:start!important;}",
+    "#secOutput > .diag-2col:not(.v471-diag-hidden) > .diag-card:not(.v471-diag-hidden){height:auto!important;min-height:0!important;max-height:none!important;display:flex!important;flex-direction:column!important;padding:12px 14px!important;}",
+    "#secOutput > .diag-2col:not(.v471-diag-hidden) > .diag-card:not(.v471-diag-hidden) .diag-list{flex:0 0 auto!important;height:auto!important;min-height:0!important;line-height:1.6!important;}"
   ].join("\n");
 
   function isMobileViewport(){
@@ -8370,20 +8515,30 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     if(initParamBtn && !initParamBtn.dataset.v473OverClearBound){
       initParamBtn.dataset.v473OverClearBound = "1";
       initParamBtn.addEventListener("click", function(){
+        /* v483r2: init param table jumps back to #secDefect after reset */
         state.overDefectByTable = {};
         state.repeatDefectByTable = {};
         state.pendingConfirmCollapse = false;
+        state.pendingInitJump = true;
         cancelPendingSecOutputJump();
         try{
           var rfI = document.getElementById("defectFrame");
           var rfdI = rfI && (rfI.contentDocument || (rfI.contentWindow && rfI.contentWindow.document));
           if(rfdI){
-            setDefectPickCollapsed(rfdI, false);
             var rdrI = rfdI.getElementById("v480RepeatDrawer");
             if(rdrI) rdrI.classList.add("hidden");
+            var odrI = rfdI.getElementById("overDrawer");
+            if(odrI) odrI.classList.add("hidden");
+            setDefectPickCollapsed(rfdI, false);
           }else{ state.defectPickCollapsed = false; }
         }catch(_){ state.defectPickCollapsed = false; }
-        scheduleHeightSync();
+        syncIframeHeight();
+        requestAnimationFrame(function(){
+          if(state.pendingInitJump){
+            state.pendingInitJump = false;
+            applyUndoExpandAndJump();
+          }
+        });
       }, true);
     }
 
@@ -8546,12 +8701,13 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
           isSyncingIframe = false;
         }
       }
+      /* v483r2: desktop equal-height to .cond-card; mobile fixed stable frame height */
+      /* v484: natural content height for both desktop and mobile (clamped 320..1400, >2px deadband) */
       var hd = fd.querySelector("header.topbar");
       var mainEl = fd.querySelector("main.container") || fd.body;
       var hdH = hd ? hd.offsetHeight : 0;
-      var mainH = Math.max(mainEl.scrollHeight || 0, Math.ceil(mainEl.getBoundingClientRect().height));
-      /* Match defectB64 postHeight() + outer v456 qte-defect-height handler so both converge identically */
-      var nh = Math.max(420, Math.min(2800, Math.ceil(hdH + mainH + 8) + 4));
+      var mainH = Math.max(mainEl ? (mainEl.scrollHeight || 0) : 0, mainEl ? Math.ceil(mainEl.getBoundingClientRect().height) : 0);
+      var nh = Math.max(320, Math.min(1400, Math.ceil(hdH + mainH + 8) + 4));
       var curH = parseInt(frame.style.height, 10) || 0;
       if(Math.abs(nh - curH) > 2){
         frame.style.height = nh + "px";
@@ -9039,8 +9195,19 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
 
   function syncDefectPickToggleUI(fd){
     var sec = fd.getElementById("secDefect");
+    var secOut = fd.getElementById("secOutput");
+    var fw = fd.defaultView;
+    var eng = fw && fw.__defectEngine;
+    var totalSteps = (eng && eng.state) ? Number(eng.state.totalSteps || 0) : state.lastKnownSteps;
     var collapsed = !!state.defectPickCollapsed;
+    /* v483: never leave #secDefect collapsed when #secOutput is hidden */
+    if(collapsed && (totalSteps === 0 || !secOut || secOut.classList.contains("hidden"))){
+      state.defectPickCollapsed = false;
+      collapsed = false;
+    }
+    /* v483r2: mutually exclusive XOR invariant (never both shown, never both blank) */
     if(sec) setClass(sec, "v480-pick-collapsed", collapsed);
+    if(secOut) setClass(secOut, "v483-out-hidden", !collapsed);
     var btn = fd.getElementById("v480PickToggle");
     if(btn){
       if(!btn.hidden) btn.hidden = true;
@@ -9115,6 +9282,41 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
       setDefectPickCollapsed(fd, true);
       syncIframeHeight();
       scheduleSecOutputJump();
+    }catch(_){}
+  }
+
+  /* v483: undo to Mold 1 expands #secDefect and jumps cleanly */
+  function applyUndoExpandAndJump(){
+    try{
+      var frame = document.getElementById("defectFrame");
+      if(!frame) return;
+      var fd = frame.contentDocument || (frame.contentWindow && frame.contentWindow.document);
+      if(!fd) return;
+      cancelPendingSecOutputJump();
+      var rDr = fd.getElementById("v480RepeatDrawer");
+      if(rDr) rDr.classList.add("hidden");
+      var ovDr = fd.getElementById("overDrawer");
+      if(ovDr) ovDr.classList.add("hidden");
+      setDefectPickCollapsed(fd, false);
+      syncIframeHeight();
+      var myDefSeq = confirmJumpSeq;
+      requestAnimationFrame(function(){
+        if(myDefSeq !== confirmJumpSeq) return;
+        syncIframeHeight();
+        jumpToIframeSection("secDefect");
+      });
+      defectJumpTimer1 = setTimeout(function(){
+        defectJumpTimer1 = 0;
+        if(myDefSeq !== confirmJumpSeq) return;
+        syncIframeHeight();
+        jumpToIframeSection("secDefect");
+      }, 80);
+      defectJumpTimer2 = setTimeout(function(){
+        defectJumpTimer2 = 0;
+        if(myDefSeq !== confirmJumpSeq) return;
+        syncIframeHeight();
+        jumpToIframeSection("secDefect");
+      }, 220);
     }catch(_){}
   }
 
@@ -9373,9 +9575,12 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
           }
           var otherBtnIf = ev.target && ev.target.closest ? ev.target.closest("#btnActOther") : null;
           if(otherBtnIf){
+            /* v483r2: close #overDrawer on #btnActOther */
             cancelPendingSecOutputJump();
             var rDrO = fd.getElementById("v480RepeatDrawer");
             if(rDrO) rDrO.classList.add("hidden");
+            var ovDrO = fd.getElementById("overDrawer");
+            if(ovDrO) ovDrO.classList.add("hidden");
             setDefectPickCollapsed(fd, false);
             syncIframeHeight();
             var myDefSeq = confirmJumpSeq;
@@ -9413,8 +9618,11 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
             var engU = fw && fw.__defectEngine;
             var curNo = (engU && engU.state && engU.state.tableSnapshots) ? engU.state.tableSnapshots.length : 0;
             if(curNo > 1){ delete state.overDefectByTable[curNo]; delete state.repeatDefectByTable[curNo]; }
+            /* v483: also hide #overDrawer on #btnUndo */
             var rDrU = fd.getElementById("v480RepeatDrawer");
             if(rDrU) rDrU.classList.add("hidden");
+            var ovDrU = fd.getElementById("overDrawer");
+            if(ovDrU) ovDrU.classList.add("hidden");
           }
           var subOrSev = ev.target && ev.target.closest ? ev.target.closest(".sub-btn, .sev-btn") : null;
           if(subOrSev){
@@ -10178,12 +10386,39 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
       var increased = steps > state.lastKnownSteps;
       state.lastKnownSteps = steps;
       var wasConfirmCollapse = false;
+      var wasUndoExpand = false;
+      var wasInitExpand = false;
       var wasReset = (d.reason === "reset");
+      var wasUndo = (d.reason === "undo");
       if(wasReset){
+        state.overDefectByTable = {};
         state.repeatDefectByTable = {};
         state.pendingConfirmCollapse = false;
         state.defectPickCollapsed = false;
         cancelPendingSecOutputJump();
+        if(state.pendingInitJump){
+          state.pendingInitJump = false;
+          wasInitExpand = true;
+        }
+      }else if(wasUndo){
+        /* v483: handle d.reason === 'undo' (expand/jump on steps===0, cleanup labels/drawers) */
+        var poppedNo = (Array.isArray(d.tableSnapshots) ? d.tableSnapshots.length : steps) + 1;
+        if(steps === 0){
+          state.overDefectByTable = {};
+          state.repeatDefectByTable = {};
+        }else if(poppedNo > 1){
+          delete state.overDefectByTable[poppedNo];
+          delete state.repeatDefectByTable[poppedNo];
+        }
+        state.pendingConfirmCollapse = false;
+        state.pendingMobileJump = false;
+        if(mobileJumpTimer){ clearTimeout(mobileJumpTimer); mobileJumpTimer = 0; }
+        if(confirmFallbackTimer){ clearTimeout(confirmFallbackTimer); confirmFallbackTimer = 0; }
+        if(steps === 0){
+          state.defectPickCollapsed = false;
+          wasUndoExpand = true;
+          cancelPendingSecOutputJump();
+        }
       }else if(state.pendingConfirmCollapse && d.reason === "round" && (increased || steps > state.pendingConfirmSteps)){
         state.pendingConfirmCollapse = false;
         wasConfirmCollapse = true;
@@ -10200,6 +10435,19 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
         scheduleRecordRelabel();
         if(wasConfirmCollapse){
           applyConfirmCollapseAndJump();
+        }else if(wasUndoExpand || wasInitExpand){
+          applyUndoExpandAndJump();
+        }else if(wasUndo){
+          try{
+            var uf = document.getElementById("defectFrame");
+            var ufd = uf && (uf.contentDocument || (uf.contentWindow && uf.contentWindow.document));
+            if(ufd){
+              var urd = ufd.getElementById("v480RepeatDrawer");
+              if(urd) urd.classList.add("hidden");
+              var uod = ufd.getElementById("overDrawer");
+              if(uod) uod.classList.add("hidden");
+            }
+          }catch(_){}
         }else if(!wasReset && state.pendingMobileJump){
           state.pendingMobileJump = false;
           scheduleMobileParamJump();
