@@ -5220,6 +5220,117 @@ label.f.v475-qs-hidden,
   }
 }
 </style>
+<style id="v481CardsCompact">
+/* v481r2: flatten basic info on #pageCards */
+@media screen {
+  #pageCards .cd-head {
+    padding-bottom: 6px !important;
+    margin-bottom: 7px !important;
+  }
+  #pageCards .cd-head h2 {
+    line-height: 1.25 !important;
+  }
+  #pageCards .cd-sec:has(> .cd-kv) {
+    padding: 6px 9px 7px !important;
+    margin-bottom: 8px !important;
+  }
+  #pageCards .cd-sec:has(> .cd-kv) > h3 {
+    margin: 0 0 5px !important;
+    padding: 0 0 4px !important;
+    font-size: 12.5px !important;
+    line-height: 1.2 !important;
+    gap: 6px !important;
+  }
+  #pageCards .cd-sec:has(> .cd-kv) > h3 .en {
+    font-size: 11px !important;
+  }
+  #pageCards .cd-sec:has(> .cd-kv) > h3 .zh {
+    font-size: 12.5px !important;
+  }
+  #pageCards .cd-kv {
+    gap: 5px !important;
+    align-items: stretch !important;
+  }
+  #pageCards .cd-kv > .cd-box {
+    gap: 2px !important;
+    min-width: 0 !important;
+    height: 100% !important;
+  }
+  #pageCards .cd-kv > .cd-box > .k {
+    padding: 2px 5px !important;
+    font-size: 11px !important;
+    line-height: 1.2 !important;
+  }
+  #pageCards .cd-kv > .cd-box > .v {
+    padding: 4px 6px !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    line-height: 1.28 !important;
+    min-height: 0 !important;
+  }
+  #pageCards .cd-kv > .cd-box > .v .finish-badge {
+    font-size: 12.5px !important;
+    line-height: 1.25 !important;
+    padding: 0 !important;
+  }
+  @media (min-width: 901px) {
+    #pageCards .cd-kv {
+      grid-template-columns: minmax(88px, 0.92fr) minmax(82px, 0.80fr) minmax(270px, 2.75fr) minmax(195px, 1.78fr) minmax(58px, 0.50fr) !important;
+    }
+  }
+  @media (max-width: 600px) {
+    #pageCards .cd-sec:has(> .cd-kv) {
+      padding: 5px 7px 6px !important;
+      margin-bottom: 6px !important;
+    }
+    #pageCards .cd-sec:has(> .cd-kv) > h3 {
+      margin: 0 0 4px !important;
+      padding: 0 0 3px !important;
+    }
+    #pageCards .cd-kv {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 0.72fr) !important;
+      gap: 4px !important;
+    }
+    #pageCards .cd-kv > .cd-box:nth-child(1) { grid-column: 1 !important; grid-row: 1 !important; }
+    #pageCards .cd-kv > .cd-box:nth-child(2) { grid-column: 2 !important; grid-row: 1 !important; }
+    #pageCards .cd-kv > .cd-box:nth-child(5):last-child { grid-column: 3 !important; grid-row: 1 !important; }
+    #pageCards .cd-kv > .cd-box:nth-child(3) { grid-column: 1 / -1 !important; grid-row: 2 !important; }
+    #pageCards .cd-kv > .cd-box:nth-child(4) { grid-column: 1 / -1 !important; grid-row: 3 !important; }
+    #pageCards .cd-kv > .cd-box:nth-child(3),
+    #pageCards .cd-kv > .cd-box:nth-child(4) {
+      flex-direction: row !important;
+      align-items: stretch !important;
+      gap: 3px !important;
+    }
+    #pageCards .cd-kv > .cd-box:nth-child(3) > .k,
+    #pageCards .cd-kv > .cd-box:nth-child(4) > .k {
+      flex: 0 0 68px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 3px 4px !important;
+      white-space: nowrap !important;
+    }
+    #pageCards .cd-kv > .cd-box:nth-child(3) > .v,
+    #pageCards .cd-kv > .cd-box:nth-child(4) > .v {
+      flex: 1 1 auto !important;
+      text-align: left !important;
+      justify-content: flex-start !important;
+      align-content: center !important;
+      padding: 3px 7px !important;
+      line-height: 1.25 !important;
+      font-size: 12px !important;
+    }
+    #pageCards .cd-kv > .cd-box:nth-child(1) > .v,
+    #pageCards .cd-kv > .cd-box:nth-child(2) > .v,
+    #pageCards .cd-kv > .cd-box:nth-child(5) > .v {
+      padding: 3px 4px !important;
+      font-size: 12px !important;
+      line-height: 1.22 !important;
+    }
+  }
+}
+</style>
 </head>
 <body>
 <div id="pwGate" style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#0f172a;">
@@ -6541,6 +6652,8 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     }
   }
 
+  /* v482: strict defect:subtype -> [mold[], mat[]] map */
+  var V482_STRICT_MAP={"sink:A":[["查厚肉比：肋厚 ≤ 0.6–0.75× 主壁厚、凸柱 0.4–0.6×。","遠端補縮不足時加大澆口或移近厚區。","厚區增設水井或鈹銅鑲件降溫差。"],[]],"sink:B":[["查厚肉比：肋厚 ≤ 0.6–0.75× 主壁厚、凸柱 0.4–0.6×。","厚區增設水井或鈹銅鑲件降溫差。"],[]],"sink:C":[["遠端補縮不足時加大澆口或移近厚區。","厚區增設水井或鈹銅鑲件降溫差。"],[]],"sink:D":[[],["核對含水率（伴亮白銀絲請複選「銀紋」）。"]],"short_shot:A":[["加大澆口、平衡流道或薄肋加溢流井／排氣。"],["查批次 MFR 偏低或回料比異常。"]],"short_shot:B":[["加大澆口、平衡流道或薄肋加溢流井／排氣。"],["查批次 MFR 偏低或回料比異常。"]],"short_shot:C":[["清理或補開排氣槽（純料 0.01–0.02 mm／加纖 0.02–0.04 mm）或排氣針。"],[]],"warpage:A":[["查水路平衡：進出溫差 ≤ 2.8°C、面內 < 5°C，清垢。"],["加纖料（GF/CF）異向性大，大翹曲須檢討澆口流向。"]],"warpage:B":[["查水路平衡：進出溫差 ≤ 2.8°C、面內 < 5°C，清垢。"],["加纖料（GF/CF）異向性大，大翹曲須檢討澆口流向。"]],"warpage:C":[["查頂針平衡與咬花阻力；偏心澆口評估平衡進膠或治具。"],["加纖料（GF/CF）異向性大，大翹曲須檢討澆口流向。"]],"warpage:D":[["查水路平衡：進出溫差 ≤ 2.8°C、面內 < 5°C，清垢。"],["結晶料（PA/POM/PBT）以冷卻 24h 數據為準。"]],"dimension:A":[["參數放中間仍穩定偏移：核收縮率修鋼材，禁極端保壓硬扛。","多穴逐腔秤重查平衡。"],["查 MFR 波動、PCR 摻比與含水率（影響收縮與件重）。"]],"dimension:B":[["參數放中間仍穩定偏移：核收縮率修鋼材，禁極端保壓硬扛。","多穴逐腔秤重查平衡。"],["查 MFR 波動、PCR 摻比與含水率（影響收縮與件重）。"]],"dimension:C":[["局部偏差查冷熱點（< 5°C）與澆口距。"],[]],"dimension:D":[["局部偏差查冷熱點（< 5°C）與澆口距。"],[]],"flash:A":[["反算鎖模力是否 > 80% 額定值，超標須換大機。"],["查 MFR 偏高、PCR 不均、水解或停留 > 5–6 min 降解變稀。"]],"flash:B":[["紅丹查分模面貼合與壓傷。"],[]],"flash:C":[["核排氣深（一般 ≤0.076 mm、PA/POM ≤0.038 mm）與間隙（≤0.025 mm）。"],[]],"flash:D":[["紅丹查分模面貼合與壓傷、滑塊／頂針配合間隙。"],[]],"sticking:A":[["查拔模角（每 0.025 mm 咬花 ≥ 1°，一般 > 4°）、輕拋紋峰、加破真空吹氣。"],["嚴禁咬花面噴矽油脫模劑（加重拉模與弱結合線）。"]],"sticking:B":[["查拉料針與慢速初開模（10–20 mm）。"],[]],"sticking:C":[["順向拋光公模仁、加大頂針面積或改推板／補排氣。"],[]],"stress:A":[["尖角加大圓角至 R ≥ T/4（R/T=0.1 應力集中 3.0×）。","水路均溫消除冷點（面內 < 5°C，敏感件 |ΔT| < 5°C）。"],["PC／PC+ABS 嚴查露點與含水率（≤ 0.02%）防降 ESCR。","查 PCR 比例、停留時間（>5 min 警／>6 min 紅線）與不相容溶劑。"]],"stress:B":[["查頂針均勻度、拔模角並降頂出速至 20–40%。"],[]],"weld:A":[["匯合點增排氣槽與溢流井，排氣阻與冷波前。"],["禁噴矽油脫模劑；核對含水率防波前汽化。"]],"weld:B":[["匯合點增排氣槽與溢流井，排氣阻與冷波前。"],["禁噴矽油脫模劑；核對含水率防波前汽化。"]],"weld:C":[["匯合點增排氣槽與溢流井，排氣阻與冷波前。","修模移澆口避受力區或評估 SVG；查匯合區水路冷點。"],["禁噴矽油脫模劑；核對含水率防波前汽化。","加纖料避免過高背壓／轉速造成斷纖。"]],"burn:A":[["清積碳並補排氣槽（純料 0.01–0.02 mm／加纖 0.02–0.04 mm）或排氣針。"],[]],"burn:B":[["加大澆口截面並倒圓角降剪切。"],[]],"burn:C":[["查熱流道／噴嘴死角與熱電偶偏移。"],["立即清料管（Purge），查停留時間（>5 min 警／>6 min 紅線）。","查烘料超時與異料／多次回料混入。"]],"silver:A":[[],["🔥 紅旗：核查乾燥機露點、料溫、烘時、含水率（PC/PC+ABS ≤ 0.02–0.04%）與吸料管漏氣。","30/30 空射看起泡聲響。"]],"silver:B":[["擴大澆口與圓角，去毛刺與流道死角。"],[]],"silver:C":[["查冷料井、噴嘴 R 角密合、熱流道密封與階差排氣。"],[]],"flow_mark:A":[["查澆口過小、流道溫降與轉角排氣（0.01–0.04 mm）。"],["查批次 MFR 偏低。"]],"flow_mark:B":[["改扇形／側進膠／衝擊壁面澆口。"],[]],"flow_mark:C":[["查冷料井（≥ 1.0–1.5× 流道徑）與噴嘴貼合。"],[]],"flow_mark:D":[["查澆口過小、流道溫降與轉角排氣（0.01–0.04 mm）。"],[]],"flow_mark:E":[[],[]],"fiber_float:A":[["評估咬花遮蓋（拔模角須 ≥ 4°–5°）；擴大窄澆口／流道降斷纖。","優化水路維持均勻高模溫。"],["查含水率（受潮致偶聯劑脫離加劇浮纖）。","核對 PCR 比例。"]],"fiber_float:B":[["評估咬花遮蓋（拔模角須 ≥ 4°–5°）；擴大窄澆口／流道降斷纖。","優化水路維持均勻高模溫。"],["查含水率（受潮致偶聯劑脫離加劇浮纖）。","核對 PCR 比例。"]],"gloss:A":[["量模面溫差（< 5°C，理想 < 2°C），清結垢水路。","查咬花／拋光均勻度與模面油汙。"],["排查脫模劑或油汙污染模面。"]],"gloss:B":[["量模面溫差（< 5°C，理想 < 2°C），清結垢水路。","查咬花／拋光均勻度與模面油汙。"],["排查脫模劑或油汙污染模面。","核對含水率、色母分散與料溫穩定。"]]};
   function filterIframeDiagChecks(){
     if(isSyncingIframeDiag) return;
     try{
@@ -6557,22 +6670,20 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
         var k=selKeys[i];
         var d=defs[k];
         if(!d) continue;
-        var sub=sel[k]&&sel[k].subtype?sel[k].subtype:(d.subtypes&&d.subtypes[0]?d.subtypes[0].code:"");
+        var sub=String(sel[k]&&sel[k].subtype?sel[k].subtype:(d.subtypes&&d.subtypes[0]?d.subtypes[0].code:"")).toUpperCase();
         var prefix=multi?("【"+d.name+"】"):"";
-        var mc=Array.isArray(d.moldChecks)?d.moldChecks:[];
+        var entry=Object.prototype.hasOwnProperty.call(V482_STRICT_MAP,k+":"+sub)?V482_STRICT_MAP[k+":"+sub]:null;
+        var mc=(entry&&Array.isArray(entry[0]))?entry[0]:[];
         for(var j=0;j<mc.length;j++){
-          var fm=filterCheckItemForSubtype(k,sub,mc[j]);
+          var fm=String(mc[j]||"").trim();
           if(fm){
             var lm=prefix+fm;
-            if(window.__v471Layout&&typeof window.__v471Layout.stripMoldTypeLabels==="function"){
-              lm=window.__v471Layout.stripMoldTypeLabels(lm);
-            }
-            if(lm&&molds.indexOf(lm)<0) molds.push(lm);
+            if(molds.indexOf(lm)<0) molds.push(lm);
           }
         }
-        var mtc=Array.isArray(d.matChecks)?d.matChecks:[];
+        var mtc=(entry&&Array.isArray(entry[1]))?entry[1]:[];
         for(var m=0;m<mtc.length;m++){
-          var ft=filterCheckItemForSubtype(k,sub,mtc[m]);
+          var ft=String(mtc[m]||"").trim();
           if(ft){
             var lt=prefix+ft;
             if(mats.indexOf(lt)<0) mats.push(lt);
@@ -6585,6 +6696,9 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
       try{
         renderFilteredDiagList(fd,"moldList",molds,moldEmpty);
         renderFilteredDiagList(fd,"matList",mats,matEmpty);
+        if(window.__v471Layout&&typeof window.__v471Layout.syncDiagCards==="function"){
+          window.__v471Layout.syncDiagCards();
+        }
       }finally{
         if(iframeV466Mo) iframeV466Mo.takeRecords();
         isSyncingIframeDiag=false;
@@ -7751,12 +7865,22 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
       }
       var fd=frame.contentDocument||(frame.contentWindow&&frame.contentWindow.document);
       if(!fd||!fd.head) return;
+      /* v481: keep v470IframeContrastStyle strictly before v471IframeLayoutStyle (no cascade ping-pong) */
       var st=fd.getElementById(STYLE_ID);
+      var v471St=fd.getElementById("v471IframeLayoutStyle");
       if(!st){
         st=fd.createElement("style");
         st.id=STYLE_ID;
         st.textContent=IFRAME_CONTRAST_CSS;
-        fd.head.appendChild(st);
+        if(v471St&&v471St.parentNode===fd.head){
+          fd.head.insertBefore(st,v471St);
+        }else{
+          fd.head.appendChild(st);
+        }
+      }else if(v471St&&v471St.parentNode===fd.head){
+        if(st.nextElementSibling!==v471St){
+          fd.head.insertBefore(st,v471St);
+        }
       }else if(st!==fd.head.lastElementChild){
         fd.head.appendChild(st);
       }
@@ -7830,6 +7954,7 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
   var confirmJumpTimer2 = 0;
   var confirmFallbackTimer = 0;
   var defectJumpTimer1 = 0;
+  var defectJumpTimer2 = 0;
   var iframeMo = null;
   var outerMo = null;
   var condHeadMo = null;
@@ -8021,6 +8146,23 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
       "#secDefect.v480-pick-collapsed > .shell-hd > .row-wrap{align-self:center!important;}",
       "#secDefect.v480-pick-collapsed #v480PickToggle{padding:5px 8px!important;font-size:11.5px!important;}",
       "#v480RepeatOptions.v480-repeat-composite-grid{grid-template-columns:1fr!important;}",
+    "}",
+    /* v481r2: plain-zh concise warnings */
+    "#outWarnBanner,.warn-banner{padding:7px 10px!important;font-size:12.5px!important;line-height:1.4!important;margin:0 0 8px!important;border-radius:8px!important;overflow-wrap:anywhere!important;word-break:break-word!important;}",
+    ".toast{max-width:calc(100vw - 24px)!important;white-space:normal!important;overflow-wrap:anywhere!important;font-size:12px!important;padding:8px 12px!important;line-height:1.35!important;right:12px!important;bottom:12px!important;}",
+    "#btnActRepeat:disabled{opacity:0.85!important;border-color:rgba(248,113,113,0.75)!important;}",
+    "#btnActRepeat:disabled .v471-repeat-title,#btnActRepeat:disabled .v471-repeat-sub{color:#fee2e2!important;}",
+    "@media (max-width:460px){",
+      "#outWarnBanner,.warn-banner{padding:6px 9px!important;font-size:12px!important;line-height:1.38!important;}",
+    "}",
+    /* v482: auto-only picker collapse (hide toggle, disable hd click) */
+    "#secDefect > .shell-hd{cursor:default!important;}",
+    "#v480PickToggle{display:none!important;visibility:hidden!important;width:0!important;height:0!important;padding:0!important;margin:0!important;border:0!important;overflow:hidden!important;pointer-events:none!important;}",
+    "#secDefect.v480-pick-collapsed > .shell-hd > .row-wrap{display:none!important;}",
+    "@media (max-width:460px){",
+      "#secDefect.v480-pick-collapsed > .shell-hd{grid-template-columns:minmax(0,1fr)!important;}",
+      "#secDefect:not(.v480-pick-collapsed) #btnClearSel{padding:5px 8px!important;font-size:11.5px!important;}",
+      "#secDefect.v480-pick-collapsed #v480PickToggle{display:none!important;}",
     "}"
   ].join("\n");
 
@@ -8188,6 +8330,14 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     }
 
     /* Hook Calculate button for auto-collapse & scroll to param table (desktop + mobile) */
+    /* v482r2: suppress smooth #pageCalc .results scrollIntoView fighting instant calc jump */
+    var resultsEl = document.querySelector("#pageCalc .results");
+    if(resultsEl && !resultsEl.dataset.v482ScrollGuarded){
+      resultsEl.dataset.v482ScrollGuarded = "1";
+      resultsEl.scrollIntoView = function(){
+        return;
+      };
+    }
     var calcBtn = document.getElementById("calcExportBtn");
     if(calcBtn && !calcBtn.dataset.v471AutoCollapseBound){
       calcBtn.dataset.v471AutoCollapseBound = "1";
@@ -8544,6 +8694,67 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
       }
     }
 
+    /* v481r2: Plain-language & concise warning banner, toast, and summary text (idempotent) */
+    var rewritePlainZh = function(raw){
+      var s = String(raw || "");
+      if(!s) return s;
+      s = s.replace(/確認露點、烘料與含水率前禁調射速／保壓，請先補烘並空射排濕。/g, "沒確認露點與含水率前別調射速／保壓，先補烘再試。");
+      s = s.replace(/烘料紅旗[：:]/g, "先確認烘料：");
+      s = s.replace(/續調易反彈，請優先依下方修模／烘料檢查處理。/g, "先看下方檢查，再決定要不要繼續調。");
+      s = s.replace(/視窗近歸零[：:]/g, "可調範圍快用完了：");
+      s = s.replace(/視窗近歸零/g, "可調範圍快用完了");
+      s = s.replace(/已達 3 輪安全調整上限／製程視窗已耗盡：已停止繼續堆疊參數，請轉查模具／材料乾燥／機台，或改選其他缺陷／按「恢復初始」。/g, "滿 3 輪、可調範圍用完：先查模具／烘料／機台，或改選其他缺陷。");
+      s = s.replace(/製程視窗已耗盡或已滿 3 輪，請先檢核模具／材料／機台，或改選其他缺陷／恢復初始。/g, "可調範圍已用完（滿 3 輪），請查模具／材料／機台或改選其他缺陷。");
+      s = s.replace(/連續 2 輪無變化：製程視窗已耗盡，已鎖定停止繼續加碼，請轉查模具／材料／機台/g, "連 2 輪沒變化：可調範圍用完，已停止，請查模具／材料／機台");
+      s = s.replace(/製程視窗已耗盡（最多 3 輪），已停止繼續堆疊參數/g, "可調範圍用完（滿 3 輪），已停止調參");
+      s = s.replace(/製程視窗已耗盡/g, "可調範圍已用完");
+      s = s.replace(/已連續半步回折 3 次，若仍振盪請判製程視窗歸零並轉修模。/g, "已退回微調 3 次仍不穩，請先查模具。");
+      s = s.replace(/製程視窗歸零/g, "可調範圍用完");
+      s = s.replace(/製程視窗/g, "可調範圍");
+      s = s.replace(/壓力視窗收窄/g, "可調壓力變窄");
+      s = s.replace(/無有效安全視窗/g, "沒有安全的調整空間");
+      s = s.replace(/視窗置中仍穩定偏移/g, "參數放中間仍穩定偏移");
+      s = s.replace(/水氣／內部氣泡紅旗（R1 優先暫停動參）：無論單選或複選，請先查乾燥機露點、烘料時間與含水率並空射排濕，確認乾燥達標後再點「仍有問題（第 2 次）」進行微調。/g, "先確認烘料：查露點、烘料與含水率並排濕後，再點「仍有問題」。");
+      s = s.replace(/連續 2 次調整均惡化：已回退並啟動熔斷保護，請停止調參並檢查模具／乾燥／鎖模/g, "連 2 次更糟：已退回並暫停，請查模具／烘料／鎖模");
+      s = s.replace(/惡化已 100% 自動回退並封鎖原調整方向，下一輪將改走正交軸/g, "變糟已自動退回，下一輪改調別項");
+      s = s.replace(/已封鎖本輪無效欄位，請按「仍有問題」自動切換正交軸/g, "已避開無效項，按「仍有問題」換別項調");
+      s = s.replace(/已無可用正交軸，請停止調參並檢查模具／材料/g, "沒有其他項目可調，請查模具／材料");
+      s = s.replace(/水氣紅旗作用中：先確認乾燥達標，禁止透過過調修正升溫或補流/g, "先確認烘料達標，別用過調修正升溫或補流");
+      s = s.replace(/已確認有效方向：達標可直接「條件 OK 定案」或按「微幅改善」半步收斂/g, "方向有效：達標可按「條件 OK」，否則再微調");
+      s = s.replace(/目前無可回折的對應段位參數（已受保護鎖攔截或無餘裕）/g, "沒有可退回的對應參數（已鎖定或無餘裕）");
+      s = s.replace(/惡化回退後已無下一正交輪次（超過 3 輪上限），請暫停調參並排查模具／材料／機台。/g, "退回後已無其他可調項目，請暫停並查模具／材料／機台。");
+      s = s.replace(/已達 3 輪調整極限或沒有安全的調整空間，請暫停調機並依下方四類清單排查/g, "滿 3 輪且可調範圍用完，請暫停並看下方檢查清單");
+      s = s.replace(/機台／材料硬邊界全數封頂（主調控軸已無餘裕），立即暫停並轉查模具／設計／塑料/g, "機台／材料已到上限，請暫停並查模具／設計／塑料");
+      s = s.replace(/已達機台／材料硬邊界，停止硬推並轉查下方四類排查清單/g, "已達上限，改看下方檢查清單");
+      s = s.replace(/請停止調參並依下方四類排查清單檢核機台、模具、結構設計或塑料。/g, "請先停止，依下方清單檢查機台、模具、設計或塑料。");
+      s = s.replace(/已達安全上限（停止續調）/g, "可調範圍用完（停止續調）");
+      s = s.replace(/已達安全上限/g, "已達上限");
+      return s;
+    };
+    var rewriteTextNodes = function(rootEl){
+      if(!rootEl) return;
+      var tw = fd.createTreeWalker(rootEl, 4, null);
+      var node;
+      while((node = tw.nextNode())){
+        var curV = node.nodeValue;
+        if(!curV) continue;
+        var nextV = rewritePlainZh(curV);
+        if(nextV !== curV) node.nodeValue = nextV;
+      }
+    };
+    var warnBannerEl = fd.getElementById("outWarnBanner");
+    if(warnBannerEl) rewriteTextNodes(warnBannerEl);
+    var toastEl = fd.getElementById("toast");
+    if(toastEl && toastEl.textContent){
+      var tNew = rewritePlainZh(toastEl.textContent);
+      if(tNew !== toastEl.textContent) toastEl.textContent = tNew;
+    }
+    var repDescEl = fd.getElementById("btnActRepeatDesc");
+    if(repDescEl && repDescEl.textContent){
+      var dNew = rewritePlainZh(repDescEl.textContent);
+      if(dNew !== repDescEl.textContent) repDescEl.textContent = dNew;
+    }
+
     /* 2. #outSummary: prepend merged mold + defect line, hide 上方已更新 / 單位： / 邏輯： */
     var outSum = fd.getElementById("outSummary");
     if(outSum && !secOut.classList.contains("hidden")){
@@ -8595,20 +8806,27 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
       }
     }
 
-    /* 3. Four action buttons: keep title only, format 仍有問題 with centered （第 N 次） under text only */
+    if(outSum && !secOut.classList.contains("hidden")) rewriteTextNodes(outSum);
+
+    /* 3. Four action buttons: keep title only; preserve hard-stop state with plain short text */
     var repTitle = fd.getElementById("btnActRepeatTitle");
     if(repTitle){
+      var repBtnState = fd.getElementById("btnActRepeat");
       var rawT = (repTitle.textContent || "").trim();
+      var isStop = !!(repBtnState && repBtnState.disabled) || rawT.indexOf("停止續調") >= 0 || rawT.indexOf("已達安全上限") >= 0 || rawT.indexOf("可調範圍用完") >= 0;
+      var wantIcon = isStop ? "🛑" : "🔁";
+      var wantMain = isStop ? "可調範圍用完" : "仍有問題";
       var numM = rawT.match(/第\s*(\d+)\s*次/);
       var nextNum = numM ? numM[1] : String((eng && eng.state ? (eng.state.round || 1) + 1 : 2));
-      var targetSub = "（第 " + nextNum + " 次）";
+      var targetSub = isStop ? "（停止續調）" : ("（第 " + nextNum + " 次）");
       var curSubEl = repTitle.querySelector(".v471-repeat-sub");
-      if(!curSubEl || curSubEl.textContent !== targetSub){
+      var curMainEl = repTitle.querySelector(".v471-repeat-title");
+      if(!curSubEl || !curMainEl || curSubEl.textContent !== targetSub || curMainEl.textContent !== wantMain){
         repTitle.innerHTML =
           '<span class="v471-repeat-wrap">' +
-            '<span class="v471-repeat-icon" aria-hidden="true">🔁</span>' +
+            '<span class="v471-repeat-icon" aria-hidden="true">' + wantIcon + '</span>' +
             '<span class="v471-repeat-textcol">' +
-              '<span class="v471-repeat-title">仍有問題</span>' +
+              '<span class="v471-repeat-title">' + wantMain + '</span>' +
               '<span class="v471-repeat-sub">' + targetSub + '</span>' +
             '</span>' +
           '</span>';
@@ -8647,7 +8865,7 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
       for(var mi = 0; mi < moldItems.length; mi++){
         var li = moldItems[mi];
         var orig = li.textContent || "";
-        var cleaned = stripMoldTypeLabels(orig);
+        var cleaned = rewritePlainZh(stripMoldTypeLabels(orig));
         if(cleaned !== orig){
           /* Mutate text node directly so v466 childList observer on #moldList does not loop */
           if(li.firstChild && li.firstChild.nodeType === 3 && li.childNodes.length === 1){
@@ -8802,32 +9020,19 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
       rw.className = "row-wrap";
       hd.appendChild(rw);
     }
+    /* v482: manual toggle removed; keep hidden node only */
     var btn = fd.getElementById("v480PickToggle");
     if(!btn){
       btn = fd.createElement("button");
       btn.type = "button";
       btn.id = "v480PickToggle";
       btn.className = "btn";
-      btn.addEventListener("click", function(ev){
-        ev.preventDefault();
-        ev.stopPropagation();
-        cancelPendingSecOutputJump();
-        setDefectPickCollapsed(fd, !state.defectPickCollapsed);
-        syncIframeHeight();
-        setTimeout(syncIframeHeight, 30);
-      });
       rw.appendChild(btn);
     }
-    if(!hd.dataset.v480PickHdBound){
-      hd.dataset.v480PickHdBound = "1";
-      hd.addEventListener("click", function(ev){
-        if(ev.target && ev.target.closest && ev.target.closest("#btnClearSel, #v480PickToggle")) return;
-        cancelPendingSecOutputJump();
-        setDefectPickCollapsed(fd, !state.defectPickCollapsed);
-        syncIframeHeight();
-        setTimeout(syncIframeHeight, 30);
-      });
-    }
+    btn.hidden = true;
+    btn.disabled = true;
+    btn.setAttribute("aria-hidden", "true");
+    btn.setAttribute("tabindex", "-1");
     syncDefectPickToggleUI(fd);
     return btn;
   }
@@ -8838,10 +9043,10 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     if(sec) setClass(sec, "v480-pick-collapsed", collapsed);
     var btn = fd.getElementById("v480PickToggle");
     if(btn){
-      var wantText = collapsed ? "展開勾選 ▾" : "收合勾選 ▴";
-      if(btn.textContent !== wantText) btn.textContent = wantText;
-      var wantAria = collapsed ? "false" : "true";
-      if(btn.getAttribute("aria-expanded") !== wantAria) btn.setAttribute("aria-expanded", wantAria);
+      if(!btn.hidden) btn.hidden = true;
+      if(!btn.disabled) btn.disabled = true;
+      if(btn.getAttribute("aria-hidden") !== "true") btn.setAttribute("aria-hidden", "true");
+      if(btn.getAttribute("tabindex") !== "-1") btn.setAttribute("tabindex", "-1");
     }
   }
 
@@ -8856,6 +9061,7 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     if(confirmJumpTimer2){ clearTimeout(confirmJumpTimer2); confirmJumpTimer2 = 0; }
     if(confirmFallbackTimer){ clearTimeout(confirmFallbackTimer); confirmFallbackTimer = 0; }
     if(defectJumpTimer1){ clearTimeout(defectJumpTimer1); defectJumpTimer1 = 0; }
+    if(defectJumpTimer2){ clearTimeout(defectJumpTimer2); defectJumpTimer2 = 0; }
   }
 
   function jumpToIframeSection(secId){
@@ -9103,10 +9309,18 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
             return;
           };
         }
+        /* v482: jump guards (btnActOther settle, finalCard no-jump, repeat/over stay) */
         var secDefEl = fd.getElementById("secDefect");
         if(secDefEl && !secDefEl.dataset.v480ScrollGuarded){
           secDefEl.dataset.v480ScrollGuarded = "1";
           secDefEl.scrollIntoView = function(){
+            return;
+          };
+        }
+        var finalCardEl = fd.getElementById("finalCard");
+        if(finalCardEl && !finalCardEl.dataset.v482ScrollGuarded){
+          finalCardEl.dataset.v482ScrollGuarded = "1";
+          finalCardEl.scrollIntoView = function(){
             return;
           };
         }
@@ -9176,6 +9390,12 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
               syncIframeHeight();
               jumpToIframeSection("secDefect");
             }, 80);
+            defectJumpTimer2 = setTimeout(function(){
+              defectJumpTimer2 = 0;
+              if(myDefSeq !== confirmJumpSeq) return;
+              syncIframeHeight();
+              jumpToIframeSection("secDefect");
+            }, 220);
           }
           var resetBtnIf = ev.target && ev.target.closest ? ev.target.closest("#btnResetAll") : null;
           if(resetBtnIf){
@@ -9245,7 +9465,8 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
             fd.getElementById("outSummary"),
             fd.getElementById("moldList"),
             fd.getElementById("matList"),
-            fd.getElementById("btnActRepeatTitle")
+            fd.getElementById("btnActRepeatTitle"),
+            fd.getElementById("toast")
           ];
           for(var i = 0; i < targets.length; i++){
             if(targets[i]){
@@ -9979,7 +10200,10 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
         scheduleRecordRelabel();
         if(wasConfirmCollapse){
           applyConfirmCollapseAndJump();
-        }else if(!wasReset && (state.pendingMobileJump || (increased && d.shouldUpdateUpper && isMobileViewport()))){
+        }else if(!wasReset && state.pendingMobileJump){
+          state.pendingMobileJump = false;
+          scheduleMobileParamJump();
+        }else if(!wasReset && increased && d.shouldUpdateUpper && isMobileViewport() && d.reason !== "round" && d.reason !== "over_adjust" && !state.defectPickCollapsed){
           state.pendingMobileJump = false;
           scheduleMobileParamJump();
         }
@@ -10017,6 +10241,27 @@ window.__boot={stage:"start",chunks:0,units:0,done:false,slices:[],errors:[],mar
     applyAll: applyAll,
     syncIframeAll: syncIframeAll,
     syncIframeHeight: syncIframeHeight,
+    syncDiagCards: function(){
+      try{
+        var f = document.getElementById("defectFrame");
+        var fd = f && (f.contentDocument || (f.contentWindow && f.contentWindow.document));
+        if(!fd) return;
+        var so = fd.getElementById("secOutput");
+        var dw = so ? so.querySelector(".diag-2col") : fd.querySelector(".diag-2col");
+        var mu = fd.getElementById("moldList");
+        var tu = fd.getElementById("matList");
+        if(!dw || !mu || !tu) return;
+        var hm = !mu.hidden && mu.querySelectorAll("li").length > 0;
+        var ht = !tu.hidden && tu.querySelectorAll("li").length > 0;
+        var mc = mu.closest(".diag-card");
+        var tc = tu.closest(".diag-card");
+        if(mc) setClass(mc, "v471-diag-hidden", !hm);
+        if(tc) setClass(tc, "v471-diag-hidden", !ht);
+        var vc = (hm ? 1 : 0) + (ht ? 1 : 0);
+        setClass(dw, "v471-diag-hidden", vc === 0);
+        setClass(dw, "v471-diag-single", vc === 1);
+      }catch(_){}
+    },
     scheduleHeightSync: scheduleHeightSync,
     stripMoldTypeLabels: stripMoldTypeLabels,
     setInputCollapsed: setInputCollapsed,
