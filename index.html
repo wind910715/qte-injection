@@ -5112,6 +5112,114 @@ label.f.v475-qs-hidden,
   pointer-events: none !important;
 }
 </style>
+<style id="v479CardNumSize">
+/* v479: Match Molding Condition Card (#pageCards .cd-cond-card) numeric cell font sizes
+   and sculpted #D8B4FE zero-blur style to Parameter Table (#pageCalc .cond-card).
+   Labels, headings, basic info, surface finish, and time dropdown are NOT altered. */
+@media screen {
+  #pageCards .cond-card.cd-cond-card .hv,
+  #pageCards .cond-card.cd-cond-card .hv.hlg,
+  #pageCards .cond-card.cd-cond-card .hv.hlb,
+  #pageCards .cond-card.cd-cond-card .hv.defect-updated {
+    font-family: "Segoe UI", "Inter", "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif !important;
+    font-variant-numeric: tabular-nums lining-nums !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.02em !important;
+    -webkit-font-smoothing: antialiased !important;
+    text-rendering: geometricPrecision !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+    box-sizing: border-box !important;
+  }
+  #pageCards .cond-card.cd-cond-card .hv:not(.defect-updated),
+  #pageCards .cond-card.cd-cond-card .hv.hlg:not(.defect-updated),
+  #pageCards .cond-card.cd-cond-card .hv.hlb:not(.defect-updated) {
+    color: #D8B4FE !important;
+  }
+
+  /* Desktop (>= 901px): match #pageCalc .cond-card 21px (general) / 22px (machine params) */
+  @media (min-width: 901px) {
+    #pageCards .cond-card.cd-cond-card .hv,
+    #pageCards .cond-card.cd-cond-card .hv.hlg,
+    #pageCards .cond-card.cd-cond-card .hv.hlb,
+    #pageCards .cond-card.cd-cond-card .hv.defect-updated {
+      font-size: 21px !important;
+      line-height: 1.2 !important;
+      font-variant-numeric: tabular-nums !important;
+      min-height: 52px !important;
+      padding: 6px 4px !important;
+      overflow: hidden !important;
+    }
+    #pageCards .cond-card.cd-cond-card .hrow2 > .hv,
+    #pageCards .cond-card.cd-cond-card .hrow2 > .hv.defect-updated {
+      font-size: 22px !important;
+    }
+    #pageCards .cond-card.cd-cond-card .hv:not(.defect-updated),
+    #pageCards .cond-card.cd-cond-card .hv.hlg:not(.defect-updated),
+    #pageCards .cond-card.cd-cond-card .hv.hlb:not(.defect-updated) {
+      text-shadow: 0 -1px 0 rgba(255, 255, 255, 0.42), 0 1px 0 rgba(109, 40, 217, 0.95), 0 2px 0 rgba(59, 7, 100, 0.92), 0 3px 0 rgba(0, 0, 0, 0.85) !important;
+    }
+    #pageCards .cond-card.cd-cond-card .hv.defect-updated {
+      text-shadow: 0 -1px 0 rgba(255, 237, 213, 0.42), 0 1px 0 rgba(194, 65, 12, 0.95), 0 2px 0 rgba(124, 45, 18, 0.92), 0 3px 0 rgba(0, 0, 0, 0.85) !important;
+    }
+  }
+
+  /* Mobile / narrow (<= 900px): machine params match #pageCalc 16px */
+  @media (max-width: 900px) {
+    #pageCards .cond-card.cd-cond-card .hrow2 > .hv,
+    #pageCards .cond-card.cd-cond-card .hrow2 > .hv.defect-updated {
+      font-size: 16px !important;
+    }
+  }
+
+  /* Mobile (<= 600px, e.g. 390px): match #pageCalc .cond-card section-by-section */
+  @media (max-width: 600px) {
+    #pageCards .cond-card.cd-cond-card .hgrid6 .zcell > .hv,
+    #pageCards .cond-card.cd-cond-card .hgrid6 .zcell > .hv.defect-updated {
+      font-size: 13.5px !important;
+      line-height: 1.25 !important;
+      min-height: 34px !important;
+      padding: 6px 1px !important;
+      letter-spacing: 0 !important;
+    }
+    #pageCards .cond-card.cd-cond-card .hgrid5 > .hv,
+    #pageCards .cond-card.cd-cond-card .hgrid5 > .hv.defect-updated {
+      font-size: 12.5px !important;
+      line-height: 1.25 !important;
+      min-height: 34px !important;
+      padding: 5px 1px !important;
+      letter-spacing: 0 !important;
+    }
+    #pageCards .cond-card.cd-cond-card .hgrid3 > .hv,
+    #pageCards .cond-card.cd-cond-card .hgrid3 > .hv.defect-updated {
+      font-size: 12.5px !important;
+      line-height: 1.25 !important;
+      min-height: 34px !important;
+      padding: 5px 1px !important;
+      letter-spacing: 0 !important;
+    }
+    #pageCards .cond-card.cd-cond-card .hv:not(.defect-updated),
+    #pageCards .cond-card.cd-cond-card .hv.hlg:not(.defect-updated),
+    #pageCards .cond-card.cd-cond-card .hv.hlb:not(.defect-updated) {
+      text-shadow: 0 -1px 0 rgba(255, 255, 255, 0.3), 0 1px 0 rgba(88, 28, 135, 0.9), 0 2px 0 rgba(0, 0, 0, 0.8) !important;
+    }
+    #pageCards .cond-card.cd-cond-card .hv.defect-updated {
+      text-shadow: 0 -1px 0 rgba(255, 237, 213, 0.3), 0 1px 0 rgba(154, 52, 18, 0.9), 0 2px 0 rgba(0, 0, 0, 0.8) !important;
+    }
+  }
+
+  /* Compact mobile (<= 380px, e.g. 360px): barrel temp matches #pageCalc 12.5px */
+  @media (max-width: 380px) {
+    #pageCards .cond-card.cd-cond-card .hgrid6 .zcell > .hv,
+    #pageCards .cond-card.cd-cond-card .hgrid6 .zcell > .hv.defect-updated {
+      font-size: 12.5px !important;
+    }
+  }
+}
+</style>
 </head>
 <body>
 <div id="pwGate" style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#0f172a;">
